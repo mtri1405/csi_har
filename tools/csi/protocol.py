@@ -1,8 +1,7 @@
 """Shared strict serial protocol and timestamp handling."""
-import ast
 import csv
 import numpy as np
-from csi.signal import raw_iq_to_amplitude
+from csi.signal import LAYOUT_BYTES, raw_iq_to_amplitude
 
 HEADER = ['type', 'seq', 'timestamp', 'rssi', 'noise_floor', 'channel',
           'second_channel', 'sig', 'mcs', 'cwb', 'stbc', 'len',
@@ -10,23 +9,17 @@ HEADER = ['type', 'seq', 'timestamp', 'rssi', 'noise_floor', 'channel',
 
 def parse_packet(line, layout='ht20_256'):
     try:
-        fields = next(csv.reader([line.strip()]))
+        fields = next(csv.reader([line.strip()], strict=True))
         if len(fields) != len(HEADER) or fields[0] != 'CSI_DATA':
             return None
         packet = dict(zip(HEADER, fields))
-        for name in HEADER[1:-1]:
+        for name in ('seq', 'timestamp', 'rssi', 'channel', 'len', 'dropped'):
             packet[name] = int(packet[name])
-        if (packet['sig'] != 1 or packet['cwb'] or packet['stbc']
-                or packet['second_channel']):
+        if packet['len'] != LAYOUT_BYTES.get(layout):
             return None
-        amplitude = raw_iq_to_amplitude(packet['data'], layout)
-        if packet['len'] != len(ast.literal_eval(packet['data'])):
-            return None
-        if layout == 'htltf_128' and packet['first_word_invalid']:
-            return None  # selected carrier 1 overlaps invalid first four bytes
-        packet['amplitude'] = amplitude
+        packet['amplitude'] = raw_iq_to_amplitude(packet['data'], layout)
         return packet
-    except (ValueError, TypeError, SyntaxError, csv.Error, StopIteration):
+    except (ValueError, TypeError, SyntaxError, OverflowError, csv.Error, StopIteration):
         return None
 
 def unwrap_timestamps(values):

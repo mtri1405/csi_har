@@ -16,6 +16,20 @@ from csi.realtime import StreamPredictor
 from csi.training import train, predict
 
 class PipelineTests(unittest.TestCase):
+    def test_dataset_windows_respect_gaps_and_isolated_bad_stamp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'standing.csv'
+            stamps = [2_000_000 + i * 40_000 for i in range(65)]
+            stamps.extend(6_000_000 + i * 40_000 for i in range(65))
+            stamps[20] = 200_000
+            with path.open('w', newline='') as handle:
+                writer = csv.writer(handle)
+                writer.writerow(['timestamp', 'len', 'data'])
+                writer.writerows((stamp, 256, str([20, 25] * 128)) for stamp in stamps)
+            features, centers = session_features(path, np.ones(107))
+            np.testing.assert_allclose(centers, [.98, 1.46, 4.98, 5.46])
+            self.assertEqual(features.shape, (4, len(ALL_FEATURE_NAMES)))
+
     def test_cli_commands_after_reorganization(self):
         import subprocess
         from unittest.mock import patch

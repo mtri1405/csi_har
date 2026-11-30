@@ -1,0 +1,52 @@
+\section{Tổng quan đề tài}
+\label{tab:har_comparison}
+
+\subsection{Tóm tắt đề tài}
+Khi một người bước vào phòng, đi vài bước rồi đứng đọc tài liệu bên bàn, căn phòng vẫn có người dù cảm biến chuyển động có thể đã ngừng phát tín hiệu. Với một hệ thống điều khiển chiếu sáng hoặc thông gió, sự khác biệt này quyết định thiết bị có tiếp tục phục vụ người đang sử dụng phòng hay không. Từ tình huống đó, nhóm khảo sát khả năng tận dụng tín hiệu Wi-Fi để nhận biết sự hiện diện và hoạt động của con người trong nhà mà không cần camera hay thiết bị đeo.
+
+Trong phòng, sóng Wi-Fi đến máy thu theo nhiều đường, gồm đường trực tiếp và các đường phản xạ từ tường, sàn, đồ vật. Khi một người xuất hiện, cơ thể họ có thể che khuất một số đường truyền và làm thay đổi các thành phần phản xạ. Thông tin trạng thái kênh (\textit{Channel State Information}, CSI) mô tả đáp ứng của kênh tại từng sóng mang con, qua đó cho phép quan sát ảnh hưởng của con người lên tín hiệu thu~\cite{carm}. Khi người đi bộ, vị trí cơ thể liên tục thay đổi và biên độ trên một số sóng mang có thể dao động theo thời gian. Khi người đứng yên, dao động thường khó nhận thấy hơn, nhưng phân bố biên độ giữa các sóng mang vẫn có thể khác so với khi phòng trống. Nhóm khai thác cả hai dấu hiệu này trong quá trình xây dựng bộ phân loại.
+
+Đồ án sử dụng ESP32 để thu CSI và phần mềm trên máy tính để xử lý, trực quan hóa và phân loại dữ liệu. Trong bài toán nhận diện hoạt động con người (\textit{Human Activity Recognition}, HAR), nhóm tập trung vào ba trạng thái gồm phòng trống, có người đứng yên và có người đi bộ. Câu hỏi xuyên suốt là liệu những đặc trưng giúp phân biệt ba trạng thái ở một lần đo còn có giá trị khi hệ thống xử lý dữ liệu từ một phiên thu khác.
+
+\subsection{Mục đích nghiên cứu}
+Mục tiêu của đồ án là xây dựng và đánh giá một phần mềm có khả năng phát hiện sự hiện diện của con người từ CSI, sau đó phân biệt đứng yên với đi bộ. Nhóm triển khai bốn nhiệm vụ sau:
+\begin{enumerate}
+\item Thu CSI bằng ESP32 và lưu mỗi phiên cùng dấu thời gian, nhãn thực nghiệm để có thể truy vết kết quả về bản ghi ban đầu.
+\item Khảo sát biên độ trên từng sóng mang, mức thay đổi theo thời gian và độ lệch so với dữ liệu phòng trống. Dùng bản đồ nhiệt và đồ thị biên độ chuẩn hóa trung bình để đối chiếu các trạng thái ở nhiều thang thời gian.
+\item Xây dựng bộ phân loại hai giai đoạn. Giai đoạn đầu phát hiện sự hiện diện. Khi phát hiện có người, giai đoạn tiếp theo phân biệt đứng yên và đi bộ.
+\item Đánh giá trên các phiên tách biệt với dữ liệu huấn luyện. Bên cạnh độ chính xác chung, phân tích những lần báo có người khi phòng trống và những lần bỏ sót người đang đứng yên.
+\end{enumerate}
+
+Về lâu dài, kết quả có thể làm cơ sở cho ứng dụng nhà thông minh, quản lý việc sử dụng phòng họp và hỗ trợ chăm sóc tại nhà. Khả năng triển khai thực tế phụ thuộc vào tỷ lệ cảnh báo sai, độ ổn định giữa các môi trường và kết quả vận hành liên tục.
+
+\subsection{Phạm vi nghiên cứu}
+Đối tượng nghiên cứu là sự thay đổi của CSI trên một liên kết Wi-Fi trong nhà dưới tác động của sự hiện diện và chuyển động của con người. Nhóm sử dụng các phiên thu tại phòng học và phòng ngủ để khảo sát hai cách bố trí. Với các phép đo trong không gian riêng tư, việc thu dữ liệu có sự đồng thuận của người tham gia với tư cách là thành viên của nhóm.
+
+\begin{table}[htbp]
+\centering
+\caption{Quy ước gán nhãn cho từng phiên thu CSI}
+\label{tab:gioithieu-nhan}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Trạng thái & Điều kiện ghi nhận \\
+\midrule
+Phòng trống (\textit{Empty}) & Không có người trong vùng khảo sát trong suốt phiên thu. \\
+Đứng yên (\textit{Standing}) & Người tham gia đứng tại vị trí khảo sát và có thể có những cử động nhỏ tự nhiên. \\
+Đi bộ (\textit{Walking}) & Người tham gia di chuyển trong vùng khảo sát trong thời gian ghi dữ liệu. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hệ thống trả về một nhãn cho mỗi cửa sổ tín hiệu. Phạm vi đánh giá giới hạn ở ba trạng thái trong Bảng~\ref{tab:gioithieu-nhan}. Việc định vị, đếm người, nhận dạng danh tính và phân biệt các hoạt động phức tạp nằm ngoài phạm vi đồ án. Khi diễn giải kết quả, nhóm xét điều kiện của từng phiên thu vì vị trí thiết bị, hình dạng căn phòng và các bề mặt phản xạ đều có thể ảnh hưởng đến tín hiệu.
+
+\subsection{Tổng quan hệ thống}
+Hệ thống gồm nguồn phát Wi-Fi, một ESP32 thu CSI và máy tính xử lý dữ liệu. Khi nhận khung Wi-Fi phù hợp, ESP32 lấy thông tin kênh tương ứng rồi chuyển bản ghi về máy tính qua cổng nối tiếp. Thông tin dùng để nhận diện hoạt động là giá trị tín hiệu mà máy thu ước lượng trong quá trình tiếp nhận khung dữ liệu. Do đó, hệ thống có thể khảo sát ảnh hưởng của môi trường truyền sóng mà không cần phân tích nội dung trao đổi trong gói tin.
+
+Trên máy tính, phần mềm kiểm tra bản ghi, chuyển từng cặp thành phần I/Q thành biên độ và chọn các sóng mang dùng cho phân tích. Do các gói tin đến không đều, phần mềm sử dụng dấu thời gian của ESP32 để nội suy các đoạn liên tục về một lưới thời gian chung. Dữ liệu sau chuẩn hóa được chia thành các cửa sổ dài hai giây. Mỗi cửa sổ giữ lại diễn biến tín hiệu qua nhiều thời điểm và tạo thành một mẫu đầu vào cho bộ phân loại.
+
+Hai mô hình Random Forest thực hiện hai quyết định nối tiếp nhau. Mô hình thứ nhất khai thác 13 đặc trưng mô tả phân bố biên độ, mức dao động và độ lệch so với tín hiệu tham chiếu lấy từ các phiên phòng trống thuộc tập huấn luyện. Nếu phát hiện có người, mô hình thứ hai sử dụng 18 đặc trưng chuyển động của cùng cửa sổ để phân biệt đứng yên và đi bộ. Cấu trúc này giúp xác định vị trí phát sinh sai số. Chẳng hạn, nếu một người đứng yên nhưng hệ thống trả về nhãn phòng trống, cửa sổ đó đã bị phân loại sai ngay tại bước phát hiện hiện diện.
+
+Giao diện web cung cấp hai cách quan sát bổ sung cho nhau. Bản đồ nhiệt thể hiện biên độ của từng sóng mang theo thời gian, giúp người đọc nhận ra những dải sóng mang có biến động cục bộ. Đồ thị biên độ CSI chuẩn hóa trung bình tóm lược các sóng mang thành một đường theo thời gian, thuận tiện khi đặt các phiên phòng trống, đứng yên và đi bộ cạnh nhau để so sánh. Khi phân tích một cửa sổ bị dự đoán sai, nhóm có thể quay lại bản ghi tương ứng và đối chiếu cả hai cách biểu diễn.
+
+\subsection{Tiểu kết}
+Đề tài đặt ra hai câu hỏi liên tiếp: trong phòng có người hay không, và nếu có thì người đó đang đứng yên hay đi bộ? Câu hỏi đầu đòi hỏi một mốc tham chiếu đủ đại diện cho phòng trống. Câu hỏi sau đòi hỏi các đặc trưng mô tả được sự thay đổi của tín hiệu trong một khoảng thời gian ngắn. Khó khăn chung là bản thân căn phòng cũng góp phần tạo nên giá trị tín hiệu mà ESP32 ghi nhận. Vì vậy, bên cạnh việc xây dựng chuỗi thu và phân loại CSI, đồ án đánh giá kết quả trên những phiên thu tách biệt. Phần cơ sở lý thuyết tiếp theo trình bày hiện tượng truyền sóng đa đường, ý nghĩa của CSI trên từng sóng mang và nguyên lý xử lý tín hiệu làm nền tảng cho các lựa chọn thiết kế này.

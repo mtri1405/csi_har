@@ -1,0 +1,46 @@
+\section{Cơ sở lý thuyết và công nghệ}
+\subsection{Mô hình truyền sóng đa đường}
+Trong môi trường trong nhà, tín hiệu tới máy thu theo nhiều đường truyền do phản xạ, nhiễu xạ và tán xạ. Đáp ứng kênh tại tần số $f$ có thể biểu diễn dưới dạng
+\begin{equation}
+ H(f,t)=\sum_{p=1}^{P}\alpha_p(t)e^{-j2\pi f\tau_p(t)},
+\end{equation}
+với $\alpha_p$ và $\tau_p$ lần lượt là hệ số và độ trễ của đường truyền thứ $p$. Sự thay đổi môi trường làm biến đổi tổng phức này. Do giao thoa giữa các đường truyền, biên độ không nhất thiết tăng hoặc giảm đơn điệu khi có chuyển động. Đây là cơ sở vật lý của phương pháp cảm nhận bằng CSI \cite{carm}.
+\subsection{OFDM và thông tin trạng thái kênh}
+OFDM chia băng thông thành các sóng mang con trực giao. Với sóng mang thứ $k$, mô hình thu đơn giản là $Y_k=H_kX_k+N_k$, trong đó $X_k$ là ký hiệu phát, $Y_k$ là ký hiệu thu và $N_k$ là nhiễu. Các trường huấn luyện đã biết trong khung Wi-Fi cho phép ước lượng $H_k$. Khác với RSSI là đại lượng tổng hợp mức tín hiệu thu, CSI biểu diễn đáp ứng kênh theo từng sóng mang.
+\par
+ESP32 cung cấp các thành phần số nguyên có dấu của mẫu phức. LLTF và HT-LTF là các trường huấn luyện thuộc cấu trúc khung PHY; chúng cần được phân tích theo đúng bố cục dữ liệu đã cấu hình. Với định dạng 256 byte, mỗi trường chứa 64 cặp I/Q. Phần mềm giữ lại 51 giá trị LLTF và 56 giá trị HT-LTF, tổng cộng 107 giá trị biên độ.
+\subsection{Xử lý tín hiệu}
+Biên độ được tính bằng môđun $A_k=\sqrt{I_k^2+Q_k^2}$. Nội suy đưa các mẫu không cách đều về lưới thời gian chung. Không nội suy xuyên qua những khoảng mất dữ liệu kéo dài. Chuẩn hóa theo trung vị riêng từng nhóm LTF giúp giảm ảnh hưởng của hệ số khuếch đại chung nhưng không loại bỏ mọi khác biệt của kênh truyền.
+\par
+Bộ lọc Savitzky--Golay xấp xỉ các mẫu lân cận bằng đa thức bậc thấp. Cấu hình đang dùng gồm năm mẫu và đa thức bậc hai. Việc xử lý trong từng cửa sổ giữ tính nhất quán giữa huấn luyện và suy luận. Cửa sổ trượt tạo nhiều mẫu đặc trưng từ một phiên thu; các cửa sổ chồng nhau có tương quan, vì vậy không được xem chúng là các phiên độc lập.
+\subsection{Random Forest}
+Random Forest xây dựng tập hợp cây quyết định từ các mẫu huấn luyện và tập con đặc trưng. Các nút chia dữ liệu nhằm giảm độ hỗn tạp của nhãn. Xác suất dự đoán là giá trị tổng hợp từ các cây. So với một cây đơn, phương pháp này giảm phương sai nhưng vẫn có khả năng học những tương quan đặc thù của môi trường.
+\subsection{Phương pháp đánh giá}
+Với ma trận nhầm lẫn $C$ có hàng là nhãn thật và cột là nhãn dự đoán, độ chính xác được tính bằng $\sum_i C_{ii}/\sum_{ij}C_{ij}$. Precision, Recall và F1 của từng lớp lần lượt là
+\[
+ P=\frac{TP}{TP+FP},\quad R=\frac{TP}{TP+FN},\quad F_1=\frac{2PR}{P+R}.
+\]
+Macro-F1 là trung bình F1 của các lớp, giúp tránh việc kết quả của lớp đông mẫu lấn át lớp ít mẫu. Tập xác thực hỗ trợ lựa chọn cấu hình; tập kiểm thử đánh giá cấu hình đã cố định.
+\subsection{Ý nghĩa của sự trực giao}
+Xét hai sóng mang có chỉ số nguyên $k$ và $l$ trên khoảng ký hiệu $T$. Khi khoảng cách tần số bằng $1/T$, tích vô hướng của chúng thỏa mãn
+\[
+\frac1T\int_0^T e^{j2\pi(k-l)t/T}\,dt=
+\begin{cases}1&k=l,\\0&k\ne l.\end{cases}
+\]
+Tính chất này giải thích vì sao các sóng mang có thể chồng phổ nhưng vẫn phân biệt được trong điều kiện đồng bộ lý tưởng. Trong thực tế, sai lệch đồng bộ và nhiễu làm cho ước lượng kênh không hoàn toàn chính xác.
+\subsection{Biểu diễn phức và giới hạn của biên độ}
+Một hệ số phức có thể viết dưới dạng $H=Ae^{j\phi}$. Biên độ là đại lượng không âm, còn pha có tính tuần hoàn. Hai hệ số phức khác nhau có thể cùng biên độ. Vì vậy lựa chọn chỉ dùng biên độ là một phép giảm thông tin: đơn giản hóa xử lý nhưng không bảo toàn toàn bộ đáp ứng kênh.
+\subsection{Sự khác biệt giữa quan sát và suy luận}
+Một đường tín hiệu thay đổi mạnh là bằng chứng về sự biến thiên của kênh, không tự nó chứng minh nguyên nhân. Các yếu tố như nhiễu, thay đổi thiết bị hoặc thay đổi môi trường cũng có thể gây biến thiên. Ngược lại, một đường tương đối ổn định không chứng minh chắc chắn không có người. Việc đánh giá mô hình phải dựa trên nhãn thực nghiệm và dữ liệu độc lập.
+\subsection{Các nguồn sai lệch trong đánh giá}
+\begin{table}[htbp]\centering
+\caption{Các nguồn sai lệch và ý nghĩa đối với kết luận}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Nguồn sai lệch & Hệ quả\\\midrule
+Tương quan giữa cửa sổ & Số mẫu lớn không đồng nghĩa số phép đo độc lập lớn.\\
+Chênh lệch điều kiện thu & Kết quả tại một điều kiện không đại diện cho điều kiện khác.\\
+Mất cân bằng lớp & Accuracy có thể che giấu lớp được nhận diện kém.\\
+Lựa chọn theo tập test & Kết quả không còn là đánh giá độc lập.\\
+Nhãn không đồng nhất & Giới hạn độ tin cậy của chỉ số phân loại.\\\bottomrule
+\end{tabularx}
+\end{table}

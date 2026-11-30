@@ -91,7 +91,8 @@
   <section class="card" style="margin-top:16px"><div id="status" class="status">Đang tải…</div><p id="captureTiming"></p><pre id="log">Chưa có tác vụ.</pre></section>
   <section class="card" style="margin-top:16px"><h2>Dữ liệu train và đánh giá</h2><p id="trainSummary">Chưa có model.</p>
     <p class="note">Validation/test dùng các recording giữ riêng. Chỉ số offline là từng cửa sổ, chưa bao gồm hiệu chuẩn và bỏ phiếu realtime.</p>
-    <details><summary>Phase 1 — EMPTY / PRESENT</summary><pre id="phase1Metrics"></pre></details>
+    <details><summary>Phase 1 - EMPTY / PRESENT</summary><pre id="phase1Metrics"></pre></details>
+    <p><a href="/false_present.html" target="_blank" rel="noopener">Xem false present và kết quả hai phase theo file</a></p>
     <details><summary>Phase 2 — STANDING / WALKING trên các mẫu có người thật</summary><pre id="phase2Metrics"></pre></details>
     <details><summary>Toàn chuỗi — bao gồm lỗi bỏ sót của phase 1</summary><pre id="cascadeMetrics"></pre></details>
     <details><summary>Toàn bộ báo cáo</summary><pre id="metrics">Chưa huấn luyện.</pre></details>
@@ -101,13 +102,13 @@
     <div class="grid"><div><label>Nguồn tín hiệu</label><select id="signalSource" onchange="changeSignalSource()"><option value="csv">File CSV đã ghi</option><option value="live">Trực tiếp từ STA</option></select>
       <div id="csvControls"><label>File CSV</label><select id="signalFile"></select><button onclick="loadSignalFile()">Mở tín hiệu CSV</button></div>
       <div id="liveControls" hidden><label>Cổng Serial</label><select id="signalPort"></select><button id="monitorButton" onclick="startMonitor()">Bắt đầu quan sát</button><button class="stop" onclick="stopMonitor()">Dừng quan sát</button></div>
-    </div><div><label>Biên độ hiển thị</label><select id="signalScale" onchange="drawSignal()"><option value="amplitude">Biên độ gốc</option><option value="normalized">Chuẩn hóa median từng LTF</option></select>
-      <label>Chỉ số sóng mang đã chọn (0–106)</label><input id="signalCarrier" type="number" min="0" max="106" value="20" onchange="drawSignal()">
       <p class="note">0–50: LLTF; 51–106: HT-LTF. Dừng ghi/dự đoán trước khi quan sát trực tiếp trên cùng COM.</p>
     </div></div>
     <p id="signalStatus" role="status">Chọn file CSV hoặc bắt đầu quan sát.</p>
-    <p class="note">Xanh: sóng mang đã chọn · Cam: trung bình 107 sóng mang. Biên độ tương đối, không phải dBm.</p>
-    <canvas id="signalChart" height="260" aria-label="Biên độ CSI theo thời gian"></canvas>
+    <h3>Biên độ CSI chuẩn hóa trung bình</h3>
+    <p class="note">Mỗi điểm là trung bình của 107 sóng mang trong một gói CSI sau khi chuẩn hóa theo trung vị riêng của LLTF và HT-LTF.</p>
+    <canvas id="signalChart" height="260" aria-label="Biên độ CSI chuẩn hóa trung bình theo thời gian"></canvas>
+    <h3>Heatmap biên độ CSI chuẩn hóa</h3>
     <p class="note">Heatmap tự điều chỉnh thang màu theo đoạn đang xem; không so sánh trực tiếp màu giữa hai phiên.</p>
     <canvas id="signalHeatmap" height="260" aria-label="Heatmap CSI"></canvas>
   </section>

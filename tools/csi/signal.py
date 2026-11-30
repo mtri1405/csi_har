@@ -113,6 +113,7 @@ def load_receiver_csv(
     time_column: str = "timestamp",
     time_scale: float = 1e-6,
     max_gap_s: float = MAX_INTERP_GAP_S,
+    skip_isolated_clock_errors: bool = False,
 ) -> CSIData:
     """Read, validate and order one receiver's CSI series.
 
@@ -134,22 +135,6 @@ def load_receiver_csv(
         raise ValueError(f"{path}: fewer than 10 rows")
 
     df = df.loc[pd.to_numeric(df["len"], errors="coerce") == LAYOUT_BYTES[layout]].copy()
-    # Check optional firmware PHY metadata where the corresponding values are known.
-    expected = {
-        "sig_mode": 1, "sig": 1,
-        "secondary_channel": 0, "second_channel": 0,
-        "cwb": 0, "stbc": 0,
-    }
-    for col, val in expected.items():
-        if col in df:
-            df = df.loc[pd.to_numeric(df[col], errors="coerce") == val].copy()
-    if "channel" in df and not df.empty:
-        channels = pd.to_numeric(df["channel"], errors="coerce")
-        if channels.dropna().empty:
-            raise ValueError(f"{path}: channel column has no valid values")
-        selected_channel = channels.mode().iloc[0]
-        df = df.loc[channels == selected_channel].copy()
-
     values, good_rows = [], []
     for row_id, cell in zip(df.index, df["data"]):
         try:
@@ -158,14 +143,21 @@ def load_receiver_csv(
         except (ValueError, TypeError, SyntaxError, OverflowError):
             continue
     if len(values) < 10:
-        raise ValueError(f"{path}: fewer than 10 valid CSI packets after filtering")
+        raise ValueError(f"{path}: fewer than 10 valid CSI packets for {layout}")
     df = df.loc[good_rows].copy().reset_index(drop=True)
-    if layout == "htltf_128" and "first_word_invalid" in df and (df.first_word_invalid != 0).any():
-        raise ValueError("htltf_128 includes invalid carrier 1; use LLTF or recollect")
     t = pd.to_numeric(df[time_column], errors="coerce").to_numpy(dtype=float) * time_scale
     A = np.vstack(values).astype(np.float32)
     good_t = np.isfinite(t)
     t, A, df = t[good_t], A[good_t], df.loc[good_t].reset_index(drop=True)
+    if skip_isolated_clock_errors and len(t) >= 3:
+        # Drop an isolated backwards spike only when both neighbours agree on time.
+        left, middle, right = t[:-2], t[1:-1], t[2:]
+        spike = ((left - middle > MAX_INTERP_GAP_S) & (right > left)
+                 & (right - left <= MAX_INTERP_GAP_S))
+        if spike.any():
+            keep = ~np.r_[False, spike, False]
+            print(f"{path}: skipped {spike.sum()} isolated invalid timestamp(s)", flush=True)
+            t, A, df = t[keep], A[keep], df.loc[keep].reset_index(drop=True)
     # Never sort a clock reset into an apparently valid session.
     if time_scale == 1e-6:
         from csi.protocol import unwrap_timestamps
@@ -243,19 +235,39 @@ def preprocess_session(
         raise ValueError("fs must be positive")
     data = load_receiver_csv(path, layout=layout, time_column=time_column,
                              time_scale=time_scale, max_gap_s=max_gap_s)
-    source_fs = (len(data.time_s)-1) / data.time_s[-1]
+    return _resample_segment(data.time_s, data.amplitude, fs, layout, smoothing_window)
+
+
+def _resample_segment(t, amplitude, fs, layout, smoothing_window=0):
+    source_fs = (len(t)-1) / (t[-1] - t[0])
     if source_fs > fs * 1.3:
         raise ValueError(f'Source rate {source_fs:.1f} Hz exceeds target {fs:g} Hz; '
                          'check AP rate/extra CSI traffic or configure matching fs; '
                          'downsampling without anti-alias filtering is disabled')
     dt = 1.0 / fs
-    grid = np.arange(0, data.time_s[-1], dt, dtype=np.float64)
+    grid = t[0] + np.arange(0, t[-1] - t[0], dt, dtype=np.float64)
     if len(grid) < 2:
         raise ValueError("Recording too short for target resampling rate")
-    A = resample(data.time_s, data.amplitude, grid)
+    A = resample(t, amplitude, grid)
     A = fieldwise_ltf_normalize(A, layout)
     A = temporal_smooth(A, window=smoothing_window)
     return grid, A
+
+
+def _dataset_segments(path, layout, fs, time_column, time_scale, min_samples):
+    """Resample each continuous run independently, retaining recording-relative time."""
+    if not np.isfinite(fs) or fs <= 0:
+        raise ValueError("fs must be positive")
+    data = load_receiver_csv(path, layout=layout, time_column=time_column,
+                             time_scale=time_scale, max_gap_s=np.inf,
+                             skip_isolated_clock_errors=True)
+    t = data.time_s
+    cuts = np.flatnonzero(np.diff(t) > MAX_INTERP_GAP_S) + 1
+    for start, stop in zip(np.r_[0, cuts], np.r_[cuts, len(t)]):
+        times = t[start:stop]
+        if (times[-1] - times[0]) * fs <= min_samples - 1:
+            continue
+        yield _resample_segment(times, data.amplitude[start:stop], fs, layout)
 
 
 def window_slices(n: int, fs: float, window_s: float, step_s: float) -> Iterable[slice]:
@@ -279,9 +291,10 @@ def fit_empty_baseline(
     """
     profiles = []
     for path in empty_csvs:
-        _, A = preprocess_session(path, layout=layout, fs=fs,
-                                  time_column=time_column, time_scale=time_scale)
-        profiles.append(np.median(A, axis=0))
+        parts = [A for _, A in _dataset_segments(path, layout, fs, time_column, time_scale, 2)]
+        if not parts:
+            raise ValueError(f"{path}: no continuous data for baseline")
+        profiles.append(np.median(np.concatenate(parts), axis=0))
     if not profiles:
         raise ValueError("At least one TRAIN EMPTY session is required")
     return np.median(np.stack(profiles), axis=0).astype(np.float32)
@@ -367,14 +380,15 @@ def session_features(
     time_column: str = "timestamp", time_scale: float = 1e-6,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return [windows, 31]: 13 presence + 18 motion, in a fixed order."""
-    t, A = preprocess_session(csv_path, layout=layout, fs=fs,
-                              time_column=time_column, time_scale=time_scale)
-    slices = list(window_slices(len(t), fs, window_s, step_s))
-    if not slices:
+    features, centers = [], []
+    for t, A in _dataset_segments(csv_path, layout, fs, time_column, time_scale,
+                                  round(window_s * fs)):
+        for s in window_slices(len(t), fs, window_s, step_s):
+            features.append(extract_two_phase_features(temporal_smooth(A[s]), baseline, fs))
+            centers.append(t[s].mean())
+    if not features:
         raise ValueError(f"{csv_path}: no complete windows")
-    X = np.vstack([extract_two_phase_features(temporal_smooth(A[s]), baseline, fs) for s in slices])
-    centers = np.asarray([t[s].mean() for s in slices], dtype=np.float64)
-    return X, centers
+    return np.vstack(features), np.asarray(centers, dtype=np.float64)
 
 
 def read_manifest(path: str | Path) -> pd.DataFrame:
@@ -422,7 +436,6 @@ def prepare_feature_dataset(
     empty_train = df.loc[(df["split"] == "train") & (df["label"] == "empty")]
     baseline = fit_empty_baseline(empty_train["resolved"], layout=layout, fs=fs,
                                   time_column=time_column, time_scale=time_scale)
-    save_baseline(out_dir / "empty_baseline.npz", baseline, layout=layout)
     blocks, summaries = [], []
     for r in df.itertuples(index=False):
         X, centers = session_features(r.resolved, baseline, layout=layout, fs=fs,
@@ -438,8 +451,9 @@ def prepare_feature_dataset(
         block.insert(0, "session_id", r.session_id)
         blocks.append(block)
         summaries.append({"session_id": r.session_id, "label": r.label,
-                          "split": r.split, "windows": len(block)})
+                          "split": r.split, "windows": len(block), "rx_csv": str(r.resolved)})
     result = pd.concat(blocks, ignore_index=True)
+    save_baseline(out_dir / "empty_baseline.npz", baseline, layout=layout)
     result.to_csv(out_dir / "all_features.csv", index=False)
     for split in ("train", "val", "test"):
         result.loc[result["split"] == split].to_csv(out_dir / f"{split}_features.csv", index=False)

@@ -18,7 +18,7 @@
 /* Network name and password of the dedicated sensing network.
  * Change both before flashing and keep them identical on AP and STA.
  * WPA2 needs a password of at least 8 characters. */
-#define WIFI_SSID       "CSI_SENSOR_AP"
+#define WIFI_SSID       "Neko_AP"
 #define WIFI_PASS       "12345678"
 
 #define RX_IP_A         192

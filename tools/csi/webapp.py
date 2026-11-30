@@ -235,6 +235,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == '/false_present.html':
+            report = REPORT_ROOT / 'two_phase_rf' / 'false_present.html'
+            if not report.is_file():
+                self.send_error(404, 'Build dataset and train to generate this report')
+                return
+            data = report.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == '/api/server-info':
             self.send_json(server_access_info(self.server))
             return

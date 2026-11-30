@@ -1,0 +1,49 @@
+\section{Phân tích và thiết kế hệ thống}
+\subsection{Kiến trúc tổng thể}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=1.5cm,every node/.style={draw,rounded corners,align=center,minimum height=0.8cm}]
+\node (a) {Thiết bị Wi-Fi};
+\node (b) [below of=a] {ESP32 thu CSI};
+\node (c) [below of=b] {Máy tính: CSV và tiền xử lý};
+\node (d) [below of=c] {Trích xuất đặc trưng};
+\node (e) [below of=d] {Random Forest hai giai đoạn};
+\node (f) [below of=e] {Đánh giá và giao diện};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);\draw[->] (e)--(f);
+\end{tikzpicture}
+\caption{Kiến trúc chức năng của hệ thống.}
+\end{figure}
+\subsection{Tổ chức phần mềm}
+\begin{table}[htbp]\centering
+\caption{Các thành phần trong thư mục tools}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Thành phần & Trách nhiệm\\\midrule
+\path{run.py} & Điểm vào chung của các lệnh.\\
+\path{csi/recording.py} & Tiếp nhận và lưu bản ghi.\\
+\path{csi/signal.py} & Phân tích định dạng, tiền xử lý và đặc trưng.\\
+\path{csi/training.py} & Huấn luyện, đánh giá và lưu mô hình.\\
+\path{csi/realtime.py} & Xử lý luồng dữ liệu trực tiếp.\\
+\path{csi/webapp.py} & Cung cấp giao diện thao tác.\\
+\path{tests/} & Kiểm thử phần mềm.\\\bottomrule
+\end{tabularx}
+\end{table}
+\subsection{Thiết kế dữ liệu}
+Tệp CSV lưu các mẫu CSI cùng dấu thời gian và thông tin gói tin. Manifest liên kết tệp với mã phiên, nhãn và tập dữ liệu. Đầu ra chuẩn bị dữ liệu gồm các tệp đặc trưng và metadata; đầu ra huấn luyện gồm mô hình Joblib và chỉ số JSON. Các thành phần này tạo dấu vết để đối chiếu kết quả với dữ liệu ban đầu mà không cần hệ quản trị cơ sở dữ liệu quan hệ.
+\subsection{Thiết kế bộ phân loại}
+Mô hình hai giai đoạn tách bài toán hiện diện và bài toán chuyển động. Giai đoạn thứ nhất phân biệt Empty và Present; giai đoạn thứ hai phân biệt Standing và Walking trên mẫu thuộc lớp Present. Do đó, sai số giai đoạn đầu có thể làm mất cơ hội phân loại đúng ở giai đoạn sau. Báo cáo phải trình bày cả kết quả riêng từng giai đoạn và kết quả toàn chuỗi.
+\subsection{Quản lý vòng đời dữ liệu}
+Ở mức thiết kế, bản ghi gốc, dữ liệu dẫn xuất và kết quả đánh giá là ba nhóm hiện vật khác nhau. Bản ghi gốc được giữ nguyên để kiểm tra lại. Dữ liệu dẫn xuất phải gắn với cấu hình xử lý. Chỉ số đánh giá phải liên kết với mô hình và tập kiểm thử tương ứng. Việc phân biệt ba nhóm giúp tránh nhầm lẫn giữa dữ liệu thô và kết quả đã qua xử lý.
+\subsection{Phân biệt mô hình và giao diện}
+Mô hình đảm nhiệm ánh xạ dữ liệu đầu vào sang nhãn. Giao diện đảm nhiệm thao tác và trình bày kết quả. Việc thay đổi cách trình bày không tự động làm thay đổi chất lượng mô hình; tương tự, điểm số ngoại tuyến không đủ để chứng minh giao diện hoạt động đúng. Hai thành phần cần được kiểm thử riêng.
+\subsection{Xử lý trường hợp ngoại lệ}
+\begin{table}[htbp]\centering
+\caption{Các tình huống ngoại lệ cần kiểm tra}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Tình huống & Yêu cầu xử lý\\\midrule
+Tệp không tồn tại & Thông báo lỗi thay vì tạo kết quả giả.\\
+Dữ liệu thiếu hoặc sai định dạng & Không coi mẫu lỗi là mẫu hợp lệ.\\
+Mô hình không tương thích & Từ chối sử dụng phiên bản không phù hợp.\\
+Mất kết nối & Hiển thị trạng thái không có dữ liệu mới.\\
+Kết quả chưa xác minh & Không trình bày như kết luận đã được chứng minh.\\\bottomrule
+\end{tabularx}
+\end{table}

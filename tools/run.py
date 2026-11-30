@@ -3,6 +3,7 @@ import runpy
 import sys
 
 COMMANDS = {
+    'diagnose': ('csi.diagnose_presence', []),
     'web': ('csi.webapp', []),
     'ports': ('csi.ports', []),
     'record': ('csi.recording', []),

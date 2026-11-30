@@ -1,0 +1,16 @@
+menu "CSI Wi-Fi collector"
+
+config CSI_STA_SSID
+    string "Wi-Fi SSID"
+    default ""
+
+config CSI_STA_PASSWORD
+    string "Wi-Fi password (leave empty for an open network)"
+    default ""
+
+config CSI_PROBE_RATE_HZ
+    int "Gateway ping rate (Hz)"
+    range 1 50
+    default 20
+
+endmenu

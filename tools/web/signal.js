@@ -121,12 +121,8 @@ function drawSignal() {
     chart.ctx.fillText('Chưa có dữ liệu CSI',50,130);
     return;
   }
-  const field = document.getElementById('signalScale').value;
-  const carrier = Math.max(0,Math.min(106,Number(document.getElementById('signalCarrier').value) || 0));
-  const selected = frames.map(f=>f[field][carrier]);
-  const means = frames.map(f=>f[field].reduce((a,b)=>a+b,0)/107);
-  let min = Infinity, max = -Infinity;
-  for (const values of [selected,means]) for (const v of values) { min=Math.min(min,v); max=Math.max(max,v); }
+  const means = frames.map(({normalized}) => normalized.reduce((sum, value) => sum + value, 0) / normalized.length);
+  let min = Math.min(...means), max = Math.max(...means);
   const padding = Math.max((max-min)*.1,.01); min-=padding; max+=padding;
   const t0=frames[0].t, duration=Math.max(frames.at(-1).t-t0,.001);
   const {ctx,width}=chart, left=55, top=20, height=200, plotWidth=width-left-15;
@@ -139,18 +135,23 @@ function drawSignal() {
     ctx.fillText(v.toFixed(2),2,y(v)+4);
     ctx.fillText((t0+duration*i/4).toFixed(1)+'s',left+plotWidth*i/4-10,245);
   }
-  for(const [values,color] of [[selected,'#50b5ff'],[means,'#ffb454']]) {
-    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();
-    frames.forEach((f,i)=> { if(i===0 || (f.gap_before ?? (f.t-frames[i-1].t>.25))) ctx.moveTo(x(f.t),y(values[i])); else ctx.lineTo(x(f.t),y(values[i])); });ctx.stroke();
-  }
+  ctx.strokeStyle='#ffb454';ctx.fillStyle='#ffb454';ctx.lineWidth=1.5;ctx.beginPath();
+  frames.forEach((frame,i) => {
+    const px=x(frame.t), py=y(means[i]);
+    if (i===0 || (frame.gap_before ?? (frame.t-frames[i-1].t>.25))) {
+      ctx.moveTo(px,py);
+      ctx.fillRect(px-1,py-1,2,2);
+    } else ctx.lineTo(px,py);
+  });
+  ctx.stroke();
   let low=Infinity,high=-Infinity;
-  for(const f of frames) for(const v of f[field]) {low=Math.min(low,v);high=Math.max(high,v);}
+  for(const f of frames) for(const v of f.normalized) {low=Math.min(low,v);high=Math.max(high,v);}
   const hctx=heat.ctx, hw=heat.width-70;
   for(let i=0;i<frames.length;i++) {
     const start=50+(frames[i].t-t0)/duration*hw;
     const next=i+1<frames.length?50+(frames[i+1].t-t0)/duration*hw:start+2;
     const cellWidth=i+1<frames.length && (frames[i+1].gap_before ?? (frames[i+1].t-frames[i].t>.25))?2:Math.max(1,next-start);
-    frames[i][field].forEach((v,k)=> {
+    frames[i].normalized.forEach((v,k)=> {
       const intensity=(v-low)/Math.max(high-low,1e-6);
       hctx.fillStyle=`hsl(${240-intensity*200} 85% ${15+intensity*55}%)`;
       hctx.fillRect(start,15+k*210/107,cellWidth,210/107+1);

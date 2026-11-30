@@ -3,10 +3,20 @@
 Diagnostic models use TRAIN only and are evaluated on VAL only. Saved deployment
 models, thresholds, splits and baselines are never overwritten by this script.
 """
+import sys
+from pathlib import Path
+
+# Direct execution places csi/ first on sys.path, shadowing stdlib signal.
+# Resolve package imports from tools/ before importing joblib or matplotlib.
+if __package__ in (None, ''):
+    script_dir = Path(__file__).resolve().parent
+    sys.path[:] = [entry for entry in sys.path
+                   if Path(entry or '.').resolve() != script_dir]
+    sys.path.insert(0, str(script_dir.parent))
+
 import argparse
 import html
 import json
-from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
