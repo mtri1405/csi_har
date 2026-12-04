@@ -102,7 +102,8 @@ def stream(bind, port):
                 data, address = sock.recvfrom(65535)
                 now = monotonic_us()
                 item = receiver.ingest(data, address, now)
-            except socket.timeout:
+            except (socket.timeout, ConnectionResetError):
+                # Windows reports ICMP port-unreachable on the next UDP receive.
                 now = monotonic_us()
                 item = None
             receiver.probe(now)
