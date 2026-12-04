@@ -1,19 +1,37 @@
-csi_recv/build
-csi_send/build
-tools/venv/
-**/__pycache__/
-ThamKhao/
-.kilo
+﻿# Generated firmware builds and local Wi-Fi credentials
+**/build/
+**/sdkconfig
+**/sdkconfig.old
+**/sdkconfig.node*
+**/dependencies.lock
+**/managed_components/
+/firmware/esp32-node/build-node*/
+.env
+.env.*
+!.env.example
+
+# Python and editor output
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
 **/.vscode/
-/EEE416-Jan2026-B1-06-Report.pdf
+.kilo/
 *.log
 
-# Local research archives and generated experiment outputs
+# Current capture sessions and generated models
+/data/sessions/
+/artifacts/
+*.joblib
+
+# Existing local research files and legacy build folders
 /Report_*.zip
+/EEE416-Jan2026-B1-06-Report.pdf
+/ThamKhao/
 /tools/Bathroom.zip
 /tools/Data_study_room.zip
-/tools/noise_fix/espectre/
-/tools/noise_fix/filtered/
-/tools/noise_fix/original/
-/tools/noise_fix/*.csv
-/tools/noise_fix/*.npz
+/tools/noise_fix/
+/tools/Data/
+/tools/reports/
+/tools/tests/*.csv

@@ -1,118 +1,69 @@
-# Nhận biết hiện diện và chuyển động bằng Wi-Fi CSI
+﻿# Nhận dạng hoạt động bằng Wi-Fi CSI với ba ESP32
 
-Hệ thống gồm **1 AP phát UDP → 1 STA thu CSI → máy tính lưu CSV, huấn luyện Random Forest và dự đoán hai phase**. CSI phản ánh kênh truyền vô tuyến, không phải nội dung gói UDP.
-
-## Luồng hoạt động
-
-1. AP tạo mạng `CSI_SENSOR_AP`, kênh 6, HT20; gửi UDP 256 byte đến `192.168.4.2:3333` mỗi 40 ms (25 Hz danh định). Chỉnh `SEND_INTERVAL_MS` trong `csi_send/main/udp_sender.c` trước khi build/flash. Khoảng phát dùng lịch FreeRTOS cố định; tốc độ CSI thực tế vẫn cần đo.
-2. STA dùng IP tĩnh `192.168.4.2`, tắt tiết kiệm điện, mở socket UDP và bật CSI. Callback lọc MAC AP, HT20 không STBC, CSI dài 256 byte; đưa vào queue rồi in CSV qua UART 2.000.000 baud. Không xử lý nặng trong Wi-Fi callback.
-3. Máy tính lưu vào `tools/Data/<label>/`. Ba nhãn: `empty` (không người), `standing` (có người đứng yên), `walking` (có người đi lại).
-4. Tách **nguyên recording** thành train/validation/test trước khi tạo cửa sổ. Baseline chỉ lấy từ các recording empty thuộc train.
-5. Chuyển IQ thành biên độ, chọn 107 sóng mang (51 LLTF + 56 HT-LTF), nội suy theo timestamp, chuẩn hóa median riêng từng LTF, làm mượt Savitzky–Golay trong từng cửa sổ và lấy 13 đặc trưng.
-6. Random Forest phase 1: `empty` / `present`. Chỉ khi có người mới chạy Random Forest phase 2: `standing` / `walking`. Cả hai model chỉ fit tập train; validation và test dùng đánh giá riêng.
-7. Model đóng gói hai RF, baseline, thứ tự đặc trưng và cấu hình tiền xử lý. Realtime tự đọc cấu hình này, không cần nhập lại tần số hoặc layout.
-
-Mặc định cửa sổ 2 giây, bước 0,5 giây, tần số 25 Hz. Timestamp phần cứng 32 bit được mở rộng khi tràn; reset hoặc đảo thứ tự trong recording sẽ bị từ chối. Realtime xóa cửa sổ khi reset, đổi kênh hoặc khoảng mất gói >0,25 giây. Không nội suy qua khoảng mất dữ liệu dài. Không tự giảm tần số khi tốc độ nguồn vượt 130% tần số cấu hình vì chưa có bộ lọc chống alias dùng chung cho offline/realtime.
-
-## Cấu trúc
+Ba ESP32 NodeMCU (ESP32 cổ điển) kết nối cùng router 2,4 GHz ở băng thông 20 MHz. Mỗi node ping gateway mỗi 40 ms (25 Hz danh định) để tạo lưu lượng xuống và gửi LLTF CSI nhận từ các khung unicast từ AP về laptop qua UDP. Laptop đồng bộ thời gian, ghép cửa sổ của cả ba node và chạy mô hình HAR.
 
 ```text
-Project/
-├── csi_send/               # Firmware AP phát UDP
-├── csi_recv/               # Firmware STA thu CSI
-├── tools/
-│   ├── run.py              # Điểm chạy chung cho web và dòng lệnh
-│   ├── start_web.bat       # Mở web trên Windows
-│   ├── requirements.txt
-│   ├── csi/                # Mã Python đang dùng
-│   │   ├── paths.py        # Đường dẫn dữ liệu và đầu ra dùng chung
-│   │   ├── ports.py        # Liệt kê COM
-│   │   ├── protocol.py     # Đọc frame serial, kiểm tra IQ và timestamp
-│   │   ├── recording.py    # Ghi dữ liệu vào CSV
-│   │   ├── signal.py       # LLTF/HT-LTF, baseline, đặc trưng, dataset
-│   │   ├── training.py     # Random Forest hai phase và đánh giá
-│   │   ├── realtime.py     # Dự đoán trực tiếp
-│   │   ├── viewer.py       # Dữ liệu biểu đồ CSV/trực tiếp
-│   │   ├── audit.py        # Kiểm tra chất lượng CSV
-│   │   └── webapp.py       # API và quản lý tác vụ web
-│   ├── web/                # HTML và biểu đồ JavaScript
-│   ├── tests/              # Kiểm thử tự động
-│   ├── Data/               # CSV theo nhãn empty/standing/walking
-│   ├── reports/            # Dataset, model, metrics tự sinh
-│   └── venv/               # Môi trường Python cục bộ
-└── README.md
+ESP32 #1 ─┐
+ESP32 #2 ─┼─ Wi-Fi 2,4 GHz ─ Router ─ LAN ─ Laptop :5005
+ESP32 #3 ─┘           ICMP             CSI UDP + đồng bộ đồng hồ
 ```
 
-Các thư mục firmware giữ cấu trúc ESP-IDF. Dữ liệu và kết quả được giữ tại đường dẫn cũ; việc sắp xếp mã không yêu cầu huấn luyện lại model. Các thử nghiệm CNN/XGBoost, script cũ trong `remove` và báo cáo lỗi thời đã được loại khỏi luồng mã nguồn.
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `firmware/esp32-node/` | Một firmware ESP-IDF với cấu hình riêng cho ID 1, 2, 3 |
+| `har/` | Giao thức UDP, thu phiên, xử lý LLTF, tạo cửa sổ, huấn luyện và dự đoán |
+| `tests/` | Kiểm thử gói tin, UDP loopback, đồng bộ và pipeline |
+| `tools/Data_study_room/` | 33 CSV nghiên cứu gốc, giữ schema đo trước đây |
+| `Report_ĐACN_261/` | Báo cáo LaTeX và hình nghiên cứu |
+| `docs/repository-audit.md` | Phân loại nội dung và vị trí dữ liệu được giữ |
 
-## Cài đặt và mở giao diện
+## 1. Cấu hình router và flash ba node
 
-Cần Python 3.10+ (đã kiểm thử với môi trường Python 3.12 hiện có). Từ thư mục gốc:
+Cho laptop và ba ESP32 vào cùng mạng LAN. Đặt router ở 2,4 GHz, băng thông 20 MHz, dùng cùng BSSID cho ba node và cho phép ping gateway. Tắt client isolation trên mạng thu và cho phép UDP cổng 5005 đến laptop. Dùng IP laptop ổn định trong các phiên đo.
+
+Mở terminal ESP-IDF 6.1 tại root. Ví dụ PowerShell cho node 1:
 
 ```powershell
-py -3.12 -m venv tools/venv
-tools/venv/Scripts/python.exe -m pip install -r tools/requirements.txt
-tools/venv/Scripts/python.exe -X utf8 tools/run.py web
+$node = 1
+$config = Join-Path (Get-Location) "firmware/esp32-node/sdkconfig.node$node"
+idf.py -C firmware/esp32-node -B "build-node$node" -D "SDKCONFIG=$config" menuconfig
+idf.py -C firmware/esp32-node -B "build-node$node" -D "SDKCONFIG=$config" -p COM3 flash monitor
 ```
 
-Hoặc chạy `tools/start_web.bat` nếu môi trường đã được cài. Mở http://127.0.0.1:8765.
+Trong **CSI Wi-Fi collector**, điền SSID, mật khẩu, IP laptop, cổng UDP và **Node ID = 1**. Lặp lại cho ID 2, 3 với cổng COM của từng board. Mỗi node lưu cấu hình và build riêng. Kết thúc monitor bằng `Ctrl+]`.
 
-Giao diện cho phép chọn COM, ghi dữ liệu, kiểm tra CSV, build dataset, huấn luyện, xem báo cáo validation/test và dự đoán trực tiếp. Chỉ chạy một tác vụ tại một thời điểm để tránh tranh chấp COM hoặc ghi đè đầu ra. Có nút dừng; log được giới hạn dung lượng. Khi không còn CSI hợp lệ, giao diện báo mất tín hiệu.
+## 2. Thu dữ liệu có nhãn
 
-## Quan sát tín hiệu CSI trên web
-
-Mở mục **Quan sát tín hiệu CSI**:
-
-- **File CSV đã ghi:** chọn file trong `tools/Data`, bấm **Mở tín hiệu CSV**. Trang hiển thị biên độ của sóng mang được chọn, biên độ trung bình và bản đồ nhiệt 107 sóng mang. Có thể xem CSV ngay cả khi chưa huấn luyện model. Tối đa 1.000 mẫu trải đều toàn bộ phiên được vẽ; tổng mẫu, thời lượng, tần số và khoảng mất gói vẫn tính từ dữ liệu gốc. Việc giảm mẫu này chỉ phục vụ hiển thị, không sửa CSV hoặc dữ liệu train.
-- **Trực tiếp từ STA:** chọn COM, bấm **Bắt đầu quan sát**, dùng **Dừng quan sát** để nhả cổng. Không cần model. Dừng ghi/dự đoán trước vì chỉ một tác vụ được dùng COM tại một thời điểm. Luồng xem trước giới hạn 10 mẫu/giây và giữ 200 mẫu gần nhất; tần số hiển thị ở chế độ này là tần số xem trước, không phải tốc độ thu thực tế của STA. Sau ba giây không có mẫu mới sẽ báo mất tín hiệu.
-- Chọn **Biên độ gốc** hoặc **Chuẩn hóa median từng LTF**. Trục biên độ không phải dBm. Chỉ số 0–50 thuộc LLTF, 51–106 thuộc HT-LTF sau chọn sóng mang. Bản đồ nhiệt tự điều chỉnh thang màu theo đoạn đang xem; không so sánh màu giữa hai phiên như cùng một thang cố định.
-- CSV sai layout, không có dữ liệu hợp lệ hoặc timestamp reset sẽ báo lỗi. Các khoảng mất tín hiệu lớn được ngắt nét trên biểu đồ. File lớn hơn 50 MB cần chia phiên để xem.
-
-Sau khi cập nhật mã, khởi động lại `tools/run.py web` rồi tải lại trang để có API và giao diện mới.
-
-## Thu dữ liệu và đánh giá đúng
-
-- Flash cả hai board bằng ESP-IDF, kiểm tra target thực tế trước: `idf.py set-target esp32`, `idf.py build`, `idf.py -p COMx flash`. Chạy trong từng thư mục firmware từ ESP-IDF terminal. Nếu board là S3, chọn target đúng và kiểm chứng lại layout; không mặc định rằng dữ liệu ESP32 và S3 giống nhau.
-- Kiểm tra cấu hình console thực tế trong sdkconfig: receiver phải xuất đúng 2.000.000 baud, CSI phải bật. sdkconfig.defaults không tự thay thế mọi giá trị của sdkconfig đã có.
-- Ghi **ít nhất 3 recording độc lập cho mỗi nhãn**, tối thiểu 9 file, để có train/val/test đủ lớp. Nên thu nhiều phiên hơn, mỗi phiên 30–60 giây, thay đổi vị trí/người/thời điểm phù hợp mục tiêu. Không cắt một phiên thành nhiều file để giả lập các phiên độc lập.
-- `standing` ở đây là người đứng yên; `walking` chỉ đại diện cho đi lại. Muốn bao quát mọi hành động cần thu thêm dữ liệu các hành động và thiết kế nhãn trước, không đổi tên dữ liệu falling thành walking.
-- Web chia file theo thứ tự tên vào train/val/test luân phiên; đây là mức tối thiểu. Với dữ liệu nhiều ngày/người, hãy viết manifest thủ công để tách theo ngày/người/phòng, tránh các phiên gần nhau lọt sang các tập khác nhau.
-- Build dataset từ nút trên web, sau đó Train model. Nếu dữ liệu thiếu lớp, trùng file/nội dung, sai timestamp hoặc sai layout, hệ thống báo lỗi để xử lý dữ liệu trước.
-- Chọn COM dự đoán; đóng serial monitor/recorder đang giữ cổng đó. Lần dự đoán đầu tiên cần đủ một cửa sổ.
-
-Chạy thủ công với manifest CSV gồm `session_id,label,split,rx_csv` (đường dẫn tương đối tính từ manifest):
+Dùng Python 3.10 trở lên từ root. Đặt ba node ở các vị trí cố định trong mỗi đợt thu. Thu từng hoạt động riêng, mỗi lớp có ít nhất hai phiên độc lập để chia tập theo phiên. Có thể bỏ `--seconds` và dùng `Ctrl+C` để kết thúc phiên.
 
 ```powershell
-tools/venv/Scripts/python.exe -X utf8 tools/run.py prepare --manifest manifest.csv --out tools/reports/features --fs 25
-tools/venv/Scripts/python.exe -X utf8 tools/run.py train --features-dir tools/reports/features --out tools/reports/two_phase_rf --trees 400
-tools/venv/Scripts/python.exe -X utf8 tools/run.py predict --port COM9 --model tools/reports/two_phase_rf/model.joblib
+python -m pip install -r requirements.txt
+python -m har record --label empty --seconds 30 --output data/sessions/empty-01.jsonl
+python -m har record --label empty --seconds 30 --output data/sessions/empty-02.jsonl
+python -m har record --label walking --seconds 30 --output data/sessions/walking-01.jsonl
+python -m har record --label walking --seconds 30 --output data/sessions/walking-02.jsonl
 ```
 
-`metrics.json` gồm phase 1, phase 2 trên dữ liệu có người thật, và toàn bộ chuỗi hai phase. Đánh giá phase 2 riêng không bao gồm lỗi bỏ sót người của phase 1; cần đọc cả end-to-end. Thứ tự confusion matrix: phase 1 `[0=empty,1=present]`, phase 2 `[1=standing,2=walking]`, end-to-end `[0,1,2]`. Xác suất RF chưa được hiệu chỉnh, không xem là độ tin cậy tuyệt đối.
+Dùng `--bind` để chọn IP lắng nghe khi cần và `--port` nếu đã cấu hình cổng khác cho firmware. File phiên ghi timestamp đơn điệu của laptop, timestamp đã căn chỉnh và gói CSI gốc sau khi node đồng bộ. Mỗi lần thu dùng tên file mới. CSV đơn node cũ giữ nguyên để tái lập nghiên cứu trước đây.
 
-## Kiểm chứng và giới hạn
-
-Hiện có 9 file CSV thử nghiệm: 3 empty, 3 standing, 3 walking. Nhãn của các file ghi ngẫu nhiên chỉ phục vụ thử luồng phần mềm; không dùng độ chính xác trên các file đó để kết luận chất lượng nhận diện thực tế.
-
-Kiểm thử bao gồm tạo dataset → fit hai RF → đánh giá → phát lại streaming, so sánh đặc trưng offline/realtime, tràn/reset timestamp, mất gói, trình xem CSI, API web và đường dẫn lệnh sau sắp xếp thư mục. Dữ liệu tổng hợp chỉ kiểm tra phần mềm.
-
-Chưa build/flash firmware trong phiên kiểm tra vì môi trường hiện tại không có `idf.py`/`IDF_PATH`; chưa kiểm thử trên hai board hoặc xác nhận tần số RF thực tế. Lọc MAC/HT/độ dài không chứng minh từng mẫu CSI tương ứng duy nhất một datagram UDP: driver có thể phát CSI cho khung HT khác/retry từ cùng AP. Cần đo rate và kiểm tra môi trường mạng chuyên dụng trên thiết bị. Nhận biết người đứng yên phụ thuộc baseline, vị trí và môi trường; cần đánh giá ở các phiên độc lập trước khi kết luận đạt yêu cầu.
+## 3. Huấn luyện và dự đoán trực tiếp
 
 ```powershell
-tools/venv/Scripts/python.exe -X utf8 tools/run.py audit
-tools/venv/Scripts/python.exe -m unittest discover -s tools/tests -p test_*.py
+$sessions = (Get-ChildItem data/sessions/*.jsonl).FullName
+python -m har train --output artifacts/har.joblib $sessions
+python -m har predict --model artifacts/har.joblib
+python -m unittest discover -s tests -v
 ```
 
-Tham khảo định dạng CSI, thứ tự IQ và hạn chế 4 byte đầu: [Espressif CSI documentation](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi-driver/wifi-vendor-features.html). LLTF đã loại carrier 0–1; layout HT-LTF 128 độc lập bị từ chối nếu cờ first_word_invalid ảnh hưởng carrier được chọn.
+Lệnh huấn luyện in balanced accuracy và confusion matrix trên các phiên giữ lại, sau đó fit model triển khai với toàn bộ phiên. Dùng tên output mới cho mỗi model và chỉ load file Joblib từ nguồn bạn tin cậy. Dự đoán in một dòng JSON cho mỗi cửa sổ hợp lệ gồm thời điểm bắt đầu theo đồng hồ đơn điệu laptop, nhãn và xác suất lớp ước tính.
 
-## Lệnh tiện ích
+## Pipeline và định dạng gói
 
-```powershell
-tools/venv/Scripts/python.exe -X utf8 tools/run.py ports
-tools/venv/Scripts/python.exe -X utf8 tools/run.py record --port COM9 --action empty --duration 30
-tools/venv/Scripts/python.exe -X utf8 tools/run.py monitor --port COM9
-tools/venv/Scripts/python.exe -X utf8 tools/run.py plot --csv tools/Data/empty/TEN_FILE.csv --out tools/reports/heatmap.png
-tools/venv/Scripts/python.exe tools/run.py --help
-```
+- Firmware thu đúng 128 byte LLTF HT20. Timestamp lấy từ `esp_timer_get_time()` tại callback. Khung từ AP tới node có thể bao gồm lưu lượng unicast ngoài phản hồi ping, nên 25 Hz là nhịp phát probe. Tốc độ CSI đo được phụ thuộc router và mất gói.
+- Laptop gửi probe đồng hồ mỗi giây trên cùng socket UDP. Mỗi mẫu đồng bộ dùng bốn dấu thời gian để tính offset và RTT. Chọn mẫu RTT thấp nhất trong 10 giây, bỏ gói quá trễ 200 ms và làm mới đồng hồ khi node khởi động lại.
+- Chuyển IQ thành biên độ ở 51 subcarrier, bỏ DC, guard và subcarrier +1 để tránh hai cặp IQ đầu bị lỗi trên ESP32. Trên lưới chung 40 ms, ghép các mẫu theo thứ tự trong phạm vi 30 ms quanh tâm mỗi ô và dùng mỗi mẫu tối đa một lần trong cửa sổ.
+- Cửa sổ dài 2 giây, trượt 1 giây, cần ít nhất 40/50 ô mỗi node, tối đa 4 ô thiếu liên tiếp, một kênh Wi-Fi chung và một boot ID cho mỗi node. Nội suy các ô thiếu ngắn. Ghép RSSI, thống kê biên độ và biến thiên theo node với tương quan chuyển động giữa từng cặp node. Train và predict dùng chung bộ trích đặc trưng.
 
-Các lệnh dùng chung gói `tools/csi`; không chạy trực tiếp từng file bên trong gói. Dùng `<lệnh> --help` để xem tham số. Dữ liệu luôn lưu theo thư mục dự án dù khởi chạy từ thư mục khác. Sau khi sắp xếp mã, dừng web phiên cũ và mở lại bằng `tools/start_web.bat`.
+Các số đa byte trong UDP dùng network byte order. `HCS1` mang ID, boot ID, số thứ tự (uint32), timestamp µs (uint64), RSSI (int8), cờ first word, kênh, byte dự trữ (uint8) và 128 byte IQ. `HSQ1` mang nonce uint32. `HSR1` mang ID, boot ID, nonce (uint32) và hai timestamp µs nhận/gửi (uint64).
+
+Tham chiếu định dạng LLTF và giới hạn phần cứng. [Espressif ESP32 Wi-Fi CSI](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32/api-guides/wifi.html#wi-fi-channel-state-information).

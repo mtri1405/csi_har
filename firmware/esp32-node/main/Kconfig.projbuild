@@ -1,0 +1,25 @@
+menu "CSI Wi-Fi collector"
+
+config CSI_STA_SSID
+    string "Wi-Fi SSID"
+    default ""
+
+config CSI_STA_PASSWORD
+    string "Wi-Fi password (leave empty for an open network)"
+    default ""
+
+config CSI_NODE_ID
+    int "Node ID"
+    range 1 3
+    default 1
+
+config CSI_LAPTOP_IPV4
+    string "Laptop IPv4 address"
+    default ""
+
+config CSI_UDP_PORT
+    int "Laptop UDP port"
+    range 1024 65535
+    default 5005
+
+endmenu
