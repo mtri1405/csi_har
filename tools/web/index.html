@@ -43,7 +43,7 @@
       <button id="recordButton" onclick="run('record')">Bắt đầu ghi</button>
     </section>
     <section class="card"><h2>2. Build dataset</h2>
-      <label>Layout CSI</label><select id="layout"><option>ht20_256</option></select>
+      <label>Layout CSI</label><select id="layout" onchange="changeFlow()"><option value="ht20_256">128 raw - LLTF + HT-LTF (107 active)</option><option value="ht20_lltf">64 raw - LLTF only (51 active)</option><option value="ht20_htltf">64 raw - HT-LTF only (56 active)</option></select><p class="note">Single LTF: no median normalization. Dataset, baseline and model are saved separately per flow.</p>
       <label>Tần số xử lý (Hz)</label><input id="fs" type="number" value="25" min="1">
       <label>Cửa sổ (giây)</label><input id="window" type="number" value="2" step="0.1" min="0.2">
       <label>Bước cửa sổ (giây)</label><input id="step" type="number" value="0.5" step="0.1" min="0.1">
@@ -92,7 +92,7 @@
   <section class="card" style="margin-top:16px"><h2>Dữ liệu train và đánh giá</h2><p id="trainSummary">Chưa có model.</p>
     <p class="note">Validation/test dùng các recording giữ riêng. Chỉ số offline là từng cửa sổ, chưa bao gồm hiệu chuẩn và bỏ phiếu realtime.</p>
     <details><summary>Phase 1 - EMPTY / PRESENT</summary><pre id="phase1Metrics"></pre></details>
-    <p><a href="/false_present.html" target="_blank" rel="noopener">Xem false present và kết quả hai phase theo file</a></p>
+    <p><a id="falsePresentLink" href="/false_present.html" target="_blank" rel="noopener">Xem false present và kết quả hai phase theo file</a></p>
     <details><summary>Phase 2 — STANDING / WALKING trên các mẫu có người thật</summary><pre id="phase2Metrics"></pre></details>
     <details><summary>Toàn chuỗi — bao gồm lỗi bỏ sót của phase 1</summary><pre id="cascadeMetrics"></pre></details>
     <details><summary>Toàn bộ báo cáo</summary><pre id="metrics">Chưa huấn luyện.</pre></details>
@@ -120,7 +120,8 @@ const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const $=id=>document.getElementById(id);
 async function api(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data;}
 function updateCalibrationHint(){const enabled=$('baselineMode').value==='startup';$('calibration').disabled=!enabled;$('predictCountdown').disabled=!enabled;$('calibrationHint').textContent=enabled?'Bắt buộc rời vùng cảm biến trong countdown và giữ phòng trống suốt thời gian hiệu chuẩn. Hiệu chuẩn không thay thế huấn luyện cho phòng mới.':'Dùng baseline từ train. Có thể bắt đầu khi có người.';}
-function params(action){const p={action};
+function changeFlow(){$('falsePresentLink').href='/false_present.html?layout='+encodeURIComponent($('layout').value);refresh();}
+function params(action){const p={action,layout:$('layout').value};
   if(action==='record')Object.assign(p,{port:$('port').value,label:$('label').value,duration:$('duration').value,countdown:$('countdown').value,baudrate:2000000});
   if(action==='dataset')Object.assign(p,{layout:$('layout').value,fs:$('fs').value,window:$('window').value,step:$('step').value});
   if(action==='train')p.trees=$('trees').value;
@@ -152,6 +153,6 @@ function render(data){renderAccess(data.access);updateSignalControls(data);lates
   for(const [id,key]of [['phase1Metrics','phase1'],['phase2Metrics','phase2_true_presence'],['cascadeMetrics','end_to_end']])$(id).textContent=m?JSON.stringify({validation:m.val?.[key],test:m.test?.[key]},null,2):'Chưa có kết quả.';
   const files=data.recordings||[];$('files').innerHTML=files.length?`<table><tr><th>Nhãn</th><th>Tên file</th><th>Dung lượng</th></tr>${files.map(f=>`<tr><td>${escapeHTML(f.label)}</td><td>${escapeHTML(f.name)}</td><td>${(f.bytes/1024).toFixed(1)} KB</td></tr>`).join('')}</table>`:'Chưa có file CSV.';
 }
-let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{render(await api('/api/status'));$('connectionState').textContent='Đã kết nối • cập nhật mỗi giây';$('connectionState').dataset.online='true';}catch(e){$('connectionState').textContent='Mất kết nối máy tính • đang kết nối lại';$('connectionState').dataset.online='false';$('status').textContent=e.message;renderPrediction(null);}finally{refreshing=false;}}
+let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{render(await api('/api/status?layout='+encodeURIComponent($('layout').value)));$('connectionState').textContent='Đã kết nối • cập nhật mỗi giây';$('connectionState').dataset.online='true';}catch(e){$('connectionState').textContent='Mất kết nối máy tính • đang kết nối lại';$('connectionState').dataset.online='false';$('status').textContent=e.message;renderPrediction(null);}finally{refreshing=false;}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});window.addEventListener('online',refresh);refresh();setInterval(refresh,1000);
 </script></body></html>

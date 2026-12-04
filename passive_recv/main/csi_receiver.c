@@ -16,6 +16,8 @@
 #define CSI_QUEUE_LEN    128
 #define CSI_LINE_MAX     2400
 
+#define UDP_SEND 1
+
 static const char *TAG = "CSI";
 
 static QueueHandle_t csi_queue = NULL;
@@ -101,6 +103,7 @@ static void wifi_csi_cb(void *ctx, wifi_csi_info_t *info)
     }
 }
 
+#ifdef UART_PRINT
 static void csi_print_task(void *arg)
 {
     csi_packet_t pkt;
@@ -156,6 +159,12 @@ static void csi_print_task(void *arg)
         }
     }
 }
+#elif UDP_SEND
+static void udp_send_task(void *arg){
+
+}
+#endif
+
 
 void csi_init(void)
 {

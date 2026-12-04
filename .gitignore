@@ -7,3 +7,13 @@ ThamKhao/
 **/.vscode/
 /EEE416-Jan2026-B1-06-Report.pdf
 *.log
+
+# Local research archives and generated experiment outputs
+/Report_*.zip
+/tools/Bathroom.zip
+/tools/Data_study_room.zip
+/tools/noise_fix/espectre/
+/tools/noise_fix/filtered/
+/tools/noise_fix/original/
+/tools/noise_fix/*.csv
+/tools/noise_fix/*.npz

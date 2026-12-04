@@ -155,6 +155,14 @@ def create_manifest() -> Path:
     return manifest
 
 
+def flow_report_root(layout):
+    if layout == "ht20_256":
+        return REPORT_ROOT
+    if layout in ("ht20_lltf", "ht20_htltf"):
+        return REPORT_ROOT / layout
+    raise ValueError(f"Unsupported web layout: {layout}")
+
+
 def make_command(action: str, params: dict) -> list[str]:
     if action == 'monitor':
         port = str(params.get('port', '')).strip()
@@ -178,6 +186,8 @@ def make_command(action: str, params: dict) -> list[str]:
         return [str(PYTHON), str(ROOT / "run.py"), "record", "--port", port,
                 "--baudrate", str(baudrate), "--action", label,
                 "--duration", str(duration), "--countdown", str(countdown)]
+    if action in ("dataset", "train", "predict"):
+        flow_root = flow_report_root(str(params.get("layout", "ht20_256")))
     if action == "dataset":
         manifest = create_manifest()
         layout = str(params.get("layout", "ht20_256"))
@@ -185,7 +195,7 @@ def make_command(action: str, params: dict) -> list[str]:
         window = float(params.get("window", 2))
         step = float(params.get("step", 0.5))
         return [str(PYTHON), str(ROOT / "run.py"), "prepare",
-                "--manifest", str(manifest), "--out", str(REPORT_ROOT / "features"),
+                "--manifest", str(manifest), "--out", str(flow_root / "features"),
                 "--layout", layout, "--fs", str(fs), "--window", str(window),
                 "--step", str(step)]
     if action == "train":
@@ -193,8 +203,8 @@ def make_command(action: str, params: dict) -> list[str]:
         if trees < 1 or trees > 10_000:
             raise ValueError("Số cây phải trong khoảng 1 đến 10000.")
         return [str(PYTHON), str(ROOT / "run.py"), "train",
-                "--features-dir", str(REPORT_ROOT / "features"),
-                "--out", str(REPORT_ROOT / "two_phase_rf"), "--trees", str(trees)]
+                "--features-dir", str(flow_root / "features"),
+                "--out", str(flow_root / "two_phase_rf"), "--trees", str(trees)]
     if action == "predict":
         port = str(params.get("port", "")).strip()
         baudrate = int(params.get("baudrate", 2_000_000))
@@ -211,13 +221,13 @@ def make_command(action: str, params: dict) -> list[str]:
             raise ValueError("Cần chọn port cho dự đoán realtime.")
         return [str(PYTHON), str(ROOT / "run.py"), "predict", "--port", port,
                 "--baudrate", str(baudrate),
-                "--model", str(REPORT_ROOT / "two_phase_rf" / "model.joblib"),
+                "--model", str(flow_root / "two_phase_rf" / "model.joblib"),
                 '--calibration',str(calibration),'--vote',str(vote),'--countdown',str(countdown)]
     raise ValueError("Tác vụ không hợp lệ.")
 
 
-def read_metrics():
-    path = REPORT_ROOT / 'two_phase_rf' / 'metrics.json'
+def read_metrics(layout="ht20_256"):
+    path = flow_report_root(layout) / 'two_phase_rf' / 'metrics.json'
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
 
 class Handler(BaseHTTPRequestHandler):
@@ -236,7 +246,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == '/false_present.html':
-            report = REPORT_ROOT / 'two_phase_rf' / 'false_present.html'
+            layout = parse_qs(parsed.query).get('layout', ['ht20_256'])[0]
+            try:
+                report = flow_report_root(layout) / 'two_phase_rf' / 'false_present.html'
+            except ValueError as exc:
+                self.send_error(400, str(exc))
+                return
             if not report.is_file():
                 self.send_error(404, 'Build dataset and train to generate this report')
                 return
@@ -299,7 +314,7 @@ class Handler(BaseHTTPRequestHandler):
                     if 'prediction_updated' in job:
                         job['prediction_age_s'] = max(0, now-job['prediction_updated'])
             self.send_json({"jobs": current, "ports": self.serial_ports(),
-                            "recordings": list_recordings(), "metrics": read_metrics(),
+                            "recordings": list_recordings(), "metrics": read_metrics(parse_qs(parsed.query).get("layout", ["ht20_256"])[0]),
                             'server_time': now, 'access': server_access_info(self.server)})
             return
         self.send_json({"error": "Không tìm thấy tài nguyên."}, 404)

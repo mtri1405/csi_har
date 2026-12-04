@@ -29,7 +29,17 @@ from scipy.signal import savgol_filter
 LLTF_ACTIVE_IDX = np.r_[np.arange(2, 27), np.arange(38, 64)]
 HTLTF_ACTIVE_IDX = np.r_[np.arange(1, 29), np.arange(36, 64)]
 LLTF_N, HTLTF_N = len(LLTF_ACTIVE_IDX), len(HTLTF_ACTIVE_IDX)
-LAYOUT_BYTES = {"ht20_256": 256, "lltf_128": 128, "htltf_128": 128}
+SINGLE_FIELD_LAYOUTS = {"ht20_lltf": LLTF_N, "ht20_htltf": HTLTF_N}
+LAYOUT_BYTES = {"ht20_256": 256, "lltf_128": 128, "htltf_128": 128,
+                "ht20_lltf": 256, "ht20_htltf": 256}
+CSV_COLUMN_ALIASES = {
+    "timestamp": "device_timestamp_us",
+    "len": "csi_len",
+    "data": "csi_data",
+    "second_channel": "secondary_channel",
+    "sig": "sig_mode",
+    "dropped": "firmware_dropped",
+}
 MAX_INTERP_GAP_S = 0.25
 EPS = 1e-6
 FEATURE_NAMES = [
@@ -92,6 +102,10 @@ def raw_iq_to_amplitude(raw: np.ndarray, layout: str = "ht20_256") -> np.ndarray
             _iq_amplitude(raw[:128])[LLTF_ACTIVE_IDX],
             _iq_amplitude(raw[128:])[HTLTF_ACTIVE_IDX],
         )).astype(np.float32)
+    if layout == "ht20_lltf":
+        return _iq_amplitude(raw[:128])[LLTF_ACTIVE_IDX].astype(np.float32)
+    if layout == "ht20_htltf":
+        return _iq_amplitude(raw[128:])[HTLTF_ACTIVE_IDX].astype(np.float32)
     if layout == "lltf_128":
         return _iq_amplitude(raw)[LLTF_ACTIVE_IDX].astype(np.float32)
     return _iq_amplitude(raw)[HTLTF_ACTIVE_IDX].astype(np.float32)
@@ -101,7 +115,7 @@ def carrier_groups(layout: str) -> list[slice]:
     """Groups that must be median-normalized separately."""
     if layout == "ht20_256":
         return [slice(0, LLTF_N), slice(LLTF_N, LLTF_N + HTLTF_N)]
-    if layout in ("lltf_128", "htltf_128"):
+    if layout in ("lltf_128", "htltf_128", *SINGLE_FIELD_LAYOUTS):
         return [slice(None)]
     raise ValueError(f"Unknown layout {layout}")
 
@@ -128,6 +142,9 @@ def load_receiver_csv(
     if time_scale <= 0 or max_gap_s <= 0:
         raise ValueError("time_scale and max_gap_s must be positive")
     df = pd.read_csv(path)
+    for name, alias in CSV_COLUMN_ALIASES.items():
+        if name not in df and alias in df:
+            df[name] = df[alias]
     required = {"data", "len"}
     if not required.issubset(df):
         raise ValueError(f"{path}: missing columns: {sorted(required - set(df))}")
@@ -180,9 +197,11 @@ def fieldwise_ltf_normalize(A: np.ndarray, layout: str = "ht20_256") -> np.ndarr
     """Per-packet median normalization separately for each available LTF."""
     A = np.asarray(A, dtype=np.float32)
     n = {"ht20_256": LLTF_N + HTLTF_N, "lltf_128": LLTF_N,
-         "htltf_128": HTLTF_N}.get(layout)
+         "htltf_128": HTLTF_N, **SINGLE_FIELD_LAYOUTS}.get(layout)
     if A.ndim != 2 or n is None or A.shape[1] != n:
         raise ValueError(f"Invalid amplitude shape {A.shape} for layout {layout}")
+    if layout in SINGLE_FIELD_LAYOUTS:
+        return A.copy()
     chunks = []
     for group in carrier_groups(layout):
         part = A[:, group]
@@ -460,6 +479,8 @@ def prepare_feature_dataset(
     pd.DataFrame(summaries).to_csv(out_dir / "session_summary.csv", index=False)
     metadata = {"layout": layout, "fs_hz": fs, "window_s": window_s,
                 "step_s": step_s, "label_mapping": LABELS,
+                "active_subcarriers": int(baseline.size),
+                "normalization": "none" if layout in SINGLE_FIELD_LAYOUTS else "median per LTF",
                 "feature_names": ALL_FEATURE_NAMES,
                 "phase1_feature_names": FEATURE_NAMES,
                 "phase2_feature_names": MOTION_FEATURE_NAMES,

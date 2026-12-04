@@ -16,6 +16,21 @@ from csi.realtime import StreamPredictor
 from csi.training import train, predict
 
 class PipelineTests(unittest.TestCase):
+    def test_single_ltf_flows(self):
+        from csi.signal import raw_iq_to_amplitude, fieldwise_ltf_normalize
+        from csi.webapp import make_command
+        raw = [3, 4] * 64 + [6, 8] * 64
+        for layout, count, expected in [('ht20_lltf', 51, 5), ('ht20_htltf', 56, 10)]:
+            a = raw_iq_to_amplitude(raw, layout)
+            self.assertEqual(a.shape, (count,))
+            np.testing.assert_allclose(a, expected)
+            np.testing.assert_array_equal(fieldwise_ltf_normalize(a[None], layout), a[None])
+            for action in ('train', 'predict'):
+                cmd = make_command(action, {'layout': layout, 'port': 'COM_TEST'})
+                self.assertTrue(any(layout in part for part in cmd))
+        both = raw_iq_to_amplitude(raw)
+        np.testing.assert_allclose(fieldwise_ltf_normalize(both[None]), 1)
+
     def test_dataset_windows_respect_gaps_and_isolated_bad_stamp(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'standing.csv'

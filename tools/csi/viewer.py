@@ -6,7 +6,7 @@ import json
 import time
 import numpy as np
 from csi.protocol import HEADER, parse_packet, unwrap_timestamps
-from csi.signal import fieldwise_ltf_normalize
+from csi.signal import CSV_COLUMN_ALIASES, fieldwise_ltf_normalize
 
 
 def preview(packets, total=None):
@@ -32,15 +32,21 @@ def csv_preview(path, limit=1000):
     packets=[]
     rejected=0
     with path.open(encoding='utf-8-sig') as handle:
-        for fields in csv.reader(handle):
-            if not fields or fields[0] == 'type':
+        reader = csv.DictReader(handle)
+        columns = set(reader.fieldnames or ())
+        source = {name: name if name in columns else CSV_COLUMN_ALIASES.get(name, name)
+                  for name in HEADER if name != 'type'}
+        if not set(source.values()).issubset(columns):
+            raise ValueError('CSV is missing required CSI columns.')
+        for row in reader:
+            if row.get('type') == 'type':
                 continue
-            # New recordings append host timing columns; serial parser stays strict.
-            if len(fields) not in (len(HEADER), len(HEADER)+2):
+            fields = [row.get('type', 'CSI_DATA'), *(row[column] for column in source.values())]
+            if None in row or None in fields:
                 rejected += 1
                 continue
             line = io.StringIO()
-            csv.writer(line).writerow(fields[:len(HEADER)])
+            csv.writer(line).writerow(fields)
             packet=parse_packet(line.getvalue())
             if packet is None:
                 rejected+=1
