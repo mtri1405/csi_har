@@ -1,69 +1,69 @@
-﻿# Nhận dạng hoạt động bằng Wi-Fi CSI với ba ESP32
+﻿# Wi-Fi CSI HAR qua USB serial
 
-Ba ESP32 NodeMCU (ESP32 cổ điển) kết nối cùng router 2,4 GHz ở băng thông 20 MHz. Mỗi node ping gateway mỗi 40 ms (25 Hz danh định) để tạo lưu lượng xuống và gửi LLTF CSI nhận từ các khung unicast từ AP về laptop qua UDP. Laptop đồng bộ thời gian, ghép cửa sổ của cả ba node và chạy mô hình HAR.
+Hệ thống nhận dạng hoạt động và vùng vị trí bằng ba ESP32. Sender tạo Wi-Fi `Neko_AP` (WPA2, mật khẩu `12345678`, kênh 6) tại `192.168.4.1`. RX1 và RX2 kết nối trực tiếp vào AP với IP tĩnh `192.168.4.2` và `192.168.4.3`. Mỗi 40 ms, Sender gửi một gói UDP unicast đến cổng `3333` của từng RX. Hai RX đo CSI và gửi 128 byte LLTF về laptop bằng **hai cổng USB serial riêng**. Laptop ghép hai luồng, lưu phiên, huấn luyện và dự đoán.
 
-```text
-ESP32 #1 ─┐
-ESP32 #2 ─┼─ Wi-Fi 2,4 GHz ─ Router ─ LAN ─ Laptop :5005
-ESP32 #3 ─┘           ICMP             CSI UDP + đồng bộ đồng hồ
+```mermaid
+flowchart LR
+    TX[ESP32 Sender · SoftAP] -->|UDP, mỗi 40 ms| RX1[ESP32 RX1]
+    TX -->|UDP, mỗi 40 ms| RX2[ESP32 RX2]
+    RX1 -->|USB serial| PC[Laptop · HAR]
+    RX2 -->|USB serial| PC
+    PC -->|Máy tính hoặc mạng LAN| WEB[Dashboard]
 ```
 
-| Đường dẫn | Nội dung |
-| --- | --- |
-| `firmware/esp32-node/` | Một firmware ESP-IDF với cấu hình riêng cho ID 1, 2, 3 |
-| `har/` | Giao thức UDP, thu phiên, xử lý LLTF, tạo cửa sổ, huấn luyện và dự đoán |
-| `tests/` | Kiểm thử gói tin, UDP loopback, đồng bộ và pipeline |
-| `tools/Data_study_room/` | 33 CSV nghiên cứu gốc, giữ schema đo trước đây |
-| `Report_ĐACN_261/` | Báo cáo LaTeX và hình nghiên cứu |
-| `docs/repository-audit.md` | Phân loại nội dung và vị trí dữ liệu được giữ |
+## 1. Chuẩn bị
 
-## 1. Cấu hình router và flash ba node
-
-Cho laptop và ba ESP32 vào cùng mạng LAN. Đặt router ở 2,4 GHz, băng thông 20 MHz, dùng cùng BSSID cho ba node và cho phép ping gateway. Tắt client isolation trên mạng thu và cho phép UDP cổng 5005 đến laptop. Dùng IP laptop ổn định trong các phiên đo.
-
-Mở terminal ESP-IDF 6.1 tại root. Ví dụ PowerShell cho node 1:
-
-```powershell
-$node = 1
-$config = Join-Path (Get-Location) "firmware/esp32-node/sdkconfig.node$node"
-idf.py -C firmware/esp32-node -B "build-node$node" -D "SDKCONFIG=$config" menuconfig
-idf.py -C firmware/esp32-node -B "build-node$node" -D "SDKCONFIG=$config" -p COM3 flash monitor
-```
-
-Trong **CSI Wi-Fi collector**, điền SSID, mật khẩu, IP laptop, cổng UDP và **Node ID = 1**. Lặp lại cho ID 2, 3 với cổng COM của từng board. Mỗi node lưu cấu hình và build riêng. Kết thúc monitor bằng `Ctrl+]`.
-
-## 2. Thu dữ liệu có nhãn
-
-Dùng Python 3.10 trở lên từ root. Đặt ba node ở các vị trí cố định trong mỗi đợt thu. Thu từng hoạt động riêng, mỗi lớp có ít nhất hai phiên độc lập để chia tập theo phiên. Có thể bỏ `--seconds` và dùng `Ctrl+C` để kết thúc phiên.
+- Ba board dùng chip **ESP32** và ESP-IDF **6.1**. Firmware mặc định nhắm tới target `esp32`.
+- Cáp USB dữ liệu cho RX1/RX2 và cáp nạp firmware cho Sender. Sau khi nạp, Sender chỉ cần nguồn.
+- Trong thư mục gốc của dự án, cài thư viện Python:
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m har record --label empty --seconds 30 --output data/sessions/empty-01.jsonl
-python -m har record --label empty --seconds 30 --output data/sessions/empty-02.jsonl
-python -m har record --label walking --seconds 30 --output data/sessions/walking-01.jsonl
-python -m har record --label walking --seconds 30 --output data/sessions/walking-02.jsonl
 ```
 
-Dùng `--bind` để chọn IP lắng nghe khi cần và `--port` nếu đã cấu hình cổng khác cho firmware. File phiên ghi timestamp đơn điệu của laptop, timestamp đã căn chỉnh và gói CSI gốc sau khi node đồng bộ. Mỗi lần thu dùng tên file mới. CSV đơn node cũ giữ nguyên để tái lập nghiên cứu trước đây.
+Trên Windows, nhấp đúp **open-dashboard.bat** để chạy dashboard và mở trình duyệt mặc định. Giữ cửa sổ lệnh mở. Trên điện thoại cùng Wi-Fi với máy tính, mở địa chỉ `LAN` của Wi-Fi được in trong cửa sổ lệnh, ví dụ `http://192.168.1.20:8000`. Nếu Windows Firewall hỏi, cho phép Python truy cập **mạng riêng (Private)**. Nếu có nhiều địa chỉ, dùng IPv4 của bộ điều hợp Wi-Fi trong `ipconfig`.
 
-## 3. Huấn luyện và dự đoán trực tiếp
+Chạy `open-dashboard.bat --port 8080` để đổi cổng. Lệnh `python -m har web` mở dịch vụ cục bộ tại `http://127.0.0.1:8000`.
 
-```powershell
-$sessions = (Get-ChildItem data/sessions/*.jsonl).FullName
-python -m har train --output artifacts/har.joblib $sessions
-python -m har predict --model artifacts/har.joblib
-python -m unittest discover -s tests -v
-```
+## 2. Nạp firmware và kiểm tra hai đường thu
 
-Lệnh huấn luyện in balanced accuracy và confusion matrix trên các phiên giữ lại, sau đó fit model triển khai với toàn bộ phiên. Dùng tên output mới cho mỗi model và chỉ load file Joblib từ nguồn bạn tin cậy. Dự đoán in một dòng JSON cho mỗi cửa sổ hợp lệ gồm thời điểm bắt đầu theo đồng hồ đơn điệu laptop, nhãn và xác suất lớp ước tính.
+1. Nạp từng board từ terminal ESP-IDF bằng `idf.py -C firmware/rx1 -p COM5 flash`. Thay `firmware/rx1` bằng `firmware/rx2` hoặc `firmware/sender` theo vai trò, và thay `COM5` bằng cổng của board tương ứng.
+2. Sau khi nạp cả ba, cấp nguồn Sender và giữ hai receiver cắm USB vào laptop. Đóng serial monitor. Chọn đúng cổng riêng cho RX1 và RX2 trên dashboard. Firmware xuất serial ở **115200 baud**.
+3. Bấm **Bắt đầu quan sát**. Kiểm tra bộ đếm khung tăng ở cả hai RX, bộ đếm bỏ mẫu do queue đầy và biểu đồ biên độ. Chọn RX để xem 51 sóng mang con, RSSI và kênh. Bấm **Dừng** trước khi chuyển sang thu.
 
-## Pipeline và định dạng gói
+Nếu dashboard phát hiện cổng đang gửi sai vai trò, đổi lựa chọn cổng hoặc nạp lại đúng vai trò. Nếu thiếu khung, kiểm tra Sender đã bật AP và log của RX có thông báo kết nối với đúng IP và nhận UDP trên cổng `3333`. Khi dashboard đã nhả cổng, có thể xem RX2 trên COM6 bằng `idf.py -C firmware/rx2 -p COM6 monitor` từ thư mục gốc trong terminal ESP-IDF. Khung của RX2 bắt đầu bằng `CSI1,2,`.
 
-- Firmware thu đúng 128 byte LLTF HT20. Timestamp lấy từ `esp_timer_get_time()` tại callback. Khung từ AP tới node có thể bao gồm lưu lượng unicast ngoài phản hồi ping, nên 25 Hz là nhịp phát probe. Tốc độ CSI đo được phụ thuộc router và mất gói.
-- Laptop gửi probe đồng hồ mỗi giây trên cùng socket UDP. Mỗi mẫu đồng bộ dùng bốn dấu thời gian để tính offset và RTT. Chọn mẫu RTT thấp nhất trong 10 giây, bỏ gói quá trễ 200 ms và làm mới đồng hồ khi node khởi động lại.
-- Chuyển IQ thành biên độ ở 51 subcarrier, bỏ DC, guard và subcarrier +1 để tránh hai cặp IQ đầu bị lỗi trên ESP32. Trên lưới chung 40 ms, ghép các mẫu theo thứ tự trong phạm vi 30 ms quanh tâm mỗi ô và dùng mỗi mẫu tối đa một lần trong cửa sổ.
-- Cửa sổ dài 2 giây, trượt 1 giây, cần ít nhất 40/50 ô mỗi node, tối đa 4 ô thiếu liên tiếp, một kênh Wi-Fi chung và một boot ID cho mỗi node. Nội suy các ô thiếu ngắn. Ghép RSSI, thống kê biên độ và biến thiên theo node với tương quan chuyển động giữa từng cặp node. Train và predict dùng chung bộ trích đặc trưng.
+## 3. Thu dữ liệu có nhãn
 
-Các số đa byte trong UDP dùng network byte order. `HCS1` mang ID, boot ID, số thứ tự (uint32), timestamp µs (uint64), RSSI (int8), cờ first word, kênh, byte dự trữ (uint8) và 128 byte IQ. `HSQ1` mang nonce uint32. `HSR1` mang ID, boot ID, nonce (uint32) và hai timestamp µs nhận/gửi (uint64).
+Đặt Sender, RX1 và RX2 cố định cho cả đợt thu. Đánh dấu các vùng trong phần không gian giữa Sender và hai receiver, ví dụ `near-tx`, `middle`, `near-rx`. Trên web, **Thu dữ liệu** cho phép chọn hoạt động, vùng tùy chọn, thời lượng và tên phiên. Nếu để trống tên, web đặt theo `hoat-dong[--vung]--thoi-gian-UTC.jsonl`.
 
-Tham chiếu định dạng LLTF và giới hạn phần cứng. [Espressif ESP32 Wi-Fi CSI](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32/api-guides/wifi.html#wi-fi-channel-state-information).
+| Hoạt động chi tiết | Nhóm |
+| --- | --- |
+| `empty` | `empty` · vùng trống |
+| `standing`, `sitting`, `laying` | `idle` · tư thế tĩnh |
+| `walking`, `jumping` | `movement` · di chuyển |
+
+- Thu một hoạt động cho mỗi phiên và để trống vùng với `empty`. Các phiên `falling` đã thu vẫn giữ nhãn cũ.
+- Khi thu cho định vị, giữ hoạt động tương đương giữa các vùng và giữ đối tượng trong vùng đã chọn. Ví dụ, thu `standing` ở cả ba vùng trong các phiên riêng.
+- Sau khi dừng, xem số khung và số cửa sổ 2 giây hợp lệ. Thu lại phiên có 0 cửa sổ hợp lệ trước khi đưa vào huấn luyện.
+
+## 4. Huấn luyện và dự đoán trên web
+
+1. Trong **Huấn luyện**, chọn **Nhóm**, **Hoạt động chi tiết** hoặc **Vùng vị trí**. Chọn các phiên và bấm huấn luyện. Cần ít nhất hai lớp và hai phiên độc lập cho mỗi lớp của mục tiêu đã chọn. Thu thêm phiên độc lập để đánh giá trong điều kiện khác nhau.
+2. Web giữ riêng các phiên đánh giá, trả balanced accuracy và ma trận nhầm lẫn, rồi lưu mô hình huấn luyện lại trên dữ liệu đã chọn. Tên mặc định có dạng `muc-tieu--thoi-gian-UTC.joblib`.
+3. Trong **Dự đoán trực tiếp**, giữ khu vực đo trống (`empty`) trong 8 giây đầu. Dashboard đếm ngược và bắt đầu lấy cửa sổ dự đoán sau khi hiệu chỉnh. Huấn luyện lại với các phiên `empty` để mô hình có mốc bù lệch RSSI và biên độ CSI. Với mục tiêu vùng vị trí, phiên `empty` chỉ dùng làm mốc hiệu chỉnh. Mô hình chưa có mốc vẫn chờ đủ 8 giây và kiểm tra tín hiệu từ hai RX. Chỉ dùng tệp Joblib từ nguồn bạn tin cậy.
+
+## Dữ liệu và cấu trúc dự án
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `firmware/sender/`, `firmware/rx1/`, `firmware/rx2/` | Ba dự án ESP-IDF riêng, mỗi thiết bị có một file C và thư mục build riêng |
+| `har/serial_link.py` | Giải mã hai luồng USB, kiểm tra vai trò và đóng dấu thời gian trên laptop |
+| `har/web_assets/`, `har/web.py` | Nạp firmware, quan sát, thu, huấn luyện và dự đoán |
+| `har/sessions.py`, `har/pipeline.py`, `har/training.py` | Đọc/ghi JSONL, tạo cửa sổ LLTF và huấn luyện |
+| `data/sessions/serial/`, `artifacts/serial/` | Phiên và mô hình dùng cho thiết kế serial |
+| `data/sessions/*.jsonl` | Phiên UDP trước đây, giữ để đối chiếu |
+
+Mỗi phiên serial có header `csi-har-serial-v1` gồm nhãn chi tiết, nhóm, vùng và mốc bắt đầu. Mỗi dòng mẫu giữ thời điểm nhận theo đồng hồ laptop, khung CSI mã hóa hex (vai trò RX, boot ID, sequence, thời điểm đo theo đồng hồ RX, RSSI, kênh và 128 byte LLTF) và bộ đếm bỏ mẫu do queue đầy. Dòng cuối có mốc đóng phiên. Hai luồng được đưa lên cùng lưới 25 Hz theo **thời điểm nhận serial trên laptop**; độ trễ USB có thể làm lệch thời điểm này so với thời điểm RF.
+
+Firmware tham khảo cấu hình AP, STA và UDP từ `csi_send` và `csi_recv` trên nhánh `main`. Các receiver lấy phần LLTF từ khung HT20 của Sender và giữ định dạng serial `CSI1`.

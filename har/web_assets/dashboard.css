@@ -1,0 +1,73 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #14283d;
+  background: #eef3f8;
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1160px, calc(100% - 2rem)); margin: 2rem auto; }
+header { background: #132b43; color: white; border-radius: 1rem; padding: clamp(1.25rem, 4vw, 2.5rem); }
+.brand { color: #a8e8dc; font-weight: 700; letter-spacing: .06em; }
+.brand span { margin: 0 .25rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.15; margin: .5rem 0; }
+h2 { font-size: 1.25rem; margin: 0; }
+p { margin: .5rem 0; }
+header p { color: #dae5f0; }
+.connection { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1.25rem 0; }
+small, .hint { font-size: .9rem; color: #476077; }
+.workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+form, .activity { background: #fff; border: 1px solid #d4dfea; border-radius: .85rem; padding: 1.25rem; }
+form { display: flex; flex-direction: column; gap: .85rem; }
+form button { margin-top: auto; }
+label, legend { font-weight: 600; font-size: .9rem; }
+form label { display: grid; gap: .3rem; }
+input, select, button { font: inherit; }
+input:not([type=checkbox]), select {
+  width: 100%; min-height: 2.65rem; padding: .45rem .65rem;
+  border: 1px solid #9aacbd; border-radius: .45rem; background-color: white; color: inherit;
+}
+.connection label { min-width: 8rem; }
+input[type=checkbox] { accent-color: #116858; }
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, #476077 50%),
+    linear-gradient(135deg, #476077 50%, transparent 50%);
+  background-position: calc(100% - 1rem) center, calc(100% - .7rem) center;
+  background-size: .3rem .3rem;
+  background-repeat: no-repeat;
+}
+button { background: #116858; color: white; border: 0; border-radius: .45rem; padding: .55rem 1rem; font-weight: 650; cursor: pointer; }
+button:hover { background: #0a5043; }
+button.secondary { background: #e8f1f8; color: #183a54; }
+button.secondary:hover { background: #d7e6f2; }
+button:disabled { background: #e1e8ef; color: #506277; cursor: default; }
+:focus-visible { outline: 3px solid #007e96; outline-offset: 2px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sessions { max-height: 9rem; min-height: 2.65rem; overflow: auto; border: 1px solid #d4dfea; border-radius: .45rem; padding: .4rem .55rem; }
+.sessions label { display: flex; align-items: baseline; gap: .45rem; overflow-wrap: anywhere; }
+.sessions label[hidden] { display: none; }
+.session-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.session-actions button { margin: 0; padding: .35rem .55rem; font-size: .85rem; }
+.session-actions button:disabled { opacity: .6; cursor: default; }
+.activity { margin-top: 1rem; overflow: auto; }
+.activity-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.connection + .activity { margin-bottom: 1rem; }
+.csi-controls { display: flex; flex-direction: row; align-items: end; flex-wrap: wrap; border: 0; padding: 0; }
+.csi-controls h2 { margin-right: auto; align-self: center; }
+.csi-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.csi-charts h3 { font-size: 1rem; margin-bottom: 0; }
+.csi-charts canvas { display: block; width: 100%; height: 210px; }
+.node-1 { color: #116858; }
+.node-2 { color: #205bb2; }
+#error { color: #9d2929; overflow-wrap: anywhere; }
+#result { overflow-wrap: anywhere; }
+#result strong { color: #116858; }
+table { border-collapse: collapse; margin-top: .75rem; }
+caption { text-align: left; font-weight: 600; }
+th, td { border: 1px solid #d4dfea; padding: .35rem .6rem; text-align: left; }
+@media (max-width: 850px) {
+  .workflow { grid-template-columns: 1fr; }
+  .csi-charts { grid-template-columns: 1fr; }
+}

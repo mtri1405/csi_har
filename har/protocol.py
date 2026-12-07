@@ -24,6 +24,7 @@ class Frame:
     channel: int
     first_word_invalid: bool
     raw: bytes
+    queue_dropped: int = 0
 
 
 def decode(data):

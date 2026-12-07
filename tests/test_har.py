@@ -3,16 +3,21 @@ from dataclasses import replace
 import io
 from pathlib import Path
 import socket
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import joblib
 import numpy as np
 
-from har.pipeline import SCHEMA, STEP_US, Windowing, amplitudes, windows
+from har.pipeline import SCHEMA, SERIAL_SCHEMA, STEP_US, Windowing, amplitudes, windows
+from har.prediction import live_predictions, load_model, predictions
 from har.protocol import CSI, NODES, SYNC_REPLY, SYNC_REQUEST, Clock, decode
 from har.receiver import Receiver
-from har.sessions import read_events, read_header, record
+from har.serial_link import RECEIVERS, parse_line, stream as serial_stream
+from har.sessions import SERIAL_FORMAT, read_events, read_header, read_metadata, record
 from har.training import train
 
 
@@ -135,6 +140,129 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(bundle["model"].predict(features[None, :])[0], "walking")
             with self.assertRaises(FileExistsError):
                 train(sessions, output)
+
+
+class SerialTests(unittest.TestCase):
+    def test_live_prediction_without_calibration_uses_first_window(self):
+        events = []
+        for index in range(60):
+            now = index * STEP_US
+            for node in RECEIVERS:
+                frame = decode(packet(node, sequence=index, timestamp=now, level=10))
+                events.append((now, (now, frame)))
+        _, expected = next(windows(iter(events), RECEIVERS))
+        counts = []
+
+        def predict_proba(features):
+            np.testing.assert_array_equal(features[0], expected)
+            return np.array([[1.0]])
+
+        model = SimpleNamespace(classes_=["jumping"], predict_proba=predict_proba)
+        replay = live_predictions({"model": model, "empty_reference": expected + 5}, events,
+                                  calibration_status=counts.append, calibrate=False)
+        self.assertEqual(next(replay)["window_start_us"], 0)
+        self.assertEqual(counts, [0])
+
+    def test_live_prediction_uses_empty_reference_after_eight_seconds(self):
+        events = []
+        for index in range(300):
+            now = index * STEP_US
+            level = 10 if now < 8_000_000 else 30
+            for node in RECEIVERS:
+                frame = decode(packet(node, sequence=index, timestamp=now, level=level))
+                events.append((now, (now, frame)))
+        _, reference = next(windows(iter(events), RECEIVERS))
+        reference[4] += 5
+        counts = []
+
+        def predict_proba(features):
+            self.assertEqual(counts, list(range(7, -1, -1)))
+            self.assertAlmostEqual(features[0, 4], 35)
+            return np.array([[1.0]])
+
+        model = SimpleNamespace(classes_=["jumping"], predict_proba=predict_proba)
+        replay = live_predictions({"model": model, "empty_reference": reference}, events,
+                                  calibration_status=counts.append)
+        first = next(replay)
+        self.assertEqual(first["window_start_us"], 8_000_000)
+        self.assertEqual(first["label"], "jumping")
+
+    def test_parse_serial_csi_and_reject_invalid_input(self):
+        line = b"CSI1,2,42,3,40000,-50,6,1,7," + b"fe02" * 64 + b"\r"
+        frame = parse_line(line)
+        self.assertEqual((frame.node, frame.boot, frame.sequence, frame.queue_dropped), (2, 42, 3, 7))
+        np.testing.assert_allclose(amplitudes(frame), np.sqrt(8))
+        self.assertIsNone(parse_line(line.replace(b"CSI1,2", b"CSI1,3")))
+        self.assertIsNone(parse_line(line[:-3]))
+        self.assertIsNone(parse_line(b"boot log"))
+
+    def test_stream_assembles_split_lines_and_checks_receiver_port(self):
+        opened = []
+
+        class Port:
+            def __init__(self, *, port, baudrate, timeout):
+                if baudrate != 115200:
+                    raise AssertionError(f"Unexpected CSI baud rate: {baudrate}")
+                self.chunks = []
+                self.closed = False
+
+            def __enter__(self):
+                node = 1 if self.port == "COM7" else 2
+                line = f"CSI1,{node},42,1,40000,-50,6,0,0,".encode() + b"0304" * 64 + b"\r\n"
+                self.chunks.extend([b"boot\r\n" + line[:40], line[40:]])
+                opened.append(self)
+                return self
+
+            def __exit__(self, *args):
+                self.closed = True
+
+            @property
+            def in_waiting(self):
+                return len(self.chunks[0]) if self.chunks else 0
+
+            def read(self, size):
+                return self.chunks.pop(0) if size else b""
+
+        with patch.dict(sys.modules, {"serial": SimpleNamespace(Serial=Port)}):
+            with contextlib.closing(serial_stream(["COM7", "COM8"])) as source:
+                frames = (item[1] for _, item in source if item is not None)
+                self.assertEqual([next(frames).node, next(frames).node], [1, 2])
+                self.assertIsNone(next(source)[1])
+            with self.assertRaisesRegex(ValueError, "RX2"):
+                for _ in serial_stream(["COM8", "COM7"]):
+                    pass
+        self.assertTrue(all(port.closed for port in opened))
+
+    def test_record_and_train_two_receivers_for_each_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sessions = []
+            for activity, location, level in (("standing", "near-tx", 10), ("jumping", "near-rx", 80)):
+                for index in range(2):
+                    path = root / f"{activity}-{index}.jsonl"
+                    source = ((now, item) for now, item in events(level + index)
+                              if item is None or item[1].node in RECEIVERS)
+                    with patch("har.sessions.monotonic_us", side_effect=[0, 3_500_000]):
+                        self.assertEqual(record(path, activity, source, None, location=location), 156)
+                    sessions.append(path)
+
+            expected = {"group": "movement", "activity": "jumping", "location": "near-rx"}
+            for target, prediction in expected.items():
+                with self.subTest(target=target):
+                    output = root / f"{target}.joblib"
+                    overwrite = target == "activity"
+                    if overwrite:
+                        output.write_bytes(b"previous model")
+                    report = train(sessions, output, target=target, overwrite=overwrite)
+                    self.assertEqual(report["balanced_accuracy"], 1.0)
+                    self.assertEqual(joblib.load(output)["schema"], SERIAL_SCHEMA)
+                    model = load_model(output, serial=True)
+                    with sessions[-1].open() as handle:
+                        self.assertEqual(read_metadata(handle)["format"], SERIAL_FORMAT)
+                        replay = predictions(model, read_events(handle, serial=True), serial=True)
+                        self.assertEqual(next(replay)["label"], prediction)
+                    with self.assertRaises(ValueError):
+                        load_model(output)
 
 
 if __name__ == "__main__":

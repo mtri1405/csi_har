@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi CSI · HAR</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">Wi-Fi CSI <span>·</span> HAR</div>
+      <h1>Nhận dạng hoạt động</h1>
+      <p>Một Sender phát gói đo CSI. RX1 và RX2 đưa dữ liệu về laptop qua USB.</p>
+    </header>
+    <div class="connection">
+      <label>RX1<select id="rx1" required></select></label>
+      <label>RX2<select id="rx2" required></select></label>
+      <button id="refresh-devices" class="secondary" type="button">Quét lại USB</button>
+      <small>Chọn hai cổng USB của receiver, 115200 baud.</small>
+      <small id="usb-status" role="status"></small>
+    </div>
+    <section class="activity" aria-labelledby="csi-heading">
+      <form class="csi-controls" data-task="watch">
+        <h2 id="csi-heading">Tín hiệu CSI trực tiếp</h2>
+        <label>Phổ của receiver<select id="csi-node">
+          <option value="1">RX1</option>
+          <option value="2">RX2</option>
+        </select></label>
+        <button>Bắt đầu quan sát</button>
+      </form>
+      <p class="hint">Biểu đồ tự cập nhật khi quan sát, thu dữ liệu hoặc dự đoán. Chế độ quan sát xem tín hiệu mà không ghi tệp.</p>
+      <p id="csi-status">Chưa có khung CSI.</p>
+      <div class="csi-charts">
+        <div>
+          <h3>Biên độ trung bình trong 10 giây</h3>
+          <p class="hint"><span class="node-1">● RX1</span> · <span class="node-2">● RX2</span></p>
+          <canvas id="csi-history" role="img" aria-label="Biên độ CSI trung bình theo thời gian cho từng receiver"></canvas>
+        </div>
+        <div>
+          <h3>Biên độ theo sóng mang con</h3>
+          <p class="hint" id="csi-frame">Chưa có khung CSI cho node đã chọn.</p>
+          <canvas id="csi-spectrum" role="img" aria-label="Biên độ theo chỉ số sóng mang con của khung CSI gần nhất"></canvas>
+        </div>
+      </div>
+    </section>
+    <div class="workflow">
+      <form data-task="record">
+        <h2>Thu dữ liệu</h2>
+        <label>Hoạt động<select name="label" id="activity-label" required>
+          <option value="empty">empty · vùng trống</option>
+          <optgroup label="idle · tư thế tĩnh">
+            <option value="standing">standing · đứng</option>
+            <option value="sitting">sitting · ngồi</option>
+            <option value="laying">laying · nằm</option>
+          </optgroup>
+          <optgroup label="movement · di chuyển">
+            <option value="walking">walking · đi bộ</option>
+            <option value="jumping">jumping · nhảy</option>
+          </optgroup>
+        </select></label>
+        <label>Vùng vị trí (tùy chọn)<input id="location" name="location" placeholder="near-tx" maxlength="40" pattern="[a-z0-9][a-z0-9_\-]*" disabled></label>
+        <label>Thời lượng (giây)<input name="seconds" type="number" value="30" min="0.1" max="86400" step="any" required></label>
+        <label>Tên phiên<input name="output" placeholder="Tự đặt theo nhãn và thời gian" maxlength="96"></label>
+        <button>Bắt đầu thu</button>
+      </form>
+      <form data-task="train">
+        <h2>Huấn luyện</h2>
+        <label>Mục tiêu<select name="target" id="train-target">
+          <option value="group">Nhóm · empty, idle, movement</option>
+          <option value="activity">Hoạt động chi tiết</option>
+          <option value="location">Vùng vị trí</option>
+        </select></label>
+        <label>Bộ đặc trưng<select name="features">
+          <option value="per-subcarrier">Theo sóng mang con · 315</option>
+          <option value="phase1">Phase 1 · 26 · cần phiên empty</option>
+          <option value="ruview">Theo sóng mang con + RuView · 327</option>
+        </select></label>
+        <fieldset>
+          <legend>Phiên thu</legend>
+          <label>Tìm phiên thu<input id="session-search" type="search" placeholder="Tên file, hoạt động hoặc vị trí"></label>
+          <div class="session-actions">
+            <button id="select-sessions" class="secondary" type="button">Chọn các file hiện</button>
+            <button id="clear-sessions" class="secondary" type="button">Bỏ chọn tất cả</button>
+          </div>
+          <small id="session-count" role="status"></small>
+          <div id="sessions" class="sessions"></div>
+        </fieldset>
+        <p class="hint">Cần ít nhất hai phiên độc lập cho mỗi nhãn và ít nhất hai nhãn.</p>
+        <p class="hint">Chọn thêm phiên empty để lưu mốc hiệu chỉnh. Với mục tiêu vùng vị trí, phiên empty chỉ dùng làm mốc.</p>
+        <label>Tên mô hình<input name="output" placeholder="Tự đặt theo mục tiêu và thời gian" maxlength="96"></label>
+        <p class="hint">Nếu trùng tên, mô hình mới sẽ thay thế mô hình cũ sau khi huấn luyện thành công.</p>
+        <button id="train">Huấn luyện</button>
+      </form>
+      <form data-task="predict">
+        <h2>Dự đoán trực tiếp</h2>
+        <label>Mô hình<select name="model" id="models" required></select></label>
+        <label>Hiệu chỉnh trước khi dự đoán<select name="calibrate" id="calibrate" aria-describedby="calibration-hint">
+          <option value="true">Bật · 8 giây</option>
+          <option value="false">Tắt · dự đoán khi đủ dữ liệu</option>
+        </select></label>
+        <p class="hint" id="calibration-hint">Khi bật, giữ khu vực đo trống trong 8 giây. Phase 1 luôn dùng mốc EMPTY lưu trong mô hình.</p>
+        <p class="hint">Chọn mô hình Joblib từ nguồn bạn tin cậy.</p>
+        <button id="predict">Bắt đầu dự đoán</button>
+      </form>
+    </div>
+    <section class="activity">
+      <div class="activity-heading">
+        <h2>Trạng thái và kết quả</h2>
+        <button id="stop" type="button" hidden>Dừng</button>
+      </div>
+      <p id="status" role="status">Đang kết nối…</p>
+      <p id="error" role="alert" hidden></p>
+      <div id="result"></div>
+    </section>
+  </main>
+</body>
+</html>
