@@ -1,0 +1,77 @@
+\section{Đặc tả các trường hợp sử dụng}
+\begin{table}[htbp]
+\centering
+\caption{Các trường hợp sử dụng chính}
+\begin{tabularx}{\linewidth}{p{2.8cm}YY}\toprule
+Chức năng & Tiền điều kiện và thao tác & Kết quả hoặc ngoại lệ\\\midrule
+Thu dữ liệu & Người vận hành chọn nhãn, thiết bị và phiên thử nghiệm được phép. & Tệp phiên có nhãn và thông tin về mẫu thu được.\\
+Khảo sát tín hiệu & Chọn bản ghi có định dạng phù hợp. & Đồ thị biên độ và bản đồ nhiệt; báo lỗi định dạng khi cần.\\
+Huấn luyện & Có tập dữ liệu đã gán nhãn và chia theo phiên. & Mô hình, cấu hình và các chỉ số đánh giá.\\
+Kiểm thử & Có mô hình tương thích với dữ liệu đầu vào. & Nhãn dự đoán, ma trận nhầm lẫn và thống kê sai số.\\
+Quan sát trực tiếp & Thiết bị hoạt động trong khu vực thử nghiệm được phép. & Trạng thái tín hiệu; thông báo chờ hoặc lỗi khi dữ liệu gián đoạn.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong quá trình thực hiện đồ án, người thao tác trên máy tính và người thực hiện hoạt động trong phòng có thể là hai thành viên khác nhau. Chẳng hạn, khi khảo sát tư thế ngồi, nếu người đang ngồi phải đứng lên để dừng việc ghi dữ liệu, cuối phiên sẽ có một đoạn chuyển động mang nhãn ngồi. Vì vậy, nhóm quy định khoảng thu trước khi bắt đầu hoặc phân công một thành viên khác điều khiển chương trình ngoài vùng đo.
+
+\begin{sodo}
+\begin{tikzpicture}
+\draw[rounded corners] (3,-.6) rectangle(12,6.7);
+\node at (7.5,6.35){Hệ thống thu và nhận diện hoạt động};
+\draw(1,3.7)circle(.31)(1,3.39)--(1,2.4)(.35,3.1)--(1.65,3.1)(.5,1.8)--(1,2.4)--(1.5,1.8);
+\node[below,align=center] at(1,1.65){Người thực hiện\\thí nghiệm};
+\foreach \y/\t in {5.4/Thu dữ liệu,4.2/Khảo sát tín hiệu,3/Huấn luyện,1.8/Kiểm thử,.6/Quan sát trực tiếp}{
+\node[draw,ellipse,minimum width=5.2cm,minimum height=8mm] (u) at(7.5,\y){\t};
+\draw (1.65,3.1)--(u.west);}
+\end{tikzpicture}
+\tensodo{Các trường hợp sử dụng của người thực hiện thí nghiệm.}{usecase}
+\end{sodo}
+
+\subsection{Thu dữ liệu}
+Người thực hiện chọn các cổng tương ứng với vị trí đặt bộ thu. Trước khi gán nhãn, nhóm cho hệ thống hoạt động ở chế độ quan sát để kiểm tra sự thay đổi của bộ đếm và xem thiết bị có gửi đúng vai trò đã chọn hay không. Khi các bộ thu đã sẵn sàng, người thực hiện dừng quan sát, chọn hoạt động, vùng và thời gian thu.
+
+Trong thời gian ghi, chương trình lưu bản ghi hiện có của từng thiết bị. Nếu một mẫu của RX1 đến trước, phần mềm vẫn ghi mẫu đó mà không chờ RX2. Điều này giúp nhóm kiểm tra lại sự gián đoạn của từng đường truyền ngay cả khi sau đó không tạo được cửa sổ chung.
+
+\begin{sodo}
+\begin{tikzpicture}[font=\small]
+\foreach \x/\t in {0/Người thực hiện,4/Giao diện,8/Chương trình thu,12/Tệp phiên}{
+\node[kh] at(\x,0){\t};\draw[dashed](\x,-.6)--(\x,-7.35);}
+\foreach \a/\b/\y/\t in {0/4/1.2/Chọn nhãn,4/8/2/Mở cổng,8/12/2.8/Ghi đầu phiên,8/12/3.6/Ghi từng mẫu,0/4/4.6/Dừng thu,4/8/5.4/Yêu cầu dừng,8/12/6.2/Đóng phiên,8/4/7/Trả kết quả}{
+\draw[noi](\a,-\y)--node[above]{\t}(\b,-\y);}
+\end{tikzpicture}
+\tensodo{Trình tự thực hiện một phiên thu khi người vận hành chủ động dừng.}{record}
+\end{sodo}
+
+Khi kết thúc, người thực hiện đối chiếu số khung đã thu với số cửa sổ tạo được. Nếu đã thu được nhiều khung nhưng không có cửa sổ hợp lệ, nhóm xem lại sự phân bố mẫu theo thời gian và kiểm tra xem một trong các thiết bị có khởi động lại hay không.
+
+\subsection{Khảo sát tín hiệu}
+Khi khảo sát phòng trống, nhóm giữ nguyên cách bố trí bàn ghế và các bộ thu. Tiếp theo, người tham gia đứng cạnh bàn, sau đó thực hiện một phiên riêng ở tư thế ngồi. Để so sánh các bản ghi, nhóm chọn cùng một bộ thu, cùng tập sóng mang và giữ nguyên thang biểu diễn.
+
+Trường hợp chỉ có một đoạn ngắn thay đổi mạnh, nhóm xác định thời điểm xuất hiện thay đổi trên đồ thị rồi xem lại các khung ở gần thời điểm đó. Nếu chỉ số thứ tự bị gián đoạn, nhóm cần xét đến khả năng mất mẫu trước khi giải thích sự thay đổi bằng chuyển động của người tham gia.
+
+\subsection{Huấn luyện và kiểm thử}
+Người thực hiện chọn các phiên phù hợp với mục tiêu huấn luyện. Chẳng hạn, khi xây dựng bộ phân loại hoạt động, các phiên đứng yên ở gần máy phát và ở gần máy thu cùng có nhãn đứng yên. Việc giữ lại thông tin vị trí cho phép nhóm kiểm tra sau đó xem các lần dự đoán sai có tập trung ở một vị trí nào hay không.
+
+\begin{sodo}
+\begin{tikzpicture}[node distance=8mm]
+\node[kh](a){Chọn các phiên đã gán nhãn};
+\node[kh,below=of a](b){Phân chia theo phiên};
+\node[kh,below left=10mm and 3mm of b](c){Trích đặc trưng\\các phiên huấn luyện};
+\node[kh,below right=10mm and 3mm of b](d){Trích đặc trưng\\các phiên kiểm thử};
+\node[kh,below=of c](e){Huấn luyện};
+\node[kh,below=of d](f){Dự đoán};
+\node[kh,below=of f](g){Đối chiếu nhãn thực};
+\foreach \a/\b in {a/b,b/c,b/d,c/e,d/f,f/g}\draw[noi](\a)--(\b);
+\draw[noi](e)--node[above,font=\small]{Mô hình}(f);
+\end{tikzpicture}
+\tensodo{Quan hệ giữa dữ liệu dùng để xây dựng mô hình và dữ liệu dùng để kiểm thử.}{train}
+\end{sodo}
+
+Kết quả cần lưu sau khi kiểm thử gồm danh sách phiên, nhãn thực, thông tin dự đoán dùng để tổng hợp sai số và cấu hình đã sử dụng. Nếu người thực hiện thay đổi cách chọn đặc trưng sau khi quan sát tập kiểm thử, cần bố trí thêm các phiên độc lập để đánh giá lại phương án đã chọn.
+
+\subsection{Quan sát trực tiếp}
+Người thực hiện chọn tệp mô hình và các bộ thu. Trong lúc chờ thu đủ dữ liệu, chương trình hiển thị trạng thái của quá trình tiếp nhận. Sau đó, mỗi khi có một cửa sổ hợp lệ, chương trình dùng các đặc trưng của cửa sổ để nhận diện hoạt động.
+
+Trong trường hợp người tham gia vừa ngồi xuống, cửa sổ đầu tiên sau thời điểm ngồi có thể còn chứa một đoạn đi bộ. Để xác định nguyên nhân của kết quả trên màn hình, nhóm cần đối chiếu thời điểm bắt đầu cửa sổ với thời điểm thực hiện động tác. Nếu chỉ căn cứ vào tư thế của người tham gia lúc màn hình cập nhật, phần chuyển động ở đầu cửa sổ dễ bị bỏ qua.
+
+Khi chuyển từ chế độ dự đoán sang chế độ ghi dữ liệu, người thực hiện dừng công việc đang chạy. Cổng nối tiếp chỉ được sử dụng cho phiên mới sau khi công việc cũ đã kết thúc và trả lại quyền sử dụng thiết bị.

@@ -1,0 +1,15 @@
+\section{Tổng kết và hướng phát triển}
+\subsection{Kết quả đạt được}
+Từ trường hợp một người đi đến bàn rồi dừng lại đọc tài liệu, đồ án khảo sát sự thay đổi của tín hiệu Wi-Fi khi trong phòng có người và khi người đó di chuyển. Nhóm đã xây dựng hệ thống thu CSI bằng ESP32, phần mềm trên máy tính để lưu và biểu diễn tín hiệu, đồng thời sử dụng các đặc trưng của từng đường truyền để nhận diện phòng trống, ngồi, đứng yên và đi bộ.
+
+Qua các đồ thị, nhóm nhận thấy khi người tham gia đi bộ, biên độ trên một số sóng mang thay đổi liên tục. Khi người tham gia ngồi hoặc đứng yên, mức dao động có thể giảm nhưng hình dạng phổ ở từng máy thu vẫn có sự khác biệt. Kết quả này là cơ sở để nhóm sử dụng đồng thời đặc trưng mô tả phân bố biên độ và đặc trưng mô tả sự thay đổi theo thời gian.
+
+Với 70 phiên thu, mô hình CSI-Activity-4 đạt độ chính xác cân bằng 84,67\% khi đánh giá chéo theo phiên. Khi dùng riêng RX1 và RX2, chỉ số tương ứng là 76,47\% và 77,78\%. Trong lần chia riêng của ứng dụng, kết quả đạt 73,41\%. Chênh lệch giữa các cách chia cho thấy cần xem xét những phiên được giữ lại khi đánh giá khả năng nhận diện.
+
+\subsection{Giới hạn}
+Phần lớn sai số tập trung ở việc phân biệt ngồi và đứng yên. Ở một số vị trí, hệ thống nhận sai trong suốt phiên thu. Vì vậy, dù việc kết hợp các đường truyền cải thiện kết quả chung, nhóm chưa thể kết luận mô hình nhận biết ổn định các tư thế ở mọi vị trí trong phòng. Kết quả ngoại tuyến cũng chưa bao gồm thời gian chuyển từ hoạt động này sang hoạt động khác hay độ trễ khi quan sát liên tục.
+
+\subsection{Kế hoạch phát triển}
+Trong các lần thu tiếp theo, nhóm dự kiến đánh dấu vị trí chân ghế, giữ nguyên vị trí thiết bị và luân phiên cho người tham gia ngồi, đứng tại cùng một điểm. Sau đó, nhóm thay đổi hướng người so với bàn và thực hiện lại các tư thế. Cách bố trí này giúp tìm hiểu phần thay đổi của tín hiệu do tư thế khi các yếu tố còn lại được giữ gần như nhau.
+
+Đối với tình huống điều khiển chiếu sáng, nhóm cần khảo sát thêm khoảng thời gian người đọc ngồi yên và thời điểm người đó thực sự rời phòng. Việc ghi lại các mốc này cho phép đối chiếu thời gian hệ thống còn báo có người sau khi phòng đã trống và những lần báo trống trong lúc người dùng vẫn ngồi bên bàn. Đây là các tình huống cần kiểm tra trước khi sử dụng nhãn nhận diện để điều khiển thiết bị.

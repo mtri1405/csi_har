@@ -264,6 +264,24 @@ class SerialTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         load_model(output)
 
+            from experiments.activity4 import select_sessions
+
+            self.assertEqual(select_sessions(root), sessions[:2])
+            for index in range(2):
+                path = root / f"empty-{index}.jsonl"
+                source = ((now, item) for now, item in events(5 + index)
+                          if item is None or item[1].node in RECEIVERS)
+                with patch("har.sessions.monotonic_us", side_effect=[0, 3_500_000]):
+                    record(path, "empty", source, None, location="")
+            selected = select_sessions(root)
+            self.assertEqual(len(selected), 4)
+            for store in (False, True):
+                path = root / f"presence-{store}.joblib"
+                train(selected, path, target="presence", store_empty_reference=store)
+                bundle = joblib.load(path)
+                self.assertEqual(list(bundle["model"].classes_), ["empty", "present"])
+                self.assertEqual("empty_reference" in bundle, store)
+
 
 if __name__ == "__main__":
     unittest.main()

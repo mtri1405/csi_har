@@ -1,0 +1,1985 @@
+{
+  "classes": [
+    "empty",
+    "sitting",
+    "standing",
+    "walking"
+  ],
+  "sessions": [
+    {
+      "file": "empty--20261206-062405-349324.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 60.0,
+      "links": [
+        {
+          "frames": 1499,
+          "rssi": -75.35290193462308,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 1497,
+          "rssi": -69.12625250501002,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 58,
+      "fold": 4,
+      "RX1": 58,
+      "RX2": 58,
+      "Both": 58
+    },
+    {
+      "file": "empty--20261206-063014-212821.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 60.0,
+      "links": [
+        {
+          "frames": 1500,
+          "rssi": -76.18666666666667,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 1497,
+          "rssi": -69.08350033400134,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 58,
+      "fold": 1,
+      "RX1": 58,
+      "RX2": 55,
+      "Both": 58
+    },
+    {
+      "file": "empty--20261206-063144-745472.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 60.0,
+      "links": [
+        {
+          "frames": 1498,
+          "rssi": -76.09946595460615,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 1497,
+          "rssi": -69.12558450233801,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 58,
+      "fold": 3,
+      "RX1": 58,
+      "RX2": 57,
+      "Both": 58
+    },
+    {
+      "file": "empty--20261206-063300-479754.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 60.016,
+      "links": [
+        {
+          "frames": 1499,
+          "rssi": -76.59973315543695,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 1497,
+          "rssi": -68.97194388777555,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 58,
+      "fold": 1,
+      "RX1": 58,
+      "RX2": 58,
+      "Both": 58
+    },
+    {
+      "file": "empty--20261206-170203-887276.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -72.04405874499332,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -68.89692101740295,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "empty--20261206-170237-698611.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -72.30841121495327,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.05340453938585,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 26,
+      "fold": 2,
+      "RX1": 26,
+      "RX2": 23,
+      "Both": 26
+    },
+    {
+      "file": "empty--20261206-170316-860903.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 747,
+          "rssi": -72.67336010709505,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -68.95180722891567,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 23,
+      "fold": 3,
+      "RX1": 22,
+      "RX2": 23,
+      "Both": 23
+    },
+    {
+      "file": "empty--20261206-172349-610763.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 738,
+          "rssi": -71.07452574525745,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -68.94504021447722,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 2,
+      "RX1": 25,
+      "RX2": 27,
+      "Both": 27
+    },
+    {
+      "file": "empty--20261206-172508-238149.jsonl",
+      "activity": "empty",
+      "zone": null,
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 731,
+          "rssi": -71.3529411764706,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -69.48862115127176,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 28,
+      "RX2": 24,
+      "Both": 28
+    },
+    {
+      "file": "sitting--middle--20261206-172758-135049.jsonl",
+      "activity": "sitting",
+      "zone": "middle",
+      "seconds": 30.031,
+      "links": [
+        {
+          "frames": 739,
+          "rssi": -73.62110960757781,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.88219544846051,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 0,
+      "RX2": 28,
+      "Both": 27
+    },
+    {
+      "file": "sitting--middle--20261206-172841-986840.jsonl",
+      "activity": "sitting",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -67.65287049399198,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -69.78714859437751,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 1,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "sitting--middle--20261206-172919-962886.jsonl",
+      "activity": "sitting",
+      "zone": "middle",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -65.88251001335114,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -71.83177570093459,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "sitting--middle--20261206-172953-367595.jsonl",
+      "activity": "sitting",
+      "zone": "middle",
+      "seconds": 30.031,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -65.64619492656875,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -71.75133689839572,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 2,
+      "RX1": 27,
+      "RX2": 26,
+      "Both": 27
+    },
+    {
+      "file": "sitting--middle--20261206-173041-018057.jsonl",
+      "activity": "sitting",
+      "zone": "middle",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 688,
+          "rssi": -72.76453488372093,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -75.09625668449198,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 24,
+      "fold": 1,
+      "RX1": 16,
+      "RX2": 24,
+      "Both": 24
+    },
+    {
+      "file": "sitting--middle--20261206-173127-851117.jsonl",
+      "activity": "sitting",
+      "zone": "middle",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 742,
+          "rssi": -71.01347708894879,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -75.3903743315508,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 23,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "sitting--near-rx1--20261206-065918-171512.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 747,
+          "rssi": -67.4805890227577,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -66.65374331550802,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 0,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-rx1--20261206-065956-653038.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -68.16822429906541,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -67.73564753004005,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 0,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-rx2--20261206-065803-258583.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 750,
+          "rssi": -70.96666666666667,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.20214190093708,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 0,
+      "RX2": 2,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-rx2--20261206-065839-548674.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx2",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 746,
+          "rssi": -71.15415549597856,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.72155287817938,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 0,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-rx2--20261206-173213-786405.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -69.0427807486631,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -71.72021419009371,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 0,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-rx2--20261206-173251-909987.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -69.0720961281709,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -72.02403204272363,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 0,
+      "RX2": 25,
+      "Both": 25
+    },
+    {
+      "file": "sitting--near-rx2--20261206-173324-636127.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx2",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -67.64304812834224,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -73.4451871657754,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 2,
+      "RX1": 9,
+      "RX2": 24,
+      "Both": 22
+    },
+    {
+      "file": "sitting--near-rx2--20261206-173408-229548.jsonl",
+      "activity": "sitting",
+      "zone": "near-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -64.8785046728972,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -71.35924932975871,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 0,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-tx--20261206-070036-301119.jsonl",
+      "activity": "sitting",
+      "zone": "near-tx",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 745,
+          "rssi": -76.30604026845637,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -68.78104138851802,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 21,
+      "RX2": 5,
+      "Both": 21
+    },
+    {
+      "file": "sitting--near-tx--20261206-070110-074098.jsonl",
+      "activity": "sitting",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 747,
+          "rssi": -77.43105756358769,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.29372496662216,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 28,
+      "RX2": 12,
+      "Both": 26
+    },
+    {
+      "file": "sitting--near-tx--20261206-173453-612285.jsonl",
+      "activity": "sitting",
+      "zone": "near-tx",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -66.95193591455273,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -72.44251336898395,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 0,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "sitting--near-tx--20261206-173547-636162.jsonl",
+      "activity": "sitting",
+      "zone": "near-tx",
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -67.35647530040053,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -72.07630522088354,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 0,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "sitting--near-tx--20261206-173624-816853.jsonl",
+      "activity": "sitting",
+      "zone": "near-tx",
+      "seconds": 30.047,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -65.2777036048064,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -69.31951871657753,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 26,
+      "fold": 3,
+      "RX1": 25,
+      "RX2": 26,
+      "Both": 26
+    },
+    {
+      "file": "sitting--near-tx--20261206-173701-491886.jsonl",
+      "activity": "sitting",
+      "zone": "near-tx",
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -64.95594125500668,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.68758344459279,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 5,
+      "RX1": 26,
+      "RX2": 25,
+      "Both": 26
+    },
+    {
+      "file": "standing--middle--20261206-064527-693967.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -75.95727636849132,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -68.5087014725569,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 24,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "standing--middle--20261206-073322-568580.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 691,
+          "rssi": -81.62228654124458,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -68.89276139410188,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 23,
+      "fold": 3,
+      "RX1": 22,
+      "RX2": 13,
+      "Both": 23
+    },
+    {
+      "file": "standing--middle--20261206-073403-598125.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 746,
+          "rssi": -71.5,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 745,
+          "rssi": -67.80268456375839,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 28,
+      "RX2": 26,
+      "Both": 28
+    },
+    {
+      "file": "standing--middle--20261206-170744-152757.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -67.43524699599466,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -69.04155495978553,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 10,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "standing--middle--20261206-170819-614647.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 575,
+          "rssi": -73.57739130434783,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.5407209612817,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 20,
+      "fold": 5,
+      "RX1": 0,
+      "RX2": 20,
+      "Both": 18
+    },
+    {
+      "file": "standing--middle--20261206-180021-020640.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 443,
+          "rssi": -66.58916478555305,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.58232931726907,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 13,
+      "fold": 2,
+      "RX1": 13,
+      "RX2": 8,
+      "Both": 10
+    },
+    {
+      "file": "standing--middle--20261206-180056-224856.jsonl",
+      "activity": "standing",
+      "zone": "middle",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 705,
+          "rssi": -68.15602836879432,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -68.98130841121495,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 25,
+      "fold": 4,
+      "RX1": 21,
+      "RX2": 25,
+      "Both": 25
+    },
+    {
+      "file": "standing--near-rx1--20261206-064232-499700.jsonl",
+      "activity": "standing",
+      "zone": "near-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -71.41042780748663,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -68.41978609625669,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 2,
+      "RX2": 10,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-rx1--20261206-064307-786415.jsonl",
+      "activity": "standing",
+      "zone": "near-rx1",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -72.8237650200267,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -68.25634178905207,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-rx1--20261206-072823-770210.jsonl",
+      "activity": "standing",
+      "zone": "near-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -70.96395193591455,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -67.02949061662198,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 18,
+      "RX2": 22,
+      "Both": 27
+    },
+    {
+      "file": "standing--near-rx1--20261206-072900-587282.jsonl",
+      "activity": "standing",
+      "zone": "near-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -68.39519359145527,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -68.94659546061415,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 0,
+      "RX2": 2,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-rx1--20261206-170628-809776.jsonl",
+      "activity": "standing",
+      "zone": "near-rx1",
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -69.0427807486631,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -66.81308411214954,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 28,
+      "RX2": 8,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-rx1--20261206-170703-795742.jsonl",
+      "activity": "standing",
+      "zone": "near-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -68.70761014686248,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -68.5407209612817,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 28,
+      "RX2": 10,
+      "Both": 17
+    },
+    {
+      "file": "standing--near-rx2--20261206-064350-081126.jsonl",
+      "activity": "standing",
+      "zone": "near-rx2",
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 747,
+          "rssi": -73.6987951807229,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 745,
+          "rssi": -71.59328859060403,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 27,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-rx2--20261206-064439-666794.jsonl",
+      "activity": "standing",
+      "zone": "near-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -75.22029372496662,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -71.48192771084338,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 26,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "standing--near-rx2--20261206-072704-314877.jsonl",
+      "activity": "standing",
+      "zone": "near-rx2",
+      "seconds": 30.015,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -73.6951871657754,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -71.60080106809079,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 9,
+      "RX2": 22,
+      "Both": 18
+    },
+    {
+      "file": "standing--near-rx2--20261206-072742-760765.jsonl",
+      "activity": "standing",
+      "zone": "near-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -73.3836898395722,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -72.0187165775401,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 18,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-tx--20261206-064010-816112.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 746,
+          "rssi": -76.30160857908847,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.37884872824633,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 28,
+      "RX2": 24,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-tx--20261206-064053-512392.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -75.47530040053404,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 739,
+          "rssi": -70.0703653585927,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 25,
+      "RX2": 27,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-tx--20261206-170411-678590.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -70.77436582109479,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.81659973226239,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 25,
+      "RX2": 0,
+      "Both": 6
+    },
+    {
+      "file": "standing--near-tx--20261206-170448-844370.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -69.5781041388518,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -68.11348464619492,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 28,
+      "RX2": 11,
+      "Both": 26
+    },
+    {
+      "file": "standing--near-tx--20261206-175704-489446.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -68.1336898395722,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -71.01472556894244,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 4,
+      "RX1": 16,
+      "RX2": 14,
+      "Both": 11
+    },
+    {
+      "file": "standing--near-tx--20261206-175738-790352.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -65.90787716955941,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.52736982643525,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 11,
+      "RX2": 17,
+      "Both": 28
+    },
+    {
+      "file": "standing--near-tx--20261206-175812-479278.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 748,
+          "rssi": -70.28877005347593,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -73.18048128342247,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 4,
+      "RX1": 4,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "standing--near-tx--20261206-175903-378909.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -68.09746328437917,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -72.67737617135208,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 27,
+      "fold": 5,
+      "RX1": 27,
+      "RX2": 0,
+      "Both": 0
+    },
+    {
+      "file": "standing--near-tx--20261206-175939-991437.jsonl",
+      "activity": "standing",
+      "zone": "near-tx",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 556,
+          "rssi": -67.43345323741008,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -70.87299465240642,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 18,
+      "fold": 3,
+      "RX1": 16,
+      "RX2": 14,
+      "Both": 18
+    },
+    {
+      "file": "walking--random--20261206-064939-196004.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 738,
+          "rssi": -72.39566395663957,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -69.20883534136546,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 28,
+      "RX2": 27,
+      "Both": 28
+    },
+    {
+      "file": "walking--random--20261206-073526-686982.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 735,
+          "rssi": -72.51972789115646,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 744,
+          "rssi": -69.24059139784946,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 27,
+      "RX2": 27,
+      "Both": 28
+    },
+    {
+      "file": "walking--random--20261206-073702-002519.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 714,
+          "rssi": -71.83473389355743,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -68.83132530120481,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 26,
+      "fold": 5,
+      "RX1": 26,
+      "RX2": 26,
+      "Both": 26
+    },
+    {
+      "file": "walking--random--20261206-170903-668982.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 723,
+          "rssi": -71.77040110650069,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -68.73360107095047,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 25,
+      "fold": 4,
+      "RX1": 25,
+      "RX2": 25,
+      "Both": 25
+    },
+    {
+      "file": "walking--random--20261206-170938-199786.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 698,
+          "rssi": -71.65902578796562,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.00400534045394,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 25,
+      "fold": 5,
+      "RX1": 25,
+      "RX2": 24,
+      "Both": 25
+    },
+    {
+      "file": "walking--random--20261206-180255-941026.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 740,
+          "rssi": -66.98243243243243,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -70.08981233243968,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 5,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "walking--random--20261206-180327-569982.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.125,
+      "links": [
+        {
+          "frames": 704,
+          "rssi": -67.53693181818181,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.25167336010709,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 22,
+      "fold": 1,
+      "RX1": 22,
+      "RX2": 22,
+      "Both": 22
+    },
+    {
+      "file": "walking--random--20261206-180547-383617.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 683,
+          "rssi": -67.95168374816984,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -70.12734584450402,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 21,
+      "fold": 2,
+      "RX1": 21,
+      "RX2": 21,
+      "Both": 21
+    },
+    {
+      "file": "walking--random--20261206-180619-712556.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 684,
+          "rssi": -67.41812865497076,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -70.05874499332444,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 23,
+      "fold": 1,
+      "RX1": 23,
+      "RX2": 23,
+      "Both": 23
+    },
+    {
+      "file": "walking--random--20261206-180653-571543.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 691,
+          "rssi": -67.62807525325616,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -69.85180240320427,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 22,
+      "fold": 3,
+      "RX1": 21,
+      "RX2": 19,
+      "Both": 20
+    },
+    {
+      "file": "walking--random--20261206-180849-973114.jsonl",
+      "activity": "walking",
+      "zone": "random",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -68.0694259012016,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 747,
+          "rssi": -70.02409638554217,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 3,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "walking--tx-rx1--20261206-064715-368650.jsonl",
+      "activity": "walking",
+      "zone": "tx-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 741,
+          "rssi": -71.90148448043185,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 746,
+          "rssi": -67.82707774798928,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 4,
+      "RX1": 28,
+      "RX2": 25,
+      "Both": 28
+    },
+    {
+      "file": "walking--tx-rx1--20261206-064749-420896.jsonl",
+      "activity": "walking",
+      "zone": "tx-rx1",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 747,
+          "rssi": -72.1566265060241,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -67.63502673796792,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "walking--tx-rx2--20261206-064825-644167.jsonl",
+      "activity": "walking",
+      "zone": "tx-rx2",
+      "seconds": 30.016,
+      "links": [
+        {
+          "frames": 749,
+          "rssi": -72.12283044058745,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 749,
+          "rssi": -72.27636849132176,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 1,
+      "RX1": 28,
+      "RX2": 28,
+      "Both": 28
+    },
+    {
+      "file": "walking--tx-rx2--20261206-064900-787911.jsonl",
+      "activity": "walking",
+      "zone": "tx-rx2",
+      "seconds": 30.0,
+      "links": [
+        {
+          "frames": 734,
+          "rssi": -72.7465940054496,
+          "drops": 0,
+          "boots": 1
+        },
+        {
+          "frames": 748,
+          "rssi": -73.08021390374331,
+          "drops": 0,
+          "boots": 1
+        }
+      ],
+      "windows": 28,
+      "fold": 2,
+      "RX1": 27,
+      "RX2": 28,
+      "Both": 28
+    }
+  ],
+  "models": {
+    "RX1": {
+      "folds": [
+        0.6709656084656085,
+        0.8467738299436413,
+        0.8152305965639299,
+        0.7157738095238095,
+        0.7692503824579296
+      ],
+      "balanced": 0.7647351450581754,
+      "f1": 0.7535758589985013,
+      "matrix": [
+        [
+          361,
+          1,
+          2,
+          0
+        ],
+        [
+          12,
+          204,
+          329,
+          6
+        ],
+        [
+          21,
+          175,
+          482,
+          6
+        ],
+        [
+          0,
+          0,
+          3,
+          385
+        ]
+      ]
+    },
+    "RX2": {
+      "folds": [
+        0.7455186097427476,
+        0.8575763293310463,
+        0.8700930674264007,
+        0.7282254880849841,
+        0.7011104727847025
+      ],
+      "balanced": 0.7777960152941443,
+      "f1": 0.7650152731858664,
+      "matrix": [
+        [
+          353,
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          309,
+          237,
+          5
+        ],
+        [
+          64,
+          185,
+          413,
+          22
+        ],
+        [
+          0,
+          0,
+          9,
+          379
+        ]
+      ]
+    },
+    "Both": {
+      "folds": [
+        0.7859126984126984,
+        0.9712727272727273,
+        0.9873170163170164,
+        0.7797453703703704,
+        0.7301121876593575
+      ],
+      "balanced": 0.8467023666228018,
+      "f1": 0.8460266096410176,
+      "matrix": [
+        [
+          364,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          336,
+          211,
+          4
+        ],
+        [
+          2,
+          143,
+          535,
+          4
+        ],
+        [
+          0,
+          0,
+          2,
+          386
+        ]
+      ]
+    }
+  },
+  "holdout": {
+    "feature_count": 315,
+    "labels": [
+      "empty",
+      "sitting",
+      "standing",
+      "walking"
+    ],
+    "training_sessions": [
+      "data\\sessions\\serial\\empty--20261206-170316-860903.jsonl",
+      "data\\sessions\\serial\\empty--20261206-172349-610763.jsonl",
+      "data\\sessions\\serial\\empty--20261206-170203-887276.jsonl",
+      "data\\sessions\\serial\\empty--20261206-172508-238149.jsonl",
+      "data\\sessions\\serial\\empty--20261206-063144-745472.jsonl",
+      "data\\sessions\\serial\\empty--20261206-170237-698611.jsonl",
+      "data\\sessions\\serial\\empty--20261206-062405-349324.jsonl",
+      "data\\sessions\\serial\\empty--20261206-063014-212821.jsonl",
+      "data\\sessions\\serial\\sitting--middle--20261206-173041-018057.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx1--20261206-065918-171512.jsonl",
+      "data\\sessions\\serial\\sitting--middle--20261206-173127-851117.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx2--20261206-173324-636127.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx2--20261206-173251-909987.jsonl",
+      "data\\sessions\\serial\\sitting--near-tx--20261206-070110-074098.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx2--20261206-065839-548674.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx2--20261206-065803-258583.jsonl",
+      "data\\sessions\\serial\\sitting--near-tx--20261206-173701-491886.jsonl",
+      "data\\sessions\\serial\\sitting--middle--20261206-172953-367595.jsonl",
+      "data\\sessions\\serial\\sitting--near-tx--20261206-173453-612285.jsonl",
+      "data\\sessions\\serial\\sitting--middle--20261206-172758-135049.jsonl",
+      "data\\sessions\\serial\\sitting--middle--20261206-172841-986840.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx2--20261206-173408-229548.jsonl",
+      "data\\sessions\\serial\\sitting--middle--20261206-172919-962886.jsonl",
+      "data\\sessions\\serial\\sitting--near-tx--20261206-173547-636162.jsonl",
+      "data\\sessions\\serial\\standing--near-rx2--20261206-072704-314877.jsonl",
+      "data\\sessions\\serial\\standing--near-rx2--20261206-072742-760765.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-175812-479278.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-175939-991437.jsonl",
+      "data\\sessions\\serial\\standing--near-rx1--20261206-072823-770210.jsonl",
+      "data\\sessions\\serial\\standing--near-rx1--20261206-170628-809776.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-175738-790352.jsonl",
+      "data\\sessions\\serial\\standing--near-rx2--20261206-064439-666794.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-064010-816112.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-073322-568580.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-170744-152757.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-170448-844370.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-180056-224856.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-170819-614647.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-175903-378909.jsonl",
+      "data\\sessions\\serial\\standing--near-rx1--20261206-072900-587282.jsonl",
+      "data\\sessions\\serial\\standing--near-rx2--20261206-064350-081126.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-180021-020640.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-064527-693967.jsonl",
+      "data\\sessions\\serial\\standing--near-rx1--20261206-064307-786415.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-064053-512392.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-073702-002519.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-180547-383617.jsonl",
+      "data\\sessions\\serial\\walking--tx-rx1--20261206-064749-420896.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-064939-196004.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-073526-686982.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-170903-668982.jsonl",
+      "data\\sessions\\serial\\walking--tx-rx1--20261206-064715-368650.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-180255-941026.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-180653-571543.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-180849-973114.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-170938-199786.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-180619-712556.jsonl"
+    ],
+    "held_out_sessions": [
+      "data\\sessions\\serial\\empty--20261206-063300-479754.jsonl",
+      "data\\sessions\\serial\\sitting--near-tx--20261206-173624-816853.jsonl",
+      "data\\sessions\\serial\\sitting--near-tx--20261206-070036-301119.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx2--20261206-173213-786405.jsonl",
+      "data\\sessions\\serial\\sitting--near-rx1--20261206-065956-653038.jsonl",
+      "data\\sessions\\serial\\standing--middle--20261206-073403-598125.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-175704-489446.jsonl",
+      "data\\sessions\\serial\\standing--near-rx1--20261206-170703-795742.jsonl",
+      "data\\sessions\\serial\\standing--near-rx1--20261206-064232-499700.jsonl",
+      "data\\sessions\\serial\\standing--near-tx--20261206-170411-678590.jsonl",
+      "data\\sessions\\serial\\walking--tx-rx2--20261206-064825-644167.jsonl",
+      "data\\sessions\\serial\\walking--tx-rx2--20261206-064900-787911.jsonl",
+      "data\\sessions\\serial\\walking--random--20261206-180327-569982.jsonl"
+    ],
+    "training_windows": 1602,
+    "held_out_windows": 385,
+    "balanced_accuracy": 0.7341399607586658,
+    "confusion_matrix": [
+      [
+        58,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        50,
+        57,
+        3
+      ],
+      [
+        0,
+        72,
+        67,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        78
+      ]
+    ]
+  }
+}

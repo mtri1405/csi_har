@@ -1,0 +1,101 @@
+\section{Thực nghiệm và đánh giá khả năng nhận diện hoạt động}
+\label{sec:thucnghiem}
+\subsection{Dữ liệu và quy trình thực nghiệm}
+Trong quá trình khảo sát ban đầu, nhóm sử dụng một thiết bị thu để xem tín hiệu thay đổi như thế nào khi người tham gia đi qua một đường truyền. Ở bước này, nhóm quan tâm đến sự khác biệt giữa phòng trống, có người đứng yên và có người đi bộ. Khi bổ sung hoạt động ngồi, nhóm cần xem thêm ảnh hưởng của cùng một tư thế lên các đường truyền ở những hướng khác nhau. Các hình trong phần này được dựng từ những phiên thu đồng thời ở RX1 và RX2 của hệ thống trình bày tại Mục~\ref{sec:hienthuc}.
+
+Khi lựa chọn đoạn tín hiệu để minh họa, nhóm giữ cùng vùng giữa phòng cho các phiên ngồi và đứng yên. Đối với đi bộ, nhóm sử dụng một phiên di chuyển tự do. Ở từng trạng thái, nhóm sắp các tệp theo tên và chọn phiên đầu tiên phù hợp với điều kiện vừa nêu. Từ phiên đó, nhóm lấy đoạn liên tục đầu tiên có đủ các cửa sổ hợp lệ ở cả hai bộ thu. Việc chọn đoạn dựa trên điều kiện của tín hiệu thu, không căn cứ vào nhãn mà mô hình trả về.
+
+Mốc thời gian trên từng hình được tính từ đầu đoạn trích. Hai đường của RX1 và RX2 trong cùng một hoạt động thuộc cùng phiên thu. Riêng các đường biểu diễn phòng trống, ngồi, đứng yên và đi bộ được trích từ các phiên khác nhau. Một thay đổi ở cùng vị trí trên trục thời gian của hai phiên vì thế chưa thể coi là do cùng một sự kiện gây ra.
+
+\subsection{Biểu diễn tín hiệu theo thời gian}
+\subsubsection{Bản đồ nhiệt của từng đường truyền}
+Nhóm biểu diễn biên độ bằng màu sắc, trục ngang là thời gian và trục đứng là thứ tự các sóng mang trong véc-tơ sau khi chọn từ LLTF. Giữ nguyên thang màu giữa các hình giúp quan sát được cả sự chênh lệch mức biên độ và sự thay đổi của từng dải sóng mang.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/BienDoTheoSongMang.png}
+\caption{Biên độ các sóng mang con tại RX1 và RX2 trong những phiên thu có hoạt động khác nhau.}\label{fig:heat}
+\end{figure}
+
+Khi đọc Hình~\ref{fig:heat} theo chiều ngang, ở phiên phòng trống có những dải màu kéo dài gần như suốt khoảng quan sát. Ở phiên đi bộ, các vệt màu thay đổi theo từng thời điểm, rõ hơn trên một số dải sóng mang. Nếu chỉ nhìn vào mức sáng chung của cả hình, những vệt hẹp này dễ bị bỏ qua.
+
+Ở phiên ngồi, phần phía trên của bản đồ nhiệt tại RX1 có một dải sáng kéo dài. Cùng thời gian đó, ở RX2, sự khác biệt giữa các dải ít rõ hơn. Sự thay đổi mức biên độ khi có người ngồi vì vậy tùy thuộc cả vào sóng mang đang xét và vị trí bộ thu.
+
+\subsubsection{Phân bố biên độ giữa các sóng mang}
+Để xem rõ hơn những dải màu trên bản đồ nhiệt, nhóm tính trung bình theo thời gian cho từng sóng mang trong chính đoạn tín hiệu đã chọn. Mỗi đường trên Hình~\ref{fig:pho} biểu diễn một phiên thu. Các vị trí liền kề trên trục ngang tuân theo thứ tự lưu của ESP32. Tại chỗ chuyển từ nhóm tần số dương sang nhóm tần số âm, các phần tử kề nhau trong mảng không còn là các sóng mang kế cận theo thứ tự tần số.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.96\linewidth]{Images/PhoBienDo.png}
+\caption{Biên độ trung bình theo từng sóng mang trong các đoạn được chọn ở Hình~\ref{fig:heat}.}\label{fig:pho}
+\end{figure}
+
+Ở RX1, đường biểu diễn của phiên ngồi bắt đầu thấp hơn các đường còn lại, tăng dần ở nhóm sóng mang đầu và giảm về phía cuối nhóm sau. Tại RX2, đường của phiên ngồi lại có đoạn nằm khá gần các đường còn lại. Nếu lấy trung bình trên tất cả sóng mang trước khi xét sự khác biệt, phần thấp hơn ở dải này có thể bù cho phần cao hơn ở dải khác.
+
+Đường của phiên đứng yên và đường của phiên đi bộ cũng có những đoạn nằm gần nhau. Khi tính trung bình theo thời gian, thông tin về thứ tự xuất hiện của các mẫu đã mất. Để tìm hiểu trường hợp này, nhóm quay lại chuỗi sai phân biên độ trên cùng khoảng thời gian.
+
+\subsubsection{Mức thay đổi giữa các lần thu liên tiếp}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.96\linewidth]{Images/BienThienTheoThoiGian.png}
+\caption{Trung bình trị tuyệt đối của sai phân biên độ giữa hai thời điểm liên tiếp tại từng bộ thu.}\label{fig:diff}
+\end{figure}
+
+Trong đoạn đi bộ ở Hình~\ref{fig:diff}, trên đường biểu diễn tại RX1 có nhiều đỉnh liên tiếp ở phần giữa khoảng quan sát. Tuy nhiên, đỉnh cao nhất trên hình của RX1 lại thuộc phiên đứng yên. Khi đối chiếu cùng thời điểm trên RX2, nhóm không thấy một đỉnh nổi bật tương ứng.
+
+Quan sát này đặt ra vấn đề khi dùng một ngưỡng chung cho biên độ sai phân. Nếu ngưỡng được chọn để nhận ra các đỉnh ở phiên đi bộ, một thay đổi ngắn ở phiên đứng yên cũng có thể vượt ngưỡng. Nếu tăng ngưỡng đến mức bỏ qua đỉnh đó, một phần biến động khi đi bộ sẽ không còn được phát hiện.
+
+Vì không có bản ghi độc lập về từng cử động nhỏ của người tham gia, nhóm chưa xác định được nguyên nhân của đỉnh trong phiên đứng yên. Trong thiết kế bộ phân loại, nhóm sử dụng mức biến thiên trên cả cửa sổ và giữ thông tin của từng bộ thu để xem xét thêm những dấu hiệu đi kèm.
+
+\subsection{Đánh giá mô hình Random Forest}
+\subsubsection{Đối chiếu với phương án nhận diện hai giai đoạn}
+Ở phương án đầu, khi một cửa sổ được xác định là phòng trống, bước phân biệt đứng yên với đi bộ sẽ không được thực hiện. Cách đặt bài toán này thuận tiện khi muốn kiểm tra riêng việc phát hiện có người trong phòng. Tuy nhiên, để đánh giá nhận diện hoạt động, mọi trường hợp bỏ sót ở bước đầu đều cần tính vào kết quả chung.
+
+Ở phương án hiện tại, mô hình xét đồng thời các nhãn đã chọn. Từ Bảng~\ref{tab:matran}, có thể gộp các ô thuộc ngồi, đứng yên và đi bộ để tìm lại câu trả lời cho bài toán hiện diện. Chẳng hạn, một người đang ngồi được nhận thành đứng vẫn được xác định là có mặt trong phòng. Nếu chỉ đánh giá có người hay không, sai sót về tư thế sẽ không xuất hiện trong kết quả.
+
+Cách gộp nhãn sau dự đoán còn giúp phân biệt một cửa sổ bị nhận sai tư thế với một cửa sổ bị nhận thành phòng trống. Tuy nhiên, kết quả gộp này không thay thế cho phép kiểm thử một mô hình hiện diện được huấn luyện riêng. Các quyết định tại nút của cây đã được chọn theo mục tiêu phân loại hoạt động ngay từ lúc học.
+
+\subsubsection{Ảnh hưởng của vị trí bộ thu}
+Khi dùng từng đường riêng, nhóm nhận thấy RX1 phân biệt tư thế đứng yên tốt hơn RX2 trong các phiên đang xét. Đối với tư thế ngồi, kết quả thay đổi theo chiều ngược lại. Hình~\ref{fig:pho} cho thấy một ví dụ về sự khác nhau giữa các đường truyền, nhưng riêng đoạn minh họa này chưa giải thích được toàn bộ kết quả của từng lớp.
+
+Để xác định sự khác biệt do phần cứng hay do vị trí, có thể đổi chỗ các bo thu mà vẫn giữ tên đường truyền gắn với vị trí ban đầu. Nếu dấu hiệu đặc trưng tiếp tục xuất hiện ở cùng vị trí sau khi đổi bo, nhóm có thêm căn cứ để khảo sát ảnh hưởng của hình học đường truyền. Khi thực hiện phép thử này cần giữ nguyên hướng ăng-ten và độ cao so với mặt bàn.
+
+\subsection{Thảo luận và giới hạn}
+Trong mô hình kênh đa đường, các vật dụng cố định cùng tham gia vào quá trình hình thành tín hiệu tại máy thu. Vì vậy, đặt thêm một ghế ở cạnh bàn cũng có thể tạo ra khác biệt giữa hai lần thu. Nếu tất cả các phiên ngồi đều có ghế nhưng trong các phiên đứng chiếc ghế đã được dời đi, bộ phân loại có thể dựa vào một phần dấu hiệu do chiếc ghế tạo ra. Nhãn hoạt động trong tệp không đủ để tách riêng các ảnh hưởng đó.
+
+Việc đặt các bộ thu ở những vị trí khác nhau giúp nhóm quan sát cùng một lần thực hiện, song cũng đặt ra điều kiện cả hai đường đều phải có dữ liệu. Khi một đường bị gián đoạn, những đoạn bị loại khỏi phép đánh giá có thể chính là lúc người tham gia di chuyển qua đường truyền. Muốn đánh giá khả năng hoạt động liên tục, ngoài tỷ lệ dự đoán đúng, nhóm cần xem khoảng thời gian nào hệ thống không đưa ra được kết quả.
+
+\subsection{Phân tích sai số theo lớp}
+Đối với lớp phòng trống, nhóm quan tâm đến hai trường hợp. Một trường hợp là người đã rời phòng nhưng phần mềm vẫn báo có người. Trường hợp còn lại là người vẫn đứng bên bàn nhưng phần mềm lại báo phòng trống. Trong ứng dụng điều khiển chiếu sáng đặt ra ở phần đầu, trường hợp sau có thể làm đèn tắt khi người dùng vẫn đang đọc tài liệu. Vì thế, khi đọc ma trận, cần xét cả cột lẫn hàng ứng với phòng trống.
+
+Đối với ngồi và đứng, dấu hiệu có thể nằm ở sự khác nhau của phổ khi người đó giữ nguyên tư thế. Trong những phiên mà tất cả cửa sổ đều bị nhận sai, việc lấy nhãn xuất hiện nhiều nhất trong cả phiên cũng không khôi phục được hoạt động thực tế. Với các phiên này, nhóm cần xem lại vị trí thu, phổ biên độ và tư thế khi gán nhãn trước khi điều chỉnh thời gian làm trơn dự đoán.
+
+Đối với đi bộ, có thể xảy ra trường hợp người tham gia dừng lại để đổi hướng ở cuối lối đi. Nhãn trên tệp vẫn là đi bộ trong khi một cửa sổ ngắn có thể chứa phần lớn thời gian người đó đứng chờ. Để xác định những sai số nào xuất hiện ở lúc đổi hướng, cần ghi thêm mốc bắt đầu và kết thúc từng động tác trong lần khảo sát kế tiếp.
+
+\subsection{Tính hợp lệ của thực nghiệm}
+\subsubsection{Kiểm tra phần mềm}
+Nhóm sử dụng các khung đã biết nội dung để kiểm tra việc ghép một dòng dữ liệu từ nhiều lần đọc, phát hiện vai trò sai và loại các khung không đủ chiều dài. Đối với bộ tạo cửa sổ, nhóm thay đổi dấu thời gian, tạo khoảng thiếu mẫu, thay mã khởi động và thay kênh trong khi các thuộc tính còn lại được giữ nguyên. Cách tạo đầu vào này cho phép kiểm tra từng điều kiện mà không phải chờ sự cố tương ứng xảy ra trên thiết bị.
+
+Trong phép thử từ ghi phiên đến dự đoán, chương trình ghi mẫu vào tệp tạm, đọc lại thông tin của phiên, huấn luyện và mở mô hình để dự đoán từ các khung đã lưu. Các phép thử trên máy tính đã chạy thành công. Sau khi hợp nhất mã nguồn của các trạm thu, nhóm còn cần nạp lại từng bo và đo trực tiếp thời gian từ khi tiếp nhận khung đến khi xuất kết quả. Các bản ghi cũ không cho phép kiểm tra thay đổi này ở phần cứng.
+
+\subsubsection{Điều kiện áp dụng kết quả}
+Khi giữ lại nguyên phiên để kiểm thử, nhóm hạn chế việc những mẫu dùng chung giữa các cửa sổ xuất hiện đồng thời ở tập học và tập kiểm tra. Tuy nhiên, những phiên được thu kế tiếp nhau vẫn có thể có cùng người tham gia, vị trí bàn ghế và trạng thái cửa phòng. Kết quả trên một phiên khác trong cùng đợt thu do đó chưa trả lời được câu hỏi về khả năng làm việc ở phòng khác.
+
+Đối với phép thử chuyển phòng, nhóm cần giữ nguyên mô hình và cấu hình đã dùng ở phòng ban đầu, sau đó mới tiến hành thu ở phòng còn lại. Nếu sử dụng thêm phiên của phòng mới để hiệu chỉnh, cần tách riêng những phiên dành cho hiệu chỉnh và những phiên dùng để đánh giá. Khi đó, kết quả trước và sau hiệu chỉnh mới có thể được đối chiếu trên cùng điều kiện.
+
+\subsubsection{Kiểm tra thời gian đáp ứng của hệ thống}
+Khi người đang đi bộ dừng lại bên bàn, kết quả trên giao diện có thể còn là đi bộ. Để tìm hiểu nguyên nhân, nhóm cần xác định cửa sổ mà máy tính vừa xử lý có còn chứa đoạn đi bộ hay không. Nếu đã thu đủ một cửa sổ đứng yên, cần kiểm tra thêm thời gian xử lý cửa sổ và thời điểm trình duyệt nhận được kết quả.
+
+\begin{sodo}
+\begin{tikzpicture}[font=\small]
+\draw[->](0,0)--(12.8,0) node[right]{$t$};
+\foreach \x/\s in {1/$t_a$,6/$t_b$,8/$t_c$,10/$t_d$,12/$t_e$}{
+\draw[dashed](\x,0)node[below]{\s}--(\x,3.4);}
+\draw[<->](1,3)--node[above]{Thu dữ liệu trong cửa sổ}(6,3);
+\draw[<->](6,2.2)--node[above]{Chờ mẫu}(8,2.2);
+\draw[<->](8,1.4)--node[above]{Xử lý}(10,1.4);
+\draw[<->](10,.6)--node[above]{Hiển thị}(12,.6);
+\end{tikzpicture}
+\tensodo{Các mốc thời gian cần đối chiếu trong một lần nhận diện hoạt động.}{thoigian}
+\end{sodo}
+
+Trên Hình~\ref{fig:thoigian}, $t_a$ và $t_b$ giới hạn khoảng tín hiệu được dùng để nhận diện. Đến $t_c$, bộ ghép kết thúc việc chờ các mẫu đến muộn. Mô hình trả về nhãn tại $t_d$ và trình duyệt hoàn tất cập nhật tại $t_e$. Khoảng $t_d-t_c$ cho biết thời gian tính đặc trưng và phân loại. Khoảng $t_e-t_b$ còn bao gồm thời gian chờ ở bộ ghép và thời gian chuyển kết quả đến giao diện.
+
+Nếu trình duyệt chạy trên một máy khác, dấu thời gian do trình duyệt ghi và dấu thời gian của chương trình thu có thể khác mốc. Muốn tính hiệu giữa chúng, cần đưa về cùng một cơ sở thời gian. Trước khi có phép đo này, nhóm chỉ xác định được trình tự xử lý và những thành phần tham gia vào độ trễ.

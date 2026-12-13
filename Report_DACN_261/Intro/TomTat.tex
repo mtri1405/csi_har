@@ -1,0 +1,8 @@
+\section*{Tóm tắt}
+\thispagestyle{empty}
+Trong các bài toán nhận diện hoạt động con người dựa trên sóng Wi-Fi, việc phát hiện người đang di chuyển thường khá thuận lợi nhờ sự biến động mạnh của tín hiệu. Tuy nhiên, thách thức thực sự nằm ở các trạng thái tĩnh: khi một người bước vào phòng rồi ngồi yên tại bàn học, kênh truyền nhanh chóng ổn định trở lại, tạo ra dạng tín hiệu rất dễ nhầm lẫn với lúc phòng trống. Để giải quyết hạn chế này, thay vì chỉ dựa vào sự thay đổi của tín hiệu theo thời gian, đề tài khai thác đồng thời phân bố biên độ của các sóng mang con tại những vị trí thu khác nhau.
+
+Cụ thể, hệ thống thu thập dữ liệu thông tin trạng thái kênh truyền (CSI) từ các khung tin nhận được trên vi điều khiển ESP32. Từ cấu hình một đường truyền cơ bản, nhóm mở rộng thành mô hình hai bộ thu đặt ở các góc quan sát khác nhau nhằm ghi nhận đa chiều cùng một trạng thái trong phòng. Dữ liệu từ các bộ thu được gửi về máy tính qua cổng nối tiếp, trải qua bước đồng bộ hóa các cửa sổ thời gian hợp lệ và trích xuất đặc trưng trước khi đưa vào mô hình Random Forest để phân loại bốn nhãn: phòng trống, ngồi, đứng yên và đi bộ.
+
+Kết quả thử nghiệm thực tế cho thấy độ chính xác khi phân biệt giữa ngồi và đứng yên chịu chi phối rất lớn bởi vị trí của người tham gia so với thiết bị. Thông qua việc đối chiếu các phiên nhận diện sai kéo dài trên từng nhánh thu với sơ đồ bố trí phần cứng, nhóm đã làm rõ sự chồng chéo ảnh hưởng giữa tọa độ và tư thế, từ đó đề xuất quy trình đo kiểm mới nhằm tách bạch hai yếu tố này trong các nghiên cứu tiếp theo.
+\clearpage

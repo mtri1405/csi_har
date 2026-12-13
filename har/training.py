@@ -17,7 +17,8 @@ from .serial_link import RECEIVERS
 from .sessions import SERIAL_FORMAT, read_events, read_metadata
 
 
-def train(paths, output, *, target=None, overwrite=False, phase1=False, ruview=False):
+def train(paths, output, *, target=None, overwrite=False, phase1=False, ruview=False,
+          store_empty_reference=True):
     serial = target is not None
     if phase1 and not serial:
         raise ValueError("Phase 1 features require serial CSI sessions.")
@@ -101,7 +102,7 @@ def train(paths, output, *, target=None, overwrite=False, phase1=False, ruview=F
     bundle = {"schema": schema, "target": target, "model": model}
     if phase1:
         bundle["phase1_baseline"] = baseline
-    elif empty_features:
+    elif empty_features and store_empty_reference:
         bundle["empty_reference"] = np.concatenate(list(empty_features.values())).mean(axis=0)
     if overwrite:
         with TemporaryDirectory(dir=output.parent) as directory:

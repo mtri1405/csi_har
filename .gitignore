@@ -25,14 +25,10 @@ __pycache__/
 /artifacts/
 *.joblib
 
-# Existing local research files and legacy build folders
+# Private reference materials and untracked legacy experiments
+/local/
 /Report_*.zip
-/EEE416-Jan2026-B1-06-Report.pdf
-/ThamKhao/
-/tools/Bathroom.zip
-/tools/Data_study_room.zip
-/tools/noise_fix/
-/tools/Data/
-/tools/reports/
-/tools/tests/*.csv
-KE_HOACH_CAI_TIEN_GIAI_DOAN_1.txt
+/tools/
+
+# Word owner files
+/report/~$*

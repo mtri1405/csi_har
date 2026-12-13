@@ -1,0 +1,26 @@
+{
+  "capture": "walking_1795868273371812200.csv",
+  "packets": 664,
+  "skipped_rows": 0,
+  "subcarriers": 51,
+  "duration_s": 29.921,
+  "packet_interval_ms_p05_p50_p95": [
+    30.999999999998806,
+    46.999999999997044,
+    78.00000000000118
+  ],
+  "dwt_level": 4,
+  "phase_hampel_flags": 1305,
+  "amplitude_hampel_flags": 1048,
+  "phase_median_absolute_step_rad": [
+    0.057954949862889515,
+    0.05092283856700697,
+    0.0026016289258947167
+  ],
+  "amplitude_median_absolute_step_csi_units": [
+    1.8710598746412295,
+    1.6890959654362554,
+    0.0794677757704001
+  ],
+  "maximum_phase_endpoint_difference_rad": 4.440892098500626e-16
+}

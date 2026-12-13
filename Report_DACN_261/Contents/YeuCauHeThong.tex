@@ -1,0 +1,79 @@
+\section{Phân tích yêu cầu hệ thống}
+\subsection{Yêu cầu chức năng và phi chức năng}
+Khi khảo sát tín hiệu trong phòng, nhóm cần biết đường biểu diễn trên máy tính ứng với bộ thu nào và người tham gia đang thực hiện hoạt động gì ở thời điểm đó. Chẳng hạn, nếu quan sát thấy biên độ gần như không thay đổi trong lúc người tham gia đi bộ, trước khi xem xét ảnh hưởng của vị trí đặt thiết bị, nhóm cần kiểm tra xem máy tính có còn nhận được các mẫu mới hay không. Từ quá trình thu và đối chiếu tín hiệu, nhóm xác định các yêu cầu đối với hệ thống như sau.
+
+\subsubsection{Yêu cầu chức năng}
+\begin{enumerate}
+\item \textbf{Thu và lưu dữ liệu CSI (FR01).} Người thực hiện thí nghiệm chọn thiết bị, hoạt động và vùng khảo sát trước khi thu. Hệ thống tiếp nhận dữ liệu của từng bộ thu, lưu dấu thời gian cùng thông tin của khung và ghi nhận thời điểm kết thúc phiên.
+\item \textbf{Khảo sát tín hiệu (FR02).} Người thực hiện có thể chọn bộ thu để quan sát biên độ trên từng sóng mang và theo dõi tình trạng tiếp nhận dữ liệu. Từ bản ghi đã lưu, nhóm có thể dựng lại diễn biến tín hiệu để đối chiếu các hoạt động.
+\item \textbf{Huấn luyện và đánh giá (FR03).} Hệ thống đọc các phiên có nhãn phù hợp, tạo mẫu đặc trưng và huấn luyện bộ phân loại. Kết quả đánh giá cần cho phép xác định những hoạt động bị nhận diện nhầm và những phiên đã sử dụng để kiểm tra.
+\item \textbf{Nhận diện hoạt động (FR04).} Người thực hiện chọn mô hình đã lưu và các cổng thu tương ứng. Khi nhận đủ dữ liệu, hệ thống trả về hoạt động dự đoán cùng thời điểm của cửa sổ tín hiệu. Người thực hiện có thể dừng việc thu mà không phải tắt chương trình.
+\end{enumerate}
+
+\subsubsection{Yêu cầu phi chức năng}
+\begin{enumerate}
+\item \textbf{Tính độc lập của dữ liệu đánh giá (NFR01).} Các cửa sổ xuất phát từ cùng một phiên phải thuộc cùng một tập trong mỗi lượt đánh giá. Những tham số được ước lượng từ dữ liệu huấn luyện phải được giữ nguyên khi áp dụng lên tập kiểm thử.
+\item \textbf{Khả năng tái lập (NFR02).} Với bản ghi ban đầu, người thực hiện phải xác định được thứ tự các bộ thu, cách chọn sóng mang, cách tạo cửa sổ và tập đặc trưng tương ứng với mô hình.
+\item \textbf{Quyền riêng tư (NFR03).} Việc thu được giới hạn trong khu vực thí nghiệm có sự đồng thuận. Chỉ lưu các trường cần cho việc khảo sát kênh và đối chiếu hoạt động. Người tham gia cần biết khi nào bắt đầu và kết thúc ghi dữ liệu.
+\item \textbf{Tính liên tục của quá trình thu (NFR04).} Khi một luồng bị gián đoạn, phần mềm vẫn phải tiếp nhận được dữ liệu của luồng còn lại. Cửa sổ không đủ điều kiện không được dùng để tạo một quyết định mới.
+\item \textbf{Khả năng đáp ứng (NFR05).} Việc cập nhật đồ thị và lưu bản ghi không được làm cho các mẫu chờ xử lý tích lũy liên tục. Khi xét độ trễ cần phân biệt thời gian chờ thu đủ mẫu với thời gian xử lý sau khi đã có mẫu.
+\end{enumerate}
+
+\subsection{Phân tích phương án}
+\subsubsection{Lựa chọn nguồn phát Wi-Fi}
+Một cách để thu CSI là sử dụng điểm truy cập sẵn có trong phòng. Khi có thiết bị trao đổi dữ liệu, máy thu có thể quan sát các khung phù hợp mà không cần bố trí thêm nguồn phát. Tuy nhiên, khoảng thời gian giữa các lần quan sát còn phụ thuộc vào việc sử dụng mạng. Nếu một khoảng không có lưu lượng trùng với lúc người tham gia đi qua đường truyền, nhóm sẽ thiếu dữ liệu ngay tại khoảng cần khảo sát.
+
+Đối với đồ án, nhóm sử dụng ESP32 làm điểm truy cập và chủ động gửi gói thăm dò đến từng máy thu. Nhóm có thể giữ nguyên vị trí phát khi thay đổi tư thế người tham gia, hoặc giữ nguyên người tham gia và điều chỉnh vị trí bộ thu. Như vậy, việc bố trí thiết bị trở thành một phần của phương án thực nghiệm.
+
+\subsubsection{Lựa chọn vị trí thu}
+Từ biểu thức~\eqref{eq:channel}, khi dịch chuyển máy thu, hệ số và thời gian trễ của các đường phản xạ đều có thể thay đổi. Nhóm xét hai cách bố trí. Với cách thứ nhất, nhóm sử dụng một máy thu rồi chuyển máy đến vị trí khác và yêu cầu người tham gia lặp lại hoạt động. Với cách thứ hai, nhóm đặt các máy thu ở những vị trí cần khảo sát ngay từ đầu.
+
+Ở cách thứ nhất, mỗi lần thực hiện có thể khác nhau về bước chân, hướng quay người và khoảng cách đến bàn. Khi quan sát thấy sự khác biệt giữa các bản ghi, nhóm khó tách ảnh hưởng của những thay đổi này khỏi ảnh hưởng của vị trí thu. Vì vậy, nhóm chọn cách thứ hai để có thể đối chiếu các đường truyền trong cùng một lần thực hiện~\cite{spatial}.
+
+\begin{sodo}
+\begin{tikzpicture}[scale=.9]
+\foreach \x/\l in {0/a,7.3/b}{
+\begin{scope}[xshift=\x cm]
+\draw (0,0)rectangle(6,4.8);
+\fill (.75,2.4)circle(2pt)node[below]{TX};
+\draw[rounded corners,fill=black!5] (2,1)rectangle(4,2)node[midway]{Bàn};
+\draw[->,very thick] (2,2.8)--(4,2.8);
+\node[above] at (3,2.9){Lối đi};
+\node[below] at (3,-.2){(\l)};
+\end{scope}}
+\draw[noi](.75,2.4)--(5.2,4)node[above]{RX};
+\draw[dashed,->](5.2,4)--(5.2,.7)node[below]{RX};
+\draw[noi](8.05,2.4)--(12.5,4)node[above]{RX1};
+\draw[noi](8.05,2.4)--(12.5,.7)node[below]{RX2};
+\end{tikzpicture}
+\tensodo{Thay đổi vị trí bộ thu giữa các lần đo (a) và bố trí các bộ thu trong cùng một lần đo (b).}{bophan}
+\end{sodo}
+
+\subsubsection{Lựa chọn nơi xử lý dữ liệu}
+Nếu tính đặc trưng ngay trên ESP32, dữ liệu chuyển về máy tính có thể ít hơn so với việc gửi toàn bộ phần CSI đã chọn. Tuy nhiên, khi cần xem lại một sóng mang riêng lẻ hoặc khảo sát một phương pháp lọc khác, các giá trị trung bình đã tính trước sẽ không đủ để dựng lại chuỗi ban đầu.
+
+Trong giai đoạn nghiên cứu, nhóm giao cho ESP32 các công việc gắn với thời điểm thu khung, gồm kiểm tra thông tin do bộ điều khiển Wi-Fi cung cấp, đánh dấu thời gian và lưu tạm mẫu. Máy tính thực hiện các phép tính cần dữ liệu của nhiều gói hay của nhiều bộ thu. Việc phân chia này cho phép nhóm thay đổi thuật toán trên cùng một phiên đã ghi và đối chiếu với kết quả trước khi thay đổi.
+
+\subsection{Phạm vi giới hạn}
+Mỗi phiên được gán một trong các trạng thái ở Bảng~\ref{tab:gioithieu-nhan}. Khi đang đi rồi dừng lại, một người có thể thực hiện nhiều hoạt động trong cùng cửa sổ. Cách gán một nhãn chung cho toàn phiên chưa diễn tả được trường hợp này. Do đó, nhóm hướng dẫn người tham gia bắt đầu hoạt động trước khi ghi và duy trì đến hết phiên.
+
+Thông tin vùng được ghi kèm nhằm đối chiếu điều kiện thu. Ví dụ, khi nhận diện sai tư thế ngồi, nhóm có thể kiểm tra người tham gia ngồi gần thiết bị nào. Mô hình nhận diện hoạt động không sử dụng tên vùng làm đầu vào. Việc xác định tọa độ, nhận dạng danh tính và theo dõi đồng thời nhiều người nằm ngoài phạm vi đánh giá.
+
+\subsection{Tiêu chí nghiệm thu}
+\begin{table}[H]\centering
+\caption{Ma trận truy vết yêu cầu và minh chứng}\label{tab:fr}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Mã & Thao tác kiểm tra & Minh chứng cần đối chiếu\\\midrule
+FR01 & Ghi một phiên và mở lại sau khi dừng. & Nhãn, định danh bộ thu, dấu thời gian và mốc đóng phiên.\\
+FR02 & Đổi bộ thu trên giao diện. & Biên độ và bộ đếm khung của thiết bị được chọn.\\
+FR03 & Tách các phiên và huấn luyện. & Danh sách tệp, mô hình và ma trận nhầm lẫn.\\
+FR04 & Phát lại dữ liệu bằng mô hình đã lưu. & Nhãn và thời điểm cửa sổ được dự đoán.\\
+NFR01 & Đối chiếu tệp trong mỗi lần chia. & Không có tệp chung giữa tập học và tập kiểm tra.\\
+NFR02 & Tạo lại đặc trưng từ cùng bản ghi. & Cùng vị trí cửa sổ, thứ tự và giá trị đặc trưng.\\
+NFR03 & Kiểm tra phạm vi và nội dung thu. & Thỏa thuận với người tham gia và các trường được lưu.\\
+NFR04 & Ngắt một luồng trong khi quan sát. & Bộ đếm của luồng còn lại và những khoảng bị loại.\\
+NFR05 & Ghi mốc nhận, xử lý và hiển thị. & Độ trễ của từng công đoạn khi chạy liên tục.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Các tiêu chí trong Bảng~\ref{tab:fr} cho biết cần kiểm tra thành phần nào khi có sai khác giữa bản ghi và kết quả. Một phép thử trên tệp có thể xác nhận quy tắc tạo cửa sổ. Để kiểm tra việc hệ thống có theo kịp tốc độ thu thực tế hay không, cần thực hiện thêm phép đo trong khi các thiết bị cùng hoạt động.

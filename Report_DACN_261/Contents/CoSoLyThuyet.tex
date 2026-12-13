@@ -1,0 +1,417 @@
+\section{Cơ sở lý thuyết và công nghệ}
+\subsection{Khái niệm về sóng mang và điều chế tín hiệu}
+Trong hệ thống truyền thông không dây, thông tin cần truyền thường được biểu diễn dưới dạng dữ liệu số. Để truyền dữ liệu qua môi trường không gian, hệ thống sử dụng sóng điện từ có tần số phù hợp làm phương tiện mang thông tin. Sóng này được gọi là sóng mang (Carrier).
+
+Một sóng mang hình sin có thể được biểu diễn bằng phương trình:
+\[
+s(t)=A\cos(2\pi ft+\phi)
+\]
+Trong đó:
+\begin{itemize}
+\item \(A\): Biên độ của sóng, biểu thị độ lớn của tín hiệu.
+\item \(f\): Tần số của sóng, biểu thị số chu kỳ dao động trong một giây, đơn vị Hz.
+\item \(t\): Thời gian.
+\item \(\phi\): Pha ban đầu của sóng, biểu thị vị trí tương đối của tín hiệu trong chu kỳ dao động.
+\end{itemize}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Images/song_mang.png}
+    \caption{Các thông số đặc trưng của sóng mang hình sin}
+    \label{fig:carrier}
+\end{figure}
+
+Để truyền thông tin, hệ thống có thể thay đổi một hoặc nhiều thông số của sóng mang theo dữ liệu cần truyền. Quá trình này được gọi là điều chế tín hiệu (Modulation).
+
+
+Tại thiết bị thu, quá trình giải điều chế (Demodulation) được thực hiện nhằm khôi phục thông tin từ tín hiệu nhận được.
+
+
+Tuy nhiên, khi tín hiệu truyền qua môi trường thực tế, biên độ và pha của tín hiệu có thể bị thay đổi ngoài những biến đổi do quá trình điều chế. Do đó, thiết bị thu cần xác định đặc tính của kênh truyền để có thể khôi phục chính xác dữ liệu ban đầu.
+\subsection{Biểu diễn tín hiệu trong miền thời gian và miền tần số}
+Trong lĩnh vực xử lý tín hiệu, tín hiệu có thể được biểu diễn và phân tích trong hai miền chính là miền thời gian (Time Domain) và miền tần số (Frequency Domain).
+
+Trong miền thời gian, tín hiệu được biểu diễn thông qua sự thay đổi giá trị của tín hiệu theo thời gian. Cách biểu diễn này cho phép quan sát hình dạng, biên độ, chu kỳ và sự biến động của tín hiệu.
+
+Trong miền tần số, tín hiệu được biểu diễn thông qua các thành phần tần số cấu thành nên tín hiệu đó. Một tín hiệu có dạng phức tạp trong miền thời gian có thể được tổng hợp từ nhiều thành phần hình sin có biên độ, tần số và pha khác nhau.
+
+Xét một tín hiệu tổng hợp gồm \(K\) thành phần hình sin:
+\[
+x(t)=\sum_{k=1}^{K}A_k\cos(2\pi f_kt+\phi_k)
+\]
+Trong đó, \(A_k\), \(f_k\) và \(\phi_k\) lần lượt là biên độ, tần số và pha ban đầu của thành phần thứ \(k\).
+Thông qua biến đổi Fourier, tín hiệu trong miền thời gian có thể được phân tích thành các thành phần tần số tương ứng. Ngược lại, biến đổi Fourier ngược cho phép tổng hợp các thành phần tần số để tái tạo tín hiệu trong miền thời gian.
+
+Nguyên lý phân tích và tổng hợp các thành phần tần số là nền tảng của kỹ thuật truyền dẫn đa sóng mang, đặc biệt là kỹ thuật OFDM được sử dụng trong các hệ thống Wi-Fi hiện nay.
+
+\subsection{Kỹ thuật ghép kênh phân chia theo tần số trực giao (OFDM)}
+\subsubsection{Nguyên lý truyền dẫn đa sóng mang}
+Trong các hệ thống Wi-Fi, một trong những kỹ thuật truyền dẫn quan trọng là OFDM (\textit{Orthogonal Frequency Division Multiplexing}).
+
+Thay vì truyền toàn bộ luồng dữ liệu trên một sóng mang duy nhất, OFDM phân chia luồng dữ liệu thành nhiều luồng có tốc độ thấp hơn và truyền đồng thời trên nhiều sóng mang con (Subcarriers) có tần số khác nhau.
+
+ Với sóng mang thứ $k$, mô hình thu đơn giản tại thời điểm $t$ được biểu diễn bằng
+\begin{equation}
+Y_k(t)=H_k(t)X_k(t)+N_k(t).
+\end{equation}
+Trong đó, $X_k(t)$ là ký hiệu phát, $Y_k(t)$ là ký hiệu thu, $H_k(t)$ là đáp ứng kênh và $N_k(t)$ là nhiễu. Các trường huấn luyện đã biết trong khung Wi-Fi cho phép ước lượng $H_k(t)$. 
+\par
+\subsubsection{Tính trực giao của các sóng mang con}
+
+Xét hai sóng mang con có tần số lần lượt là $f_k$ và $f_l$. Khi quan sát trên máy hiện sóng, tại một thời điểm bất kỳ, cả hai sóng mang đều có thể có giá trị khác không. Vậy bằng cách nào thiết bị thu có thể xác định được thông tin mà từng sóng mang truyền đi khi tín hiệu nhận được là tổng của các sóng mang này?
+
+Gọi $T_u$ là khoảng thời gian hữu ích của một ký hiệu OFDM. Sau khi đưa tín hiệu về băng gốc, sóng mang con thứ $k$ được biểu diễn dưới dạng phức $u_k(t)=e^{j2\pi k t/T_u}$. Để xác định thành phần tín hiệu ứng với sóng mang con thứ $l$, thiết bị thu nhân tín hiệu với liên hợp phức của $u_l(t)$ rồi lấy tích phân trong khoảng $T_u$. Khi đó, thành phần do sóng mang thứ $k$ đóng góp được xác định bởi
+\begin{equation}
+\frac{1}{T_u}\int_0^{T_u} u_k(t)u_l^*(t)\,dt
+=\frac{1}{T_u}\int_0^{T_u}e^{j2\pi(k-l)t/T_u}\,dt
+=\begin{cases}1,& k=l,\\0,& k\ne l.\end{cases}
+\label{eq:orth}
+\end{equation}
+
+Trong trường hợp $k\ne l$, tín hiệu sau phép nhân thực hiện một số nguyên chu kỳ trên khoảng lấy tích phân. Các phần có giá trị dương và âm của thành phần thực cũng như của thành phần ảo triệt tiêu nhau. Đây là tính trực giao của các sóng mang con.
+
+\begin{sodo}
+\begin{tikzpicture}[x=1.18cm,y=.8cm]
+\foreach \h/\k/\s in {4/1/a,1/2/b}{
+\draw[->] (0,\h)--(9,\h) node[right]{$t$};
+\draw[->] (0,\h-1.25)--(0,\h+1.3);
+\draw[blue!65!black,thick,domain=0:8,samples=150] plot (\x,{\h+cos(45*\k*\x)});
+\draw[dashed] (8,\h-1.2)--(8,\h+1.1);
+\node[left] at (0,\h){(\s)};
+\node[below right] at (8,\h){$T_u$};}
+\end{tikzpicture}
+\tensodo{Thành phần thực của hai sóng mang con có tần số cách nhau $1/T_u$ trong khoảng ký hiệu hữu ích.}{tructgiao}
+\end{sodo}
+
+\subsubsection{Thực hiện ghép và tách các sóng mang con}
+Đối với tín hiệu rời rạc, gọi $X[k]$ là ký hiệu cần truyền trên sóng mang con thứ $k$ và $N$ là số điểm biến đổi. Các mẫu tín hiệu phát trong một ký hiệu OFDM được tính theo biến đổi Fourier rời rạc ngược
+\begin{equation}
+x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N},\qquad 0\leq n<N.
+\end{equation}
+Tại phía thu, sau khi xác định được khoảng ký hiệu cần xét, phép biến đổi Fourier rời rạc đưa các mẫu trở lại miền tần số. Các thuật toán FFT và IFFT cho phép thực hiện các phép biến đổi này bằng cách tận dụng tính tuần hoàn và tính đối xứng của các hệ số phức.
+
+\begin{sodo}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[kh] (x) {$X[k]$};
+\node[kh,right=of x] (i) {IFFT};
+\node[kh,right=of i] (p) {Chèn tiền tố\\tuần hoàn};
+\node[kh,right=of p] (tx) {Phát tín hiệu};
+\node[kh,below=17mm of tx] (rx) {Thu tín hiệu};
+\node[kh,left=of rx] (q) {Loại tiền tố\\tuần hoàn};
+\node[kh,left=of q] (f) {FFT};
+\node[kh,left=of f] (y) {$Y[k]$};
+\foreach \a/\b in {x/i,i/p,p/tx,rx/q,q/f,f/y}\draw[noi](\a)--(\b);
+\draw[noi](tx)--node[chu,right]{Kênh truyền}(rx);
+\end{tikzpicture}
+\tensodo{Các bước xử lý một ký hiệu OFDM ở thiết bị phát và thiết bị thu.}{ofdm}
+\end{sodo}
+
+Cần phân biệt phép biến đổi thực hiện bên trong bộ thu Wi-Fi với phép phân tích chuỗi CSI trên máy tính. Khi xét một gói tin, chỉ số $k$ cho biết vị trí của sóng mang con trong băng tần đang sử dụng. Khi cố định $k$ và theo dõi nhiều gói liên tiếp, đại lượng thu được là một chuỗi theo thời gian. Nếu tiếp tục phân tích phổ của chuỗi này, tần số quan sát được lúc bấy giờ liên quan đến tốc độ biến thiên của kênh tại sóng mang đang xét.
+
+\subsubsection{Ảnh hưởng của trễ truyền đến tính trực giao}
+Trong phòng, một thành phần phản xạ có thể đến máy thu khi thiết bị đã bắt đầu nhận ký hiệu kế tiếp. Khi đó, mẫu đầu của ký hiệu đang xét còn chịu ảnh hưởng của ký hiệu trước. Hiện tượng này được gọi là nhiễu liên ký hiệu.
+
+Để giảm ảnh hưởng trên, phía phát sao chép phần cuối của mỗi ký hiệu và đặt vào phía trước ký hiệu đó. Phần được chèn thêm gọi là tiền tố tuần hoàn (\textit{Cyclic Prefix}). Phía thu loại phần tiền tố trước khi thực hiện FFT.
+
+\begin{sodo}
+\begin{tikzpicture}[x=.92cm]
+\foreach \x/\s in {0/A,2/B,4/C,6/D}{\draw[fill=blue!5](\x+2,2)rectangle ++(2,.8) node[midway]{\s};}
+\foreach \x/\s in {0/D,2/A,4/B,6/C,8/D}{\draw[fill=blue!5](\x,0)rectangle ++(2,.8) node[midway]{\s};}
+\draw[noi](9,2)--(9,1.4)-|(1,.8);
+\draw[<->](0,-.3)--node[below]{Tiền tố}(2,-.3);
+\draw[<->](2,-.3)--node[below]{Phần ký hiệu hữu ích}(10,-.3);
+\end{tikzpicture}
+\tensodo{Chèn tiền tố tuần hoàn bằng cách sao chép đoạn cuối của ký hiệu.}{cp}
+\end{sodo}
+
+Nếu khoảng trải trễ của kênh nằm trong phần bảo vệ, thời điểm lấy mẫu được xác định phù hợp và kênh ít thay đổi trong một ký hiệu, phép chập với đáp ứng xung của kênh có thể được xem như phép chập vòng trên phần hữu ích. Khi chuyển sang miền tần số, phép chập vòng trở thành phép nhân trên từng sóng mang. Đây là điều kiện để sử dụng mô hình $Y_k=H_kX_k+N_k$ đã trình bày ở trên.
+
+\subsection{Mô hình kênh truyền vô tuyến}
+\subsubsection{Mô hình truyền thông SISO}
+Trong mô hình truyền thông một đầu vào, một đầu ra (\textit{Single Input Single Output}, SISO), tín hiệu từ một ăng-ten phát được tiếp nhận bởi một ăng-ten thu. Giữa hai ăng-ten có thể tồn tại nhiều đường truyền sóng. Số đường mà tín hiệu lan truyền trong môi trường và số ngõ vào, ngõ ra của hệ thống là hai khái niệm khác nhau~\cite{tse}.
+
+Gọi $x(t)$ là tín hiệu phát, $h(t,\tau)$ là đáp ứng xung của kênh tại thời điểm $t$ đối với độ trễ $\tau$ và $n(t)$ là nhiễu tại bộ thu. Tín hiệu thu có thể được mô tả bởi
+\begin{equation}
+y(t)=\int_{-\infty}^{+\infty}h(t,\tau)x(t-\tau)\,d\tau+n(t).
+\end{equation}
+Nếu giữ nguyên thiết bị phát và thay đổi vị trí máy thu, các khoảng cách từ nguồn phát đến máy thu qua những bề mặt phản xạ cũng thay đổi. Vì vậy, ngay cả khi truyền cùng nội dung, tín hiệu thu được tại mỗi vị trí vẫn có thể khác nhau.
+
+Trong đồ án, nhóm xét riêng liên kết giữa bộ phát với từng ESP32 thu. Các bộ thu tự ước lượng kênh khi tiếp nhận khung gửi đến mình. Máy tính kết hợp thông tin sau khi từng thiết bị đã hoàn tất việc nhận khung. Cách bố trí này không đòi hỏi các bộ thu dùng chung bộ dao động để cộng trực tiếp các mẫu vô tuyến theo pha.
+
+\subsubsection{Hiện tượng truyền sóng đa đường}
+Khi truyền trong không gian tự do, thành phần sóng đến máy thu theo đường thẳng có độ trễ phụ thuộc vào khoảng cách giữa hai ăng-ten. Trong phòng, sóng còn gặp tường, trần nhà, sàn nhà, bàn ghế và cơ thể con người. Tùy theo bề mặt và kích thước của vật cản so với bước sóng, tại máy thu có thể xuất hiện thêm các thành phần do phản xạ, nhiễu xạ và tán xạ.
+
+\begin{sodo}
+\begin{tikzpicture}
+\draw[very thick](-.5,4)--(11.5,4) node[above left]{Tường};
+\draw[very thick](-.5,0)--(11.5,0) node[below left]{Sàn};
+\fill(0,1.7)circle(3pt)node[above left]{TX};
+\fill(11,1.7)circle(3pt)node[above right]{RX};
+\draw[noi](0,1.7)--node[chu]{$d_0$}(11,1.7);
+\draw[noi,dashed](0,1.7)--node[chu]{$d_1'$}(5.5,4)--node[chu]{$d_1''$}(11,1.7);
+\draw[noi,densely dotted](0,1.7)--(5.5,0)--(11,1.7);
+\end{tikzpicture}
+\tensodo{Đường truyền trực tiếp và các đường phản xạ từ tường, sàn nhà.}{daduong}
+\end{sodo}
+
+Xét đường trực tiếp có chiều dài $d_0$ và đường phản xạ từ tường có chiều dài $d_1=d'_1+d''_1$ như Hình~\ref{fig:daduong}. Nếu gọi $c$ là vận tốc truyền sóng, độ chênh lệch thời gian truyền là $(d_1-d_0)/c$. Ngoài sự thay đổi pha tại bề mặt phản xạ, chênh lệch chiều dài đường đi còn tạo ra một độ lệch pha phụ thuộc vào tần số của tín hiệu. Do vậy, cùng một bề mặt phản xạ có thể làm tăng biên độ ở sóng mang này và làm giảm biên độ ở sóng mang khác.
+
+\subsubsection{Mô hình toán học của kênh truyền đa đường}
+Nếu mỗi đường truyền thứ $p$ được đặc trưng bởi hệ số phức $\alpha_p(t)$ và thời gian trễ $\tau_p(t)$, đáp ứng xung tương ứng có dạng
+\begin{equation}
+h(t,\tau)=\sum_{p=1}^{P}\alpha_p(t)\delta(\tau-\tau_p(t)).
+\end{equation}
+Biến đổi Fourier theo biến trễ $\tau$ cho đáp ứng của kênh tại tần số $f$
+\begin{equation}
+H(f,t)=\sum_{p=1}^{P}\alpha_p(t)e^{-j2\pi f\tau_p(t)}.
+\label{eq:channel}
+\end{equation}
+
+Để nhận thấy ảnh hưởng của pha đến biên độ, xét trường hợp tại máy thu chỉ có thành phần trực tiếp và một thành phần phản xạ. Chọn pha của thành phần trực tiếp làm mốc. Gọi $a$, $b$ là độ lớn của từng thành phần và $\Delta\phi$ là độ lệch pha giữa chúng. Khi đó
+\begin{equation}
+|H|^2=|a+be^{j\Delta\phi}|^2
+=a^2+b^2+2ab\cos(\Delta\phi).
+\end{equation}
+
+\begin{sodo}
+\begin{tikzpicture}[scale=.94]
+\foreach \x/\a/\s in {0/40/a,6.8/142/b}{
+\begin{scope}[xshift=\x cm]
+\coordinate (o) at (0,0);\coordinate (a) at (2.7,0);\coordinate (b) at ($(a)+(\a:2cm)$);
+\draw[noi](o)--node[below]{$a$}(a);
+\draw[noi](a)--node[right]{$b$}(b);
+\draw[noi,very thick,blue!65!black](o)--node[above left]{$H$}(b);
+\node at (2,-.85){(\s)};
+\end{scope}}
+\end{tikzpicture}
+\tensodo{Cộng hai thành phần tín hiệu khi độ lệch pha nhỏ (a) và khi độ lệch pha lớn (b).}{vecto}
+\end{sodo}
+
+Khi người tham gia bước qua vùng khảo sát, chỉ cần độ dài của đường phản xạ thay đổi thì biên độ tổng cũng có thể thay đổi, ngay cả khi $a$ và $b$ gần như được giữ nguyên. Nếu người đó dừng lại, các đường truyền mới vẫn tồn tại nhưng biến thiên theo thời gian giảm đi. Từ mô hình trên có thể giải thích vì sao việc chỉ quan sát mức dao động dễ bỏ sót người đứng yên.
+
+\subsection{Thông tin trạng thái kênh truyền (CSI)}
+
+
+Thông tin trạng thái kênh truyền (CSI) mô tả đặc tính truyền dẫn của tín hiệu vô tuyến từ thiết bị phát đến thiết bị thu tại các tần số sóng mang con khác nhau. CSI chứa hai thành phần thông tin chính là biên độ (Amplitude) và pha (Phase), phản ánh sự thay đổi của tín hiệu trong quá trình truyền qua môi trường.
+
+Khác với chỉ số cường độ tín hiệu thu RSSI (Received Signal Strength Indicator), vốn phản ánh mức công suất tín hiệu thu tổng thể, CSI cung cấp thông tin chi tiết về đáp ứng kênh truyền tại từng sóng mang con. Nhờ đó, CSI có khả năng mô tả những biến đổi của kênh truyền mà một giá trị RSSI đơn lẻ khó thể hiện được.
+
+Khi thu thập dữ liệu CSI liên tục theo thời gian, sự thay đổi của biên độ và pha tại các sóng mang con có thể cung cấp thông tin về những biến đổi của môi trường xung quanh. Đây là cơ sở để sử dụng CSI trong các ứng dụng phát hiện sự hiện diện, nhận biết chuyển động và nhận dạng hoạt động của con người.
+
+
+\subsubsection{Ước lượng kênh từ trường huấn luyện}
+Trong quá trình thu một khung dữ liệu, máy thu chưa biết nội dung cần giải điều chế nhưng biết trước quy luật tạo các ký hiệu huấn luyện. Gọi $X_k$ là ký hiệu huấn luyện trên một sóng mang có $X_k\ne 0$. Với mô hình kênh đã xét, một ước lượng của đáp ứng kênh có thể viết dưới dạng
+\begin{equation}
+\widehat H_k=\frac{Y_k}{X_k}=H_k+\frac{N_k}{X_k}.
+\end{equation}
+Phép chia cho ký hiệu đã biết loại ảnh hưởng của giá trị ký hiệu phát trong thành phần tín hiệu có ích. Nhiễu vẫn còn trong giá trị ước lượng. Do đó, ngay cả khi không có người di chuyển, hai lần ước lượng liên tiếp khó có thể trùng khớp hoàn toàn.
+
+\begin{sodo}
+\begin{tikzpicture}[node distance=9mm and 7mm]
+\node[kh] (a) {Tín hiệu thu};
+\node[kh,right=of a] (b) {Đồng bộ\\và FFT};
+\node[kh,right=of b] (c) {Tách ký hiệu\\huấn luyện};
+\node[kh,right=of c] (d) {Ước lượng\\kênh};
+\node[kh,below=of d] (e) {Ký hiệu đã biết};
+\node[kh,above=of d] (f) {CSI};
+\foreach \a/\b in {a/b,b/c,c/d,e/d,d/f}\draw[noi](\a)--(\b);
+\end{tikzpicture}
+\tensodo{Vị trí của phép ước lượng kênh trong quá trình tiếp nhận khung Wi-Fi.}{estimate}
+\end{sodo}
+
+Trên ESP32, dữ liệu cung cấp cho chương trình phụ thuộc vào trường huấn luyện, băng thông và chế độ truyền của khung nhận được~\cite{esp}. Nếu ghép các phần tử có cùng vị trí trong bộ nhớ nhưng thuộc những bố cục khác nhau, chuỗi kết quả có thể thay đổi đột ngột dù người tham gia không đổi tư thế. Vì vậy việc xác định đúng trường huấn luyện cần thực hiện trước khi tính biên độ.
+
+\subsubsection{Biểu diễn phức và giới hạn của biên độ}
+Gọi $I_k$ và $Q_k$ lần lượt là thành phần đồng pha và vuông pha. Đáp ứng kênh có thể biểu diễn dưới dạng tọa độ Descartes hoặc tọa độ cực
+\begin{equation}
+H_k=I_k+jQ_k=A_ke^{j\phi_k},\qquad
+A_k=\sqrt{I_k^2+Q_k^2},\quad \phi_k=\operatorname{atan2}(Q_k,I_k).
+\end{equation}
+
+\begin{sodo}
+\begin{tikzpicture}[scale=.91]
+\draw[->](-.6,0)--(6,0) node[right]{$I$};
+\draw[->](0,-.6)--(0,3.8) node[above]{$Q$};
+\draw[noi,thick](0,0)--node[above left]{$A_k$}(4,2.8) node[right]{$H_k$};
+\draw[dashed](4,0)node[below]{$I_k$}--(4,2.8)--(0,2.8)node[left]{$Q_k$};
+\draw(1,0)arc(0:35:1);\node at (1.45,.44){$\phi_k$};
+\end{tikzpicture}
+\tensodo{Biểu diễn hệ số kênh trong mặt phẳng phức.}{iq}
+\end{sodo}
+
+Các điểm nằm trên cùng đường tròn tâm tại gốc tọa độ có cùng độ lớn nhưng khác góc pha. Khi chỉ giữ biên độ, phần mềm không còn phân biệt được những điểm này. Mặt khác, sai lệch đồng bộ giữa bộ phát và bộ thu cũng có thể ảnh hưởng đến pha đo được. Để khai thác pha giữa nhiều gói cần xem xét các sai lệch đó trước khi quy biến thiên cho hoạt động của người.
+
+\subsubsection{Biểu diễn dữ liệu CSI theo thời gian}
+Tại một thời điểm thu, các giá trị $A_k$ cho biết hình dạng đáp ứng biên độ theo tần số. Xếp các lần thu theo thứ tự thời gian, nhóm thu được ma trận
+\begin{equation}
+\mathbf A=
+\begin{bmatrix}
+ A_1(t_1)&A_2(t_1)&\cdots&A_K(t_1)\\
+ A_1(t_2)&A_2(t_2)&\cdots&A_K(t_2)\\
+ \vdots&\vdots&\ddots&\vdots\\
+ A_1(t_M)&A_2(t_M)&\cdots&A_K(t_M)
+\end{bmatrix}.
+\end{equation}
+Một hàng mô tả kênh ở cùng một lần thu. Một cột thể hiện diễn biến của một sóng mang qua nhiều lần thu. Khi gán màu theo độ lớn của phần tử, nhóm có thể quan sát đồng thời hai chiều này trên bản đồ nhiệt. Nếu hai cột cùng thay đổi nhưng theo chiều ngược nhau thì đường trung bình theo hàng có thể gần như không đổi. Vì lý do đó, nhóm vẫn giữ riêng các cột trong quá trình tính đặc trưng.
+
+
+\subsection{Xử lý tín hiệu}
+\subsubsection{Lấy mẫu và nội suy tín hiệu}
+Trong mạch lấy mẫu sử dụng bộ định thời, thời điểm lấy mẫu thường được thiết lập theo chu kỳ của bộ định thời. Đối với CSI, sự kiện làm phát sinh một mẫu lại là lúc thiết bị tiếp nhận được khung Wi-Fi phù hợp. Khi bộ phát đã đến thời điểm gửi nhưng môi trường truyền đang được sử dụng, thời điểm xuất hiện của khung tại máy thu có thể thay đổi. Ngoài ra, các khung không thỏa điều kiện thu cũng không tạo thành bản ghi trong chương trình.
+
+Giả sử hai mẫu liên tiếp có giá trị $A_k(t_i)$ và $A_k(t_{i+1})$. Nếu chỉ lấy hiệu giữa hai giá trị này, cùng một mức biến thiên có thể được ghi nhận trong một khoảng ngắn ở lần thu này nhưng trong một khoảng dài hơn ở lần thu khác. Để việc so sánh có cùng ý nghĩa về thời gian, nhóm đưa chuỗi mẫu về các thời điểm cách đều. Giá trị nội suy tại $t_i\leq t\leq t_{i+1}$ được tính theo
+\begin{equation}
+\widehat A_k(t)=A_k(t_i)+\frac{t-t_i}{t_{i+1}-t_i}
+\left[A_k(t_{i+1})-A_k(t_i)\right].
+\end{equation}
+
+\begin{sodo}
+\begin{tikzpicture}
+\draw[->](0,0)--(11,0)node[right]{$t$};
+\draw[->](0,0)--(0,3.6)node[above]{$A_k$};
+\draw[thick](1,.8)--(4.6,2.8)--(6.2,1.8);
+\draw[thick](9,2.3)--(10.5,2.7);
+\foreach \x/\y in {1/.8,4.6/2.8,6.2/1.8,9/2.3,10.5/2.7}{\fill(\x,\y)circle(2pt);}
+\foreach \x/\y in {2/1.356,3/1.911,4/2.467,5/2.55,6/1.925,10/2.567}{\draw[dashed](\x,0)--(\x,\y);\draw[fill=white](\x,\y)circle(2pt);}
+\draw[<->](6.25,.6)--node[above,align=center,font=\small]{Khoảng\\gián đoạn}(8.95,.6);
+\end{tikzpicture}
+\tensodo{Mẫu thực đo (chấm đặc) và mẫu nội suy (chấm tròn rỗng) trên từng đoạn tín hiệu liên tục.}{noisuy}
+\end{sodo}
+
+Nội suy tuyến tính giả thiết biên độ thay đổi đều giữa hai lần đo. Nếu người tham gia bước qua đường truyền rồi trở về vị trí cũ trong lúc mất dữ liệu, hai đầu khoảng gián đoạn có thể gần bằng nhau. Nối hai đầu bằng một đoạn thẳng sẽ làm cho khoảng thiếu mẫu có biểu hiện giống với một khoảng không có chuyển động. Do vậy nhóm xét độ dài đoạn gián đoạn trước khi tiến hành nội suy.
+
+\subsubsection{Chuẩn hóa biên độ và lọc nhiễu}
+Trong quá trình khảo sát, nhóm nhận thấy cần phân biệt sự thay đổi đồng thời trên nhiều sóng mang với sự thay đổi chủ yếu tập trung trên một dải tần số. Giả sử các biên độ trong một nhóm sóng mang $G$ cùng được nhân với một hệ số khuếch đại dương $g$. Nếu trung vị của nhóm khác không, ta có
+\begin{equation}
+\frac{gA_k}{\operatorname{median}_{j\in G}(gA_j)}
+=\frac{A_k}{\operatorname{median}_{j\in G}A_j}.
+\end{equation}
+Chuẩn hóa theo trung vị giữ lại hình dạng tương đối của phổ khi hệ số khuếch đại chung thay đổi. Tuy nhiên, nếu sự xuất hiện của một người chủ yếu làm giảm mức tín hiệu ở hầu hết các sóng mang thì phép chia cũng làm giảm dấu hiệu có ích này. Vì vậy, nhóm sử dụng đại lượng chuẩn hóa để quan sát trong giai đoạn khảo sát và đánh giá riêng việc sử dụng biên độ thực đo cho bộ phân loại.
+
+Khi xem xét một đoạn tín hiệu dao động, có thể xấp xỉ các mẫu lân cận bằng đa thức bậc thấp theo phương pháp Savitzky--Golay. Với $x[n]$ là chuỗi cần lọc, các hệ số đa thức được xác định sao cho
+\begin{equation}
+\sum_{i=-m}^{m}\left(x[n+i]-\sum_{r=0}^{d}a_ri^r\right)^2
+\end{equation}
+đạt giá trị nhỏ nhất. Tại tâm khoảng xét, giá trị xấp xỉ bằng $a_0$. Khi thực hiện trên dữ liệu đang thu, các mẫu bên phải tâm chỉ có sau khi máy thu tiếp nhận được những gói kế tiếp. Việc lựa chọn phương pháp lọc do đó còn phụ thuộc vào thời điểm hệ thống phải đưa ra kết quả.
+
+\subsubsection{Phân đoạn tín hiệu bằng cửa sổ trượt}
+Giả sử có $M$ mẫu cách đều, mỗi lần tính đặc trưng sử dụng $L$ mẫu liên tiếp và điểm bắt đầu của hai lần tính cách nhau $S$ mẫu. Nếu $M\geq L$ và các mẫu đều hợp lệ thì số cửa sổ hoàn chỉnh là
+\begin{equation}
+N_w=1+\left\lfloor\frac{M-L}{S}\right\rfloor .
+\end{equation}
+
+\begin{sodo}
+\begin{tikzpicture}[x=.68cm]
+\foreach \i in {0,...,15}{\draw(\i,2.8)rectangle ++(1,.5);}
+\foreach \a/\b/\h/\n in {0/8/2/1,4/12/1.2/2,8/16/.4/3}{
+\draw[fill=blue!6](\a,\h)rectangle(\b,\h+.52)node[midway,font=\small]{Cửa sổ \n};}
+\draw[<->](0,3.8)--node[above]{$L$}(8,3.8);
+\draw[<->](0,.15)--node[below]{$S$}(4,.15);
+\end{tikzpicture}
+\tensodo{Quan hệ giữa chiều dài cửa sổ, bước dịch và phần dữ liệu dùng chung.}{window}
+\end{sodo}
+
+Với cửa sổ dài, nhóm quan sát được diễn biến của nhiều bước chân nhưng một đoạn tín hiệu cũng có thể bao gồm cả lúc người tham gia đang đi và lúc đã dừng. Với cửa sổ ngắn, nếu chỉ xét khoảng thời gian người đó vừa đặt chân xuống, mức dao động có thể gần với khi đứng yên. Việc giảm bước dịch giúp cập nhật thường xuyên hơn mà không rút ngắn khoảng quan sát.
+
+Tuy nhiên, một biến động nằm trong phần giao nhau sẽ góp mặt ở nhiều lần tính liên tiếp. Nếu phân chia ngẫu nhiên các cửa sổ sau khi trích đặc trưng, một phần tín hiệu kiểm thử có thể đã được dùng để huấn luyện. Nhóm do đó giữ các cửa sổ của cùng một phiên trong cùng một tập khi đánh giá.
+
+\subsubsection{Trích xuất đặc trưng}
+Xét chuỗi $A_k[n]$ ứng với một sóng mang con trong cửa sổ đang khảo sát. Giá trị trung bình $\mu_k$ cho biết mức biên độ đặc trưng trong khoảng đó, còn độ lệch chuẩn $\sigma_k$ cho biết mức phân tán quanh giá trị trung bình.
+\begin{equation}
+\mu_k=\frac{1}{L}\sum_{n=0}^{L-1}A_k[n],\qquad
+\sigma_k=\sqrt{\frac{1}{L}\sum_{n=0}^{L-1}(A_k[n]-\mu_k)^2}.
+\end{equation}
+Nếu đảo thứ tự các mẫu trong cửa sổ, hai đại lượng này không thay đổi. Chẳng hạn, một chuỗi gồm các giá trị thấp ở đầu khoảng đo và cao ở cuối khoảng đo có thể có cùng trung bình, độ lệch chuẩn với chuỗi đan xen các giá trị cao và thấp. Để xét thêm thứ tự xuất hiện của mẫu, nhóm tính
+\begin{equation}
+d_k=\frac{1}{L-1}\sum_{n=1}^{L-1}|A_k[n]-A_k[n-1]|.
+\end{equation}
+Đại lượng $d_k$ của chuỗi xen kẽ sẽ lớn hơn do biên độ thay đổi nhiều lần. Việc lấy trị tuyệt đối trước khi tính trung bình tránh trường hợp sai phân dương và âm bù trừ nhau khi người tham gia đi qua rồi trở lại vị trí ban đầu.
+
+\subsection{Random Forest}
+\subsubsection{Cây quyết định}
+Đối với bài toán nhận diện hoạt động, mỗi mẫu huấn luyện gồm một véc-tơ đặc trưng và nhãn của phiên. Một cây quyết định lần lượt xét các điều kiện trên giá trị của những đặc trưng này. Chẳng hạn, sau khi tách một nhóm cửa sổ có mức dao động lớn, cây có thể tiếp tục xét biên độ của một sóng mang để phân chia các cửa sổ có mức dao động nhỏ.
+
+\begin{sodo}
+\begin{tikzpicture}
+\node[kh](r) at(0,0){Mức biến thiên $d_k$};
+\node[kh](l) at(-3,-2){Biên độ trung bình $\mu_l$};
+\node[kh](h) at(3,-2){Nút lá};
+\node[kh](a) at(-5,-4){Nút lá};
+\node[kh](b) at(-1,-4){Nút lá};
+\draw[noi](r)--node[chu]{$d_k\leq t$}(l);
+\draw[noi](r)--node[chu]{$d_k>t$}(h);
+\draw[noi](l)--node[chu]{$\mu_l\leq u$}(a);
+\draw[noi](l)--node[chu]{$\mu_l>u$}(b);
+\end{tikzpicture}
+\tensodo{Minh họa việc phân chia tập mẫu theo các ngưỡng đặc trưng tại nút của cây quyết định.}{decision}
+\end{sodo}
+
+Gọi $p_c$ là tỷ lệ theo trọng số của lớp $c$ tại một nút. Độ hỗn tạp Gini của nút được xác định bởi
+\begin{equation}
+G=1-\sum_c p_c^2.
+\end{equation}
+Khi tất cả mẫu trong nút có cùng nhãn, $G$ bằng không. Với mỗi phương án chia, thuật toán so sánh độ hỗn tạp của nút cha với tổng độ hỗn tạp của các nút con có xét đến tỷ trọng mẫu đi vào mỗi nhánh. Trong các phương án được khảo sát, phép chia làm giảm độ hỗn tạp nhiều nhất được ưu tiên.
+
+\subsubsection{Kết hợp các cây quyết định}
+Một cây có thể phân chia rất chi tiết các mẫu của một lần bố trí phòng. Nếu di chuyển ghế, một ngưỡng biên độ từng có ích ở lần thu trước có thể không còn phù hợp. Random Forest tạo nhiều cây từ các mẫu được lấy có hoàn lại và xét một tập con đặc trưng ở mỗi lần phân chia~\cite{rf}. Do các cây không nhất thiết dựa vào cùng một sóng mang, quyết định chung có thể ít phụ thuộc vào một ngưỡng riêng lẻ.
+
+\begin{sodo}
+\begin{tikzpicture}
+\node[kh](x) at(0,0){Đặc trưng của cửa sổ đang xét};
+\node[kh](a) at(-4,-1.8){Cây thứ nhất};
+\node[kh](b) at(0,-1.8){Cây thứ hai};
+\node[kh](c) at(4,-1.8){Cây thứ $B$};
+\node at(2,-1.8){$\cdots$};
+\node[kh](p) at(0,-3.7){Trung bình xác suất theo từng lớp};
+\node[kh](y) at(0,-5.3){Hoạt động được nhận diện};
+\foreach \k in {a,b,c}{\draw[noi](x)--(\k);\draw[noi](\k)--(p);}
+\draw[noi](p)--(y);
+\end{tikzpicture}
+\tensodo{Quá trình xác định nhãn từ kết quả của các cây trong Random Forest.}{rf}
+\end{sodo}
+
+Trong thư viện sử dụng ở đồ án, mỗi cây trả về phân bố lớp tại nút lá mà mẫu đi đến. Gọi $p_b(c\mid\mathbf x)$ là xác suất của lớp $c$ theo cây $b$. Nhãn trả về là
+\begin{equation}
+\widehat c=\arg\max_c\frac{1}{B}\sum_{b=1}^{B}p_b(c\mid\mathbf x).
+\end{equation}
+Nếu tất cả cây đều học từ các phiên ngồi ở cùng một vị trí, tăng số cây cũng không tạo thêm thông tin về trường hợp ngồi ở vị trí khác. Đây là lý do cần xem xét cách bố trí thí nghiệm ngay từ khi chuẩn bị dữ liệu.
+
+\subsection{Phương pháp đánh giá}
+Với ma trận nhầm lẫn $C$ có hàng là nhãn thật và cột là nhãn dự đoán, phần tử $C_{ij}$ cho biết số cửa sổ có nhãn $i$ được nhận diện thành $j$. Độ chính xác chung là tỷ lệ số phần tử trên đường chéo chính so với tổng số mẫu
+\begin{equation}
+\mathrm{Accuracy}=\frac{\sum_i C_{ii}}{\sum_i\sum_j C_{ij}}.
+\end{equation}
+
+Chẳng hạn, khi xét lớp phòng trống, một cửa sổ có người đứng nhưng được gán nhãn phòng trống sẽ làm giảm độ chuẩn xác của dự đoán phòng trống. Ngược lại, khi phòng trống mà hệ thống báo có người, độ bao phủ của lớp phòng trống giảm. Gọi $TP$, $FP$ và $FN$ lần lượt là số trường hợp nhận đúng lớp đang xét, nhận nhầm lớp khác thành lớp đó và bỏ sót lớp đó. Độ chuẩn xác, độ bao phủ và điểm $F_1$ được tính theo
+\begin{equation}
+P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN},\qquad F_1=\frac{2PR}{P+R}.
+\end{equation}
+
+Khi số phiên và thời lượng giữa các hoạt động khác nhau, lớp có nhiều cửa sổ sẽ ảnh hưởng nhiều hơn đến độ chính xác chung. Nhóm sử dụng thêm độ chính xác cân bằng, tức trung bình cộng độ bao phủ của các lớp~\cite{ba}. Tương tự, nhóm tính $F_1$ riêng cho từng lớp trước khi lấy trung bình.
+
+\subsubsection{Sự khác biệt giữa quan sát và suy luận}
+Một đường tín hiệu thay đổi mạnh là bằng chứng về sự biến thiên của kênh. Di chuyển ghế, thay đổi vị trí ăng-ten hoặc mở cửa cũng có thể làm thay đổi đường truyền. Ngược lại, một đường tương đối ổn định chưa đủ để kết luận phòng trống. Trong quá trình đánh giá, nhóm căn cứ vào hoạt động được thực hiện lúc thu để đối chiếu với kết quả của mô hình.
+
+\subsubsection{Các nguồn sai lệch trong đánh giá}
+
+\begin{table}[H]\centering
+\caption{Các nguồn sai lệch và ý nghĩa đối với kết luận}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Nguồn sai lệch & Hệ quả\\\midrule
+Tương quan giữa cửa sổ & Số mẫu lớn không đồng nghĩa số phép đo độc lập lớn.\\
+Chênh lệch điều kiện thu & Kết quả tại một điều kiện không đại diện cho điều kiện khác.\\
+Mất cân bằng lớp & Độ chính xác chung có thể che giấu lớp được nhận diện kém.\\
+Lựa chọn theo tập kiểm thử & Kết quả không còn là đánh giá độc lập.\\
+Nhãn không đồng nhất & Giới hạn độ tin cậy của chỉ số phân loại.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Cách phân chia dữ liệu cần phù hợp với câu hỏi thực nghiệm. Khi muốn biết mô hình có nhận diện được một lần đứng khác trong cùng căn phòng, nhóm có thể giữ lại cả phiên đứng đó để kiểm tra. Nếu muốn biết mô hình có áp dụng được cho một căn phòng khác hay không, toàn bộ phiên thuộc phòng cần khảo sát phải được tách khỏi quá trình huấn luyện và lựa chọn cấu hình.
+
+\subsubsection{Đánh giá chéo theo phiên thu}
+Giả sử có hai bản ghi cùng được thực hiện khi người tham gia ngồi ở bàn học. Trong bản ghi đầu, người tham gia ngồi quay mặt về phía bộ thu. Ở bản ghi sau, người đó ngồi quay lưng về phía bộ thu. Nếu cả hai bản ghi đều được chia thành nhiều cửa sổ rồi mới chọn ngẫu nhiên một phần để kiểm tra thì ở tập học đã có tín hiệu của cả hai cách ngồi. Trong khi đó, nếu giữ lại toàn bộ bản ghi sau, nhóm có thể xét trường hợp hướng ngồi trong phiên kiểm tra khác với hướng ngồi ở phiên đã học.
+
+Gọi $\mathcal{S}_i$ là tập các phiên dành cho lượt kiểm tra thứ $i$. Các tập này không giao nhau và hợp của chúng là toàn bộ các phiên khảo sát. Ở lượt thứ $i$, mô hình được xây dựng từ những phiên nằm ngoài $\mathcal{S}_i$. Sau khi lần lượt dùng từng tập làm tập kiểm tra, nhóm cộng các ma trận nhầm lẫn
+\begin{equation}
+C=\sum_i C^{(i)}.
+\end{equation}
+Trong cách tính này, mỗi cửa sổ chỉ góp vào một phần tử của ma trận tổng. Nếu số cửa sổ của một lớp ở các lượt khác nhau, độ bao phủ tính từ ma trận tổng có thể khác trung bình cộng các độ bao phủ của lớp đó qua từng lượt.

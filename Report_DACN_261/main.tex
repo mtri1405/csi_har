@@ -1,0 +1,177 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{amsmath,amssymb,array,tabularx,booktabs,graphicx,caption,subcaption}
+\usepackage{indentfirst,setspace,fancyhdr,lastpage,tikz,float}
+\usetikzlibrary{calc,positioning,arrows.meta,shapes.geometric}
+\usepackage[a4paper,left=30mm,right=20mm,top=30mm,bottom=24mm,headheight=40pt,headsep=7mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\abstractname}{Tóm tắt}
+\setcounter{tocdepth}{2}
+\setstretch{1.26}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{1pt}
+\emergencystretch=2em
+\raggedbottom
+\captionsetup{labelfont={small,bf},textfont={small,it},skip=5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{kh/.style={draw,rounded corners=2pt,align=center,minimum height=10mm,inner sep=5pt,fill=blue!3,font=\small},
+ noi/.style={-{Latex[length=2.2mm]},semithick},chu/.style={font=\footnotesize,fill=white,align=center,inner sep=2pt}}
+\newenvironment{sodo}{\begin{figure}[htbp]\centering\singlespacing}{\end{figure}}
+\newcommand{\tensodo}[2]{\caption{#1}\label{fig:#2}}
+\pagestyle{fancy}
+\fancyhead{} % clear all header fields
+
+
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=10mm, height=10mm]{Images/hcmut.png}}
+    %\put(0,-8){\epsfig{width=10mm,figure=hcmut.eps}}
+   \end{picture}&
+	%\includegraphics[width=8mm, height=8mm]{hcmut.png} & %
+	\begin{tabular}{l}
+		\textbf{  Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM }\\
+		\textbf{  Khoa Khoa Học \& Kỹ Thuật Máy Tính}
+	\end{tabular} 	
+ \end{tabular}
+}
+\fancyfoot{} % clear all footer fields
+\fancyfoot[L]{\scriptsize  Báo cáo Đồ án môn học Kỹ thuật Máy tính (CO4041) - HK1 2026 - 2027}
+\fancyfoot[R]{\scriptsize  Trang {\thepage}/\pageref{LastPage}}
+
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\begin{document}
+
+
+\begin{titlepage}\setstretch{1.1}\setlength{\parskip}{0pt}
+\thispagestyle{empty}
+
+% Khung viền trang bìa
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=4pt]
+        ($(current page.north west)+(0.4in,-0.5in)$)
+        rectangle
+        ($(current page.south east)+(-0.4in,0.5in)$);
+
+    \draw[line width=1.5pt]
+        ($(current page.north west)+(0.45in,-0.55in)$)
+        rectangle
+        ($(current page.south east)+(-0.45in,0.55in)$);
+\end{tikzpicture}
+
+\begin{center}
+
+% Thông tin trường
+{\Large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+\vspace{0.2cm}
+{\Large\bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
+\vspace{0.2cm}
+{\large\bfseries KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
+
+\vspace{0.8cm}
+
+% Logo trường
+\includegraphics[width=4cm]{Images/hcmut.png}
+
+\vspace{0.3cm}
+
+% Loại báo cáo
+{\LARGE\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC \par
+ KỸ THUẬT MÁY TÍNH\par}
+
+\vspace{0.5cm}
+
+% Tên đề tài
+\begin{minipage}{0.85\textwidth}
+    \centering
+    {Mã đề tài: HK261-DAGD1-086\par}
+    {\LARGE\bfseries
+    Nhận diện hoạt động con người \par dựa trên
+    dữ liệu CSI của tín hiệu Wi-Fi\par}
+\end{minipage}
+
+\vspace{0.4cm}
+
+{\large\bfseries NGÀNH: Liên ngành KHMT-KTMT\par}
+
+\vspace{0.6cm}
+
+% Thông tin hội đồng, giảng viên, sinh viên
+\begin{tabular}{@{}rl@{}}
+    \textbf{HỘI ĐỒNG:} &
+    ........................................ \\[0.1cm]
+
+    \textbf{GVHD:} &
+    PGS. TS. Phạm Hoàng Anh \\[0.1cm]
+
+    \textbf{TKHĐ:} &
+    ........................................ \\[0.2cm]
+
+    \multicolumn{2}{c}{\textbf{---o0o---}} \\[0.2cm]
+
+    \textbf{SVTH1:} &
+    Nguyễn Minh Trí (2313602) \\[0.1cm]
+
+    \textbf{SVTH2:} &
+    Vòng Lương Thái Tuấn (2313767)
+\end{tabular}
+
+\vfill
+
+% Địa điểm và thời gian
+{\large\bfseries
+TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026\par}
+
+\end{center}
+
+\end{titlepage}
+
+
+\pagenumbering{roman}
+\input{Intro/LoiCamDoan}
+\input{Intro/LoiCamOn}
+\input{Intro/TomTat}
+\begingroup
+\setstretch{1.15}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\endgroup
+\input{Intro/TuVietTat}
+\pagenumbering{arabic}
+\input{Contents/GioiThieu}
+\clearpage
+\input{Contents/CoSoLyThuyet}
+\clearpage
+\input{Contents/YeuCauHeThong}
+\clearpage
+\input{Contents/DacTaChiTietCacUseCase}
+\clearpage
+\input{Contents/PhanTichThietKeHeThong}
+\clearpage
+\input{Contents/HienThuc}
+\clearpage
+\input{Contents/TrienKhai}
+\clearpage
+\input{Contents/KiemThuHeThong}
+\clearpage
+\input{Contents/TongKet}
+\clearpage
+\input{Outro/TaiLieuThamKhao}
+\clearpage
+\input{Outro/PhuLuc}
+\clearpage
+\end{document}

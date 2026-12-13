@@ -1,0 +1,258 @@
+\section{Phân tích và thiết kế hệ thống}
+\addtocontents{lof}{\protect\newpage}
+\subsection{Kiến trúc tổng thể}
+Từ các phương án đã phân tích, nhóm thiết kế hệ thống gồm khối phát Wi-Fi, khối thu CSI và khối xử lý trên máy tính. Giữa khối phát và khối thu, các khung Wi-Fi tạo điều kiện để máy thu ước lượng kênh. Giữa khối thu và máy tính, các đường nối tiếp chuyển thông tin đã đo được về chương trình xử lý.
+
+\begin{sodo}
+\begin{tikzpicture}
+\node[kh](tx)at(0,0){ESP32 phát Wi-Fi\\Điểm truy cập};
+\node[kh](l)at(-3.5,-2){ESP32 thu CSI\\RX1};
+\node[kh](r)at(3.5,-2){ESP32 thu CSI\\RX2};
+\draw[dashed,rounded corners](-6.4,-3.8)rectangle(6.4,-9.4);
+\node[anchor=west,font=\small] at(-6.35,-4.1){Máy tính};
+\node[kh](a)at(-3.5,-4.8){Bộ đệm cổng RX1};
+\node[kh](b)at(3.5,-4.8){Bộ đệm cổng RX2};
+\node[kh](c)at(0,-6.5){Kiểm tra và đánh dấu thời gian};
+\node[kh](d)at(-4.5,-8.4){Lưu phiên};
+\node[kh](e)at(0,-8.4){Xử lý tín hiệu\\và phân loại};
+\node[kh](f)at(4.5,-8.4){Giao diện};
+\foreach \x in {l,r}\draw[noi](tx)--node[chu]{Wi-Fi}(\x);
+\foreach \x/\y in {l/a,r/b}\draw[noi](\x)--node[chu]{USB}(\y);
+\foreach \x/\y in {a/c,b/c,c/d,c/e,c/f,e/f}\draw[noi](\x)--(\y);
+\draw[noi,dashed](d)--node[chu]{Đọc lại}(e);
+\end{tikzpicture}
+\tensodo{Kiến trúc tổng thể của hệ thống thu và xử lý CSI.}{arch}
+\end{sodo}
+
+Hình~\ref{fig:arch} cho thấy dữ liệu sau khi kiểm tra có thể được lưu ngay hoặc chuyển sang khối xử lý. Nếu lưu sau bước ghép, những khung không tìm được mẫu tương ứng ở bộ thu còn lại sẽ bị mất. Khi đó, việc tìm nguyên nhân một phiên không tạo được cửa sổ sẽ gặp khó khăn. Vì vậy, nhóm bố trí khối lưu phiên trước bước trích đặc trưng.
+
+\subsubsection{Khối phát Wi-Fi}
+Điểm truy cập đảm nhiệm việc thiết lập mạng và gửi gói thăm dò. Mỗi trạm có một địa chỉ xác định. Khi đến thời điểm phát, tác vụ gửi dữ liệu lần lượt chuyển gói đến từng địa chỉ. Nhờ vậy, tại phía thu, nhóm có thể đối chiếu địa chỉ nguồn và địa chỉ đích của khung với cặp thiết bị đang khảo sát.
+
+Để thấy ảnh hưởng của cách lập lịch, xét trường hợp tác vụ chờ hết một khoảng $T$ sau khi hoàn tất công việc. Nếu lần xử lý thứ $i$ cần thời gian $C_i$, thời điểm bắt đầu sau $n$ lần sẽ lệch so với lịch ban đầu một lượng bằng tổng các thời gian xử lý. Với tác vụ tuần hoàn, nhóm xác định mốc kế tiếp từ mốc đã định trước đó.
+\begin{equation}
+t_{i+1}^{\text{dự kiến}}=t_i^{\text{dự kiến}}+T.
+\end{equation}
+
+\begin{sodo}
+\begin{tikzpicture}[x=.95cm]
+\foreach \y in {0,2}{\draw[->](0,\y)--(12,\y)node[right]{$t$};}
+\foreach \x in {0,3,6,9}{\draw[dashed,gray](\x,-.2)--(\x,3);}
+\foreach \x/\w in {0/.7,3.7/1.1,7.8/.6}{\draw[fill=blue!12](\x,2)rectangle++(\w,.55);}
+\foreach \x/\w in {0/.7,3/1.1,6/.6,9/.9}{\draw[fill=blue!12](\x,0)rectangle++(\w,.55);}
+\node[anchor=west]at(0,3.4){Chờ sau khi hoàn tất công việc};
+\node[anchor=west]at(0,1.25){Chờ đến mốc phát kế tiếp};
+\draw[<->](0,-.45)--node[below]{$T$}(3,-.45);
+\end{tikzpicture}
+\tensodo{Ảnh hưởng của thời gian thực thi tác vụ đến chu kỳ bắt đầu gửi gói.}{period}
+\end{sodo}
+
+Mốc trên là thời điểm dự kiến để tác vụ tiếp tục thực hiện. Sau khi tác vụ gửi yêu cầu xuống ngăn xếp mạng, thời điểm khung thực sự được phát còn phụ thuộc vào cơ chế truy nhập môi trường của Wi-Fi. Do đó, khi thiết kế phần mềm thu, nhóm vẫn sử dụng dấu thời gian của từng mẫu.
+
+\subsubsection{Khối thu CSI}
+Khi nhận một khung thích hợp, trình điều khiển Wi-Fi gọi hàm xử lý đã đăng ký. Tại thời điểm này, chương trình có thể đọc thông tin của khung và vùng nhớ chứa CSI. Nếu thực hiện luôn việc đổi dãy byte thành chuỗi ký tự rồi chờ truyền hết chuỗi ra cổng nối tiếp, thời gian xử lý trong hàm nhận sẽ phụ thuộc vào tốc độ thiết bị ngoại vi.
+
+Nhóm tách công việc tiếp nhận và công việc truyền dữ liệu thành hai phần. Hàm tiếp nhận kiểm tra khung, ghi dấu thời gian và chép phần CSI cần dùng vào một bản ghi. Bản ghi được đưa vào hàng đợi của FreeRTOS. Tác vụ gửi lấy bản ghi theo thứ tự vào trước ra trước rồi thực hiện định dạng và truyền dữ liệu.
+
+\begin{sodo}
+\begin{tikzpicture}
+\node[kh](a)at(0,0){Trình điều khiển\\Wi-Fi};
+\node[kh](b)at(4,0){Hàm tiếp nhận\\CSI};
+\node[kh](c)at(9,0){Bản ghi cục bộ};
+\draw[noi](a)--(b);\draw[noi](b)--(c);
+\foreach \x/\t in {0/$m_i$,1/$m_{i+1}$,2/$\cdots$,3/$m_j$,4/}{
+\draw[fill=blue!5](2.5+\x*1.25,-2.8)rectangle++(1.25,.9)node[midway]{\t};}
+\draw[noi](c.south)|-(8.8,-2.35);
+\draw[noi](2.5,-2.35)--(0,-2.35)--(0,-3.55);
+\node[kh](t)at(0,-4.2){Tác vụ gửi};
+\node[kh](p)at(5.5,-4.2){Cổng nối tiếp};
+\draw[noi](t)--(p);
+\node at(5.6,-1.4){Hàng đợi bản ghi};
+\end{tikzpicture}
+\tensodo{Trao đổi dữ liệu giữa hàm tiếp nhận CSI và tác vụ gửi trên ESP32.}{queue}
+\end{sodo}
+
+Nếu chỉ lưu địa chỉ của vùng đệm do trình điều khiển cung cấp, tác vụ gửi có thể đọc vùng nhớ sau khi nội dung của khung đã thay đổi. Trong thiết kế này, mảng byte thuộc ngay trong cấu trúc bản ghi. Khi đưa bản ghi vào hàng đợi, FreeRTOS sao chép phần tử theo kích thước đã khai báo~\cite{queue}. Nhờ vậy, tác vụ gửi đọc được bản sao của mẫu ngay cả khi hàm tiếp nhận đã kết thúc.
+
+\subsubsection{Dung lượng bộ đệm và tốc độ phục vụ}
+Gọi $A(t)$ là số bản ghi hợp lệ được đưa đến hàng đợi từ đầu phiên, $D(t)$ là số bản ghi đã lấy ra và $B(t)$ là số bản ghi bị bỏ do đầy hàng đợi. Nếu hàng đợi rỗng tại thời điểm bắt đầu thì số phần tử còn chờ là
+\begin{equation}
+Q(t)=A(t)-D(t)-B(t).
+\end{equation}
+Khi tác vụ gửi tạm thời chưa được cấp bộ xử lý, $D(t)$ có thể giữ nguyên trong lúc $A(t)$ tăng. Hàng đợi cho phép giữ lại các mẫu đến trong khoảng này. Sau khi tác vụ gửi được thực hiện trở lại, nếu tốc độ phục vụ lớn hơn tốc độ mẫu đến thì số phần tử chờ giảm dần.
+
+Trong trường hợp tốc độ mẫu đến luôn lớn hơn tốc độ phục vụ, tăng số phần tử của hàng đợi chỉ kéo dài thời gian trước khi bộ đệm đầy. Hơn nữa, với phần tử có kích thước $S$ byte và sức chứa $K$ phần tử, vùng nhớ dành riêng cho dữ liệu đã cần $KS$ byte, chưa tính cấu trúc quản lý hàng đợi. Vì vậy, nhóm xét đồng thời kích thước bản ghi, tốc độ truyền nối tiếp và bộ nhớ có thể sử dụng.
+
+Khi hàng đợi đầy, hàm tiếp nhận không chờ tác vụ gửi. Thay vào đó, nhóm tăng biến đếm số mẫu bị bỏ. Giá trị này được gửi cùng các bản ghi tiếp theo để có thể phân biệt tình trạng quá tải ở phía thu với trường hợp thiết bị không nhận được khung Wi-Fi.
+
+\subsection{Tổ chức phần mềm}
+\subsubsection{Tiếp nhận dữ liệu qua các cổng nối tiếp}
+Dữ liệu qua cổng nối tiếp đến chương trình dưới dạng dòng byte. Một lần đọc có thể chỉ nhận được phần đầu của bản ghi. Ở lần đọc kế tiếp, chương trình có thể nhận phần còn lại kèm theo đầu của bản ghi mới. Nếu xem mỗi lần đọc là một khung CSI, chương trình sẽ loại cả những khung hợp lệ bị tách giữa hai lần đọc.
+
+\begin{sodo}
+\begin{tikzpicture}
+\draw[fill=blue!5](0,2)rectangle(5,3)node[midway]{Bản ghi A};
+\draw[fill=black!5](5,2)rectangle(11,3)node[midway]{Bản ghi B};
+\draw[dashed](3,0)--(3,3.4);\draw[dashed](8,0)--(8,3.4);
+\foreach \a/\b/\t in {0/3/Lần đọc đầu,3/8/Lần đọc kế tiếp,8/11/Lần đọc sau}{
+\draw[<->](\a,.65)--node[above,font=\small]{\t}(\b,.65);}
+\draw[thick](5,1.8)--(5,3.2);
+\node[above] at (5,3.25){Ký tự kết thúc dòng};
+\end{tikzpicture}
+\tensodo{Ranh giới bản ghi và ranh giới giữa các lần đọc cổng nối tiếp.}{serial}
+\end{sodo}
+
+Phần mềm sử dụng một bộ đệm riêng cho mỗi cổng. Các byte mới được nối vào cuối bộ đệm và những dòng đã có ký tự kết thúc được lấy ra để kiểm tra. Phần chưa hoàn chỉnh được giữ lại cho lần đọc sau. Hai bộ đệm tách biệt ngăn trường hợp phần đầu một dòng của RX1 được ghép với phần cuối một dòng của RX2.
+
+\subsubsection{Phân chia công việc trên máy tính}
+\begin{table}[htbp]\centering
+\caption{Các thành phần xử lý dữ liệu trong chương trình trên máy tính}\label{tab:module}
+\begin{tabularx}{\linewidth}{lY}\toprule
+Thành phần & Công việc thực hiện\\\midrule
+\path{serial_link.py} & Đọc các cổng, ghép dòng và đối chiếu mã bộ thu.\\
+\path{protocol.py} & Kiểm tra và giải mã cấu trúc khung được lưu.\\
+\path{sessions.py} & Ghi, đọc thông tin phiên và các mẫu theo thứ tự thời gian.\\
+\path{pipeline.py} & Ghép thời gian, tính biên độ và trích đặc trưng.\\
+\path{training.py} & Huấn luyện, đánh giá và lưu bộ phân loại.\\
+\path{prediction.py} & Kiểm tra mô hình, xử lý mốc tham chiếu và nhận diện hoạt động.\\
+\path{web.py} & Tiếp nhận yêu cầu từ giao diện và quản lý công việc đang chạy.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm sử dụng cùng một khối tạo cửa sổ cho hai trường hợp đọc tệp và thu trực tiếp. Với dữ liệu trực tiếp, nguồn cung cấp mẫu là chương trình đọc cổng. Với dữ liệu đã lưu, nguồn cung cấp mẫu là chương trình đọc từng dòng của tệp. Sau bước này, cả hai cùng chuyển thời điểm và khung tương ứng cho khối tạo cửa sổ.
+
+\begin{sodo}
+\begin{tikzpicture}
+\node[kh](a)at(-3.5,0){Đọc cổng nối tiếp};
+\node[kh](b)at(3.5,0){Đọc lại tệp phiên};
+\node[kh](c)at(0,-1.7){Thời điểm và khung CSI};
+\node[kh](d)at(0,-3.4){Ghép mẫu, tạo cửa sổ và tính đặc trưng};
+\node[kh](e)at(-3.5,-5.1){Huấn luyện};
+\node[kh](f)at(3.5,-5.1){Nhận diện hoạt động};
+\foreach \x/\y in {a/c,b/c,c/d,d/e,d/f}\draw[noi](\x)--(\y);
+\end{tikzpicture}
+\tensodo{Sử dụng chung phần xử lý tín hiệu khi đọc tệp và khi thu trực tiếp.}{stream}
+\end{sodo}
+
+\subsubsection{Đồng bộ dữ liệu giữa các bộ thu}
+Mỗi bộ thu bắt đầu đếm thời gian khi thiết bị khởi động. Giả sử đồng hồ của bộ thu thứ $r$ tại thời điểm thực $t$ có giá trị $u_r(t)=a_rt+b_r$, trong đó $a_r$ thể hiện tốc độ chạy của đồng hồ và $b_r$ là độ lệch mốc ban đầu. Ngay cả khi các thiết bị đo cùng một sự kiện thì hiệu giữa hai giá trị đọc được vẫn phụ thuộc vào $a_r$ và $b_r$.
+
+Nhóm sử dụng đồng hồ đơn điệu của máy tính để đánh dấu thời điểm tiếp nhận. Nếu độ trễ từ khi có mẫu ở bộ thu đến lúc chương trình đọc được dòng dữ liệu là $\delta_r$, thời điểm ghi nhận trên máy tính theo cùng gốc thời gian là $t_r+\delta_r$. Chênh lệch quan sát được giữa hai đường gồm cả chênh lệch thời điểm đo lẫn chênh lệch độ trễ truyền qua các cổng.
+
+\begin{sodo}
+\begin{tikzpicture}[x=.98cm]
+\foreach \y/\n in {3/RX1,1.5/Lưới chung,0/RX2}{
+\draw[->](0,\y)node[left]{\n}--(10.8,\y)node[right]{$t$};}
+\foreach \x in {1,3,5,7,9}{
+\draw[dashed,gray](\x,-.4)--(\x,3.5);
+\fill(\x,1.5)circle(2pt);}
+\foreach \x/\g in {1.2/1,2.9/3,5.3/5,7.2/7,8.8/9}{
+\fill(\x,3)circle(2pt);\draw[noi](\x,2.9)--(\g,1.6);}
+\foreach \x/\g in {.8/1,3.3/3,7.4/7,9.1/9}{
+\fill(\x,0)circle(2pt);\draw[noi](\x,.1)--(\g,1.4);}
+\draw(5,0)circle(3pt);\node[below] at(5,-.25){Thiếu mẫu};
+\end{tikzpicture}
+\tensodo{Ghép các mẫu của từng bộ thu với thời điểm trên lưới chung.}{timing}
+\end{sodo}
+
+Với mỗi vị trí trên lưới, phần mềm xét các mẫu nằm trong khoảng thời gian cho phép. Một mẫu đã sử dụng không được gán lại cho vị trí kế tiếp trong cùng cửa sổ. Khi nhiều mẫu cùng có thể điền vào một vị trí, chương trình xét thêm khả năng sử dụng mẫu ở vị trí kế tiếp. Quy tắc này hạn chế việc lấy mất một mẫu có thể phục vụ ô sau trong khi ô hiện tại còn ứng viên khác.
+
+\subsection{Thiết kế dữ liệu}
+\subsubsection{Bản ghi của thiết bị thu}
+Trong một phiên, mã thiết bị xác định đường truyền, còn mã lần khởi động giúp nhận biết khi nào bộ đếm thời gian và số thứ tự của thiết bị được đặt lại. Nếu chỉ xét số thứ tự, một lần khởi động lại có thể bị hiểu nhầm là một đoạn bị mất nhiều mẫu.
+
+\begin{table}[htbp]\centering
+\caption{Thông tin được giữ lại từ một lần thu CSI}
+\begin{tabularx}{\linewidth}{p{4.3cm}Y}\toprule
+Trường thông tin & Mục đích sử dụng\\\midrule
+Mã thiết bị, mã lần khởi động & Nhận biết nguồn và khoảng hoạt động liên tục của thiết bị.\\
+Số thứ tự, thời điểm tại bộ thu & Đối chiếu những mẫu liên tiếp trên cùng một đường.\\
+Thời điểm tại máy tính & Xếp các mẫu của từng thiết bị lên cùng hệ trục thời gian.\\
+Kênh, RSSI và cờ phần đầu & Kiểm tra điều kiện thu và đặc điểm của khung.\\
+Các cặp thành phần phức & Dựng lại biên độ theo sóng mang hoặc khảo sát pha.\\
+Số mẫu bỏ tại hàng đợi & Phát hiện khi tác vụ gửi không lấy mẫu ra kịp.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Tổ chức phiên thu}
+Hoạt động và vùng khảo sát được chọn một lần cho cả phiên nên nhóm lưu ở đầu tệp. Phần tiếp theo gồm các bản ghi lần lượt theo thứ tự máy tính nhận được. Khi tác vụ ghi hoàn tất, chương trình ghi thêm mốc kết thúc. Nếu thiếu mốc này, chương trình đọc không thể xác nhận tệp được đóng theo đúng trình tự.
+
+\begin{sodo}
+\begin{tikzpicture}[node distance=6mm]
+\node[kh,text width=10cm](a){Đầu phiên\\Định dạng, hoạt động, nhóm, vùng và thời điểm bắt đầu};
+\node[kh,text width=10cm,below=of a](b){Mẫu của RX1 hoặc RX2\\Thời điểm, khung dữ liệu và số mẫu đã bỏ};
+\node[kh,text width=10cm,below=of b](c){Cuối phiên\\Thời điểm kết thúc};
+\draw[noi](a)--(b);\draw[noi](b)--(c);
+\draw[noi](b.east)--++(.8,0)|-($(b.north east)+(0,.28)$)--(b.north east);
+\end{tikzpicture}
+\tensodo{Tổ chức thông tin của một phiên thu nối tiếp.}{session}
+\end{sodo}
+
+\subsection{Thiết kế bộ phân loại}
+Ở giai đoạn khảo sát trên đường truyền đơn, nhóm tách việc phát hiện có người và việc phân biệt đứng yên với đi bộ thành các quyết định nối tiếp. Khi bổ sung tư thế ngồi, trường hợp một người ngồi yên bị xác định là phòng trống ở bước đầu sẽ không còn cơ hội được xét ở bước phân biệt tư thế. Để có thể xem xét đồng thời các dấu hiệu của phòng trống và những tư thế ít chuyển động, nhóm xây dựng bộ phân loại trực tiếp các hoạt động đã chọn.
+
+\begin{sodo}
+\begin{tikzpicture}
+\foreach \x/\r in {-3.4/1,3.4/2}{
+\node[kh](a\r)at(\x,0){Biên độ và RSSI của RX\r};
+\node[kh](b\r)at(\x,-1.7){Đặc trưng theo sóng mang\\và mức chuyển động};
+\draw[noi](a\r)--(b\r);}
+\node[kh](c)at(0,-3.5){Tương quan giữa các chuỗi chuyển động};
+\node[kh](d)at(0,-5.2){Ghép đặc trưng theo thứ tự bộ thu};
+\node[kh](e)at(0,-6.8){Random Forest};
+\foreach \r in {1,2}\draw[noi](b\r)--(c);
+\draw[noi](b1.west)--++(-.5,0)|-(d.west);
+\draw[noi](b2.east)--++(.5,0)|-(d.east);
+\draw[noi](c)--(d);\draw[noi](d)--(e);
+\end{tikzpicture}
+\tensodo{Kết hợp thông tin của từng đường truyền trước khi phân loại.}{fusion}
+\end{sodo}
+
+Gọi $m_r[n]$ là trung bình trị tuyệt đối của sai phân biên độ giữa hai lần đo liên tiếp trên các sóng mang của bộ thu $r$. Ngoài đặc trưng được tính riêng ở mỗi bộ thu, nhóm xét hệ số tương quan giữa hai chuỗi $m_1$ và $m_2$
+\begin{equation}
+\rho=\frac{\sum_n(m_1[n]-\overline m_1)(m_2[n]-\overline m_2)}
+{\sqrt{\sum_n(m_1[n]-\overline m_1)^2}\sqrt{\sum_n(m_2[n]-\overline m_2)^2}}.
+\end{equation}
+
+Khi người tham gia bắt đầu di chuyển, mức biến thiên trên các đường có thể tăng ở cùng một khoảng thời gian mặc dù biên độ từng sóng mang thay đổi theo các chiều khác nhau. Hệ số trên giúp mô tả sự thay đổi đồng thời này. Trường hợp một chuỗi gần như không đổi, mẫu số tiến về không. Chương trình quy ước gán hệ số bằng không trong trường hợp đó và vẫn giữ độ lệch chuẩn của từng chuỗi trong bộ đặc trưng.
+
+\subsection{Quản lý vòng đời dữ liệu}
+Nếu thay đổi cách chọn sóng mang, nhóm có thể đọc lại bản ghi ban đầu và tạo bộ đặc trưng mới. Tuy nhiên, mô hình đã học với cách chọn trước đó vẫn gắn với thứ tự các phần tử cũ. Ngay cả khi số phần tử không đổi, việc đổi thứ tự bộ thu cũng làm thay đổi ý nghĩa của các ngưỡng mà cây đã học.
+
+Do đó, nhóm lưu thông tin về cách biểu diễn đặc trưng cùng tệp mô hình. Danh sách tệp, nhãn và phần kiểm tra của mỗi phiên được lưu trong kết quả đánh giá. Khi đối chiếu hai phương án, trước hết nhóm kiểm tra các phiên tham gia, sau đó mới xét đến số cửa sổ và kết quả nhận diện.
+
+\subsection{Phân biệt mô hình và giao diện}
+Người sử dụng thường quan sát tín hiệu trên trình duyệt. Nếu việc lấy mẫu chỉ được thực hiện khi trình duyệt yêu cầu vẽ lại đồ thị, khoảng thời gian giữa hai lần đo sẽ phụ thuộc vào tốc độ cập nhật giao diện. Để tránh sự phụ thuộc này, chương trình trên máy tính tổ chức một luồng thực hiện công việc thu. Phần xử lý yêu cầu từ trình duyệt đọc trạng thái do luồng công việc cập nhật.
+
+Khi người thực hiện nhấn dừng, chương trình đặt cờ báo dừng. Luồng đang thu kiểm tra cờ, kết thúc vòng đọc rồi đóng cổng. Trong lúc cập nhật thông tin dùng chung, chương trình sử dụng khóa để tránh một yêu cầu khác đọc phải trạng thái đang thay đổi. Việc dừng một công việc do đó có khoảng chuyển tiếp từ lúc nhận yêu cầu đến khi tài nguyên đã được trả lại.
+
+\begin{sodo}
+\begin{tikzpicture}
+\node[kh](a)at(0,0){Sẵn sàng};
+\node[kh](b)at(5,0){Đang thực hiện};
+\node[kh](c)at(10,0){Đang dừng};
+\node[kh](d)at(5,-2.4){Đã kết thúc};
+\draw[noi](a)--node[above,font=\small]{Bắt đầu}(b);
+\draw[noi](b)--node[above,font=\small]{Yêu cầu dừng}(c);
+\draw[noi](b)--node[chu]{Hết thời gian}(d);
+\draw[noi](c)|-node[pos=.25,right,font=\small]{Đóng cổng}(d);
+\draw[noi](d)-|(a);
+\end{tikzpicture}
+\tensodo{Chuyển trạng thái khi thực hiện và kết thúc một phiên thu.}{state}
+\end{sodo}
+
+\subsection{Xử lý trường hợp ngoại lệ}
+
+\begin{table}[htbp]\centering
+\caption{Các tình huống ngoại lệ cần kiểm tra}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Tình huống & Yêu cầu xử lý\\\midrule
+Tệp không tồn tại & Thông báo tên tệp không mở được.\\
+Dữ liệu thiếu hoặc sai định dạng & Không coi mẫu lỗi là mẫu hợp lệ.\\
+Mô hình không tương thích & Từ chối sử dụng phiên bản không phù hợp.\\
+Mất kết nối & Hiển thị trạng thái không có dữ liệu mới.\\
+Thiết bị khởi động lại & Loại cửa sổ chứa mẫu thuộc các lần khởi động khác nhau.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Khi mất kết nối, nhóm cần phân biệt một khung có biên độ nhỏ với một thời điểm không thu được khung. Nếu thay toàn bộ phần tử ở thời điểm thiếu bằng không, phép tính sai phân sẽ ghi nhận một lần giảm đột ngột rồi tăng trở lại. Hệ thống có thể nhầm chính sự cố đường truyền với một chuyển động. Do đó, vị trí trống được đánh dấu trong bước ghép thời gian và xét điều kiện nội suy riêng.

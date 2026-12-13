@@ -1,0 +1,65 @@
+\section{Triển khai}
+\subsection{Bố trí thiết bị trong phòng}
+Trước khi thu dữ liệu, nhóm xác định vị trí đặt bộ phát, các bộ thu và những vị trí mà người tham gia sẽ thực hiện hoạt động. Đối với tư thế ngồi và đứng yên, nhóm sử dụng các vùng gần máy phát, gần từng máy thu và ở giữa phòng. Đối với hoạt động đi bộ, người tham gia có thể di chuyển dọc theo các đường nối bộ phát với bộ thu hoặc đi tự do trong vùng khảo sát.
+
+\begin{sodo}
+\begin{tikzpicture}
+\draw[thick](0,0) rectangle(13,7);
+\foreach \x/\y/\t in {1/3.5/TX,12/6/RX1,12/1/RX2}{
+\fill(\x,\y)circle(3pt)node[above]{\t};}
+\foreach \x/\y/\t in {2.6/3.5/Gần TX,6.5/3.5/Giữa phòng,10/5.7/Gần RX1,10/1.3/Gần RX2}{
+\draw[rounded corners,dashed](\x-1.15,\y-.5) rectangle++(2.3,1)node[midway,font=\small]{\t};}
+\draw[noi](1.3,3.9)--(8.5,5.6);
+\draw[noi](1.3,3.1)--(8.5,1.4);
+\draw[<->,dashed](4,2)to[out=90,in=210](6,5)to[out=30,in=105](8,2);
+\end{tikzpicture}
+\tensodo{Quy ước vùng đứng, ngồi và các hướng di chuyển trong phòng. Sơ đồ thể hiện vị trí tương đối giữa các thiết bị.}{map}
+\end{sodo}
+
+Khi người tham gia chuyển từ đứng sang ngồi, việc đưa một chiếc ghế vào vùng đo cũng làm thay đổi kênh truyền. Muốn khảo sát riêng ảnh hưởng của tư thế, cần giữ nguyên vị trí ghế cả trong lần đứng và lần ngồi. Tương tự, người sử dụng máy tính nên ở ngoài vùng khảo sát trong suốt thời gian thu. Nếu phải đến gần thiết bị để kiểm tra cáp, nhóm dừng phiên trước khi thay đổi bố trí.
+
+Hình~\ref{fig:map} mô tả ý nghĩa của các tên vùng được sử dụng khi lưu tệp. Các nhãn này chỉ cho biết người tham gia ở gần thiết bị nào. Từ tên vùng không thể suy ra khoảng cách chính xác giữa người và ăng-ten.
+
+\subsection{Thiết lập kết nối giữa các thiết bị}
+Trên máy tính, nhóm chọn dự án tương ứng với từng bo mạch trong môi trường ESP-IDF. Chương trình của các trạm thu sử dụng chung hàm nhận CSI. Khi biên dịch, mỗi dự án xác định vai trò thiết bị và địa chỉ trạm tương ứng. Sau khi nạp, nhóm kiểm tra thông báo kết nối vào điểm truy cập và mã thiết bị trong dòng dữ liệu đầu ra.
+
+\begin{sodo}
+\begin{tikzpicture}[font=\small]
+\foreach \x/\t in {0/Bộ phát,4/RX1,8/RX2,12/Máy tính}{
+\node[kh]at(\x,0){\t};\draw[dashed](\x,-.6)--(\x,-6.7);}
+\draw[noi](4,-1.1)--node[above]{Kết nối Wi-Fi}(0,-1.1);
+\draw[noi](8,-2)--node[chu]{Kết nối Wi-Fi}(0,-2);
+\draw[noi](0,-3)--node[above]{Gói thăm dò}(4,-3);
+\draw[noi](0,-3.8)--node[chu]{Gói thăm dò}(8,-3.8);
+\draw[noi](4,-4.8)--node[chu]{Bản ghi của RX1}(12,-4.8);
+\draw[noi](8,-5.7)--node[above]{Bản ghi của RX2}(12,-5.7);
+\node[below]at(6,-6.4){Thời gian tăng từ trên xuống dưới};
+\end{tikzpicture}
+\tensodo{Trình tự kết nối và chuyển bản ghi về máy tính trong một chu kỳ thăm dò.}{sequence}
+\end{sodo}
+
+Các mũi tên biểu diễn thứ tự có thể quan sát được trong một chu kỳ. Mặc dù bộ phát gửi đến RX1 trước, máy tính có thể nhận dòng hoàn chỉnh của RX2 trước do thời gian xử lý ở mỗi trạm và mỗi cổng khác nhau. Chương trình căn cứ vào thông tin của từng bản ghi khi xếp dữ liệu vào cửa sổ.
+
+\subsection{Thu dữ liệu và nhận diện hoạt động}
+Sau khi đóng chương trình theo dõi cổng của ESP-IDF, nhóm mở giao diện bằng lệnh \texttt{python -m har web}. Ở mục \textit{Tín hiệu CSI trực tiếp}, nhóm chọn cổng nối tiếp của từng bộ thu, bắt đầu quan sát và kiểm tra sự thay đổi của số khung. Khi người tham gia đi qua vùng đo, nhóm chuyển lần lượt giữa các bộ thu để xem biên độ. Sau khi xác nhận các đường đều có dữ liệu, nhóm dừng quan sát.
+
+Tại mục \textit{Thu dữ liệu}, nhóm chọn hoạt động, vùng khảo sát và thời lượng. Với phiên phòng trống, người tham gia rời vùng trước khi bắt đầu và phần thông tin vị trí được để trống. Với các tư thế tĩnh, nhóm chờ người tham gia ổn định rồi mới ghi. Các lần lặp được lưu thành các tệp riêng, kể cả khi cùng hoạt động và cùng vị trí.
+
+Để thử nhận diện, nhóm chọn mô hình đã lưu ở mục \textit{Dự đoán trực tiếp}. Khi bật bước kiểm tra ban đầu, người tham gia chờ cho đến lúc chương trình hoàn tất khoảng chuẩn bị rồi mới vào vùng. Kết quả của cửa sổ đầu tiên có thể gồm tín hiệu trước và sau khi người đó đi vào phòng. Để đối chiếu với phiên có nhãn cố định, cần chọn khoảng mà hoạt động đã được duy trì trong suốt cửa sổ.
+
+\subsection{Kiểm tra quá trình triển khai}
+Trong quá trình thu, có trường hợp bộ đếm ở một cổng vẫn tăng nhưng hệ thống chưa thể đưa ra dự đoán. Nhóm kiểm tra lần lượt đường truyền vô tuyến, việc chuyển mẫu qua cổng nối tiếp và điều kiện tạo cửa sổ. Cách kiểm tra này dựa vào điểm cuối cùng còn quan sát được dữ liệu trong Hình~\ref{fig:arch}.
+
+\begin{table}[htbp]\centering
+\caption{Đối chiếu hiện tượng quan sát được với thành phần cần kiểm tra}
+\begin{tabularx}{\linewidth}{YY}\toprule
+Hiện tượng & Nội dung kiểm tra\\\midrule
+Cả hai bộ thu không có khung mới. & Nguồn cấp cho bộ phát, trạng thái điểm truy cập và tác vụ gửi gói.\\
+Chỉ một cổng không có dữ liệu. & Kết nối của trạm tương ứng, cáp dữ liệu và chương trình đang giữ cổng.\\
+Các khung có cùng vai trò ở hai cổng. & Dự án được nạp vào từng bo và mã thiết bị trong bản ghi.\\
+Đã có mẫu nhưng chưa có dự đoán. & Thời điểm nhận mẫu, khoảng thiếu liên tiếp và sự thay đổi mã khởi động.\\
+Kết quả thay đổi sau khi di chuyển bàn. & Thu lại phiên phòng trống và các tư thế tại vị trí đã đánh dấu.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Cần thực hiện lại các bước trên khi thay chương trình trên bo mạch. Các phép thử phát lại bằng tệp đã lưu bắt đầu từ dữ liệu phía máy tính, do vậy chúng không kiểm tra được việc nạp đúng vai trò hay tình trạng kết nối trên phần cứng vừa thay đổi.

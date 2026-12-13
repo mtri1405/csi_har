@@ -20,8 +20,10 @@
 #define WIFI_SSID "Neko_AP"
 #define WIFI_PASSWORD "12345678"
 #define UDP_PORT 3333
-#define RX_ROLE 2
-#define RX_HOST 3
+#if RX_ROLE != 1 && RX_ROLE != 2
+#error "RX_ROLE must be 1 or 2"
+#endif
+#define RX_HOST (RX_ROLE + 1)
 
 static const char *TAG = "CSI_RX";
 static const uint8_t ap_mac[] = {0x02, 0x48, 0x41, 0x52, 0x00, 0x01};

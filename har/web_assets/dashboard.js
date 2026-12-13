@@ -9,6 +9,7 @@ const selectSessions = document.querySelector("#select-sessions");
 const clearSessions = document.querySelector("#clear-sessions");
 const sessionCount = document.querySelector("#session-count");
 const models = document.querySelector("#models");
+const primaryModel = "CSI-Activity-4.joblib";
 const calibrate = document.querySelector("#calibrate");
 const stop = document.querySelector("#stop");
 const status = document.querySelector("#status");
@@ -18,7 +19,7 @@ const refreshDevices = document.querySelector("#refresh-devices");
 const usbStatus = document.querySelector("#usb-status");
 const percentages = new Intl.NumberFormat("vi", { style: "percent", maximumFractionDigits: 1 });
 const tasks = { record: "Thu dữ liệu", train: "Huấn luyện", predict: "Dự đoán", watch: "Quan sát CSI" };
-const targetNames = { group: "Nhóm", activity: "Hoạt động", location: "Vùng vị trí" };
+const targetNames = { presence: "Hiện diện", group: "Nhóm", activity: "Hoạt động", location: "Vùng vị trí" };
 const csiTasks = ["record", "predict", "watch"];
 const csiNode = document.querySelector("#csi-node");
 const csiStatus = document.querySelector("#csi-status");
@@ -67,6 +68,7 @@ function updateFiles(data) {
     const selected = models.value;
     models.replaceChildren(...data.models.map(name => new Option(name, name)));
     if (data.models.includes(selected)) models.value = selected;
+    else if (data.models.includes(primaryModel)) models.value = primaryModel;
     if (!data.models.length) models.add(new Option("Chưa có mô hình", ""));
     displayedModels = modelKey;
   }

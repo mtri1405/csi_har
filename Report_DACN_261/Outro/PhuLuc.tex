@@ -1,0 +1,17 @@
+\section{Phụ lục: Danh mục phiên thu CSI}\label{sec:phien}
+Trong quá trình đối chiếu các Hình~\ref{fig:heat}, \ref{fig:pho} và \ref{fig:diff}, nhóm sử dụng các tệp dưới đây trong thư mục \path{data/sessions/serial}. Mỗi tệp chứa bản ghi của cả hai bộ thu. Tên vùng trong tệp mô tả vị trí thực hiện hoạt động tại thời điểm thu.
+
+\begin{table}[htbp]\centering
+\caption{Các phiên dùng để minh họa tín hiệu trong phần thực nghiệm}
+\begin{tabularx}{\linewidth}{lY}\toprule
+Trạng thái & Tên tệp\\\midrule
+Phòng trống & \path{empty--20261206-062405-349324.jsonl}\\
+Ngồi & \path{sitting--middle--20261206-172758-135049.jsonl}\\
+Đứng yên & \path{standing--middle--20261206-064527-693967.jsonl}\\
+Đi bộ & \path{walking--random--20261206-064939-196004.jsonl}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Để đối chiếu các đồ thị, nhóm đọc các mẫu theo thời điểm của máy tính, tạo cửa sổ bằng cùng chương trình dùng khi nhận diện và chỉ lấy phần đầu không chồng lấn của mỗi cửa sổ kế tiếp. Khi gặp một cửa sổ không hợp lệ trước khi thu đủ đoạn cần biểu diễn, nhóm bắt đầu lại từ đoạn liên tục kế tiếp. Biên độ trên bản đồ nhiệt và đường trung bình được tính từ cùng ma trận. Đồ thị biến thiên sử dụng trị tuyệt đối của sai phân giữa các hàng liên tiếp của ma trận này.
+
+Danh sách đầy đủ các phiên và phần kiểm tra tương ứng được lưu ở \path{report/evidence/activity4.json}. Trường \texttt{file} dùng để tra lại tệp gốc, \texttt{activity} và \texttt{zone} cho biết nhãn cùng vị trí, \texttt{fold} xác định lượt mà phiên được giữ lại. Các trường \texttt{RX1}, \texttt{RX2} và \texttt{Both} ghi số cửa sổ được nhận diện đúng theo từng phương án. Khi cần xem lại một phiên sai hoàn toàn, nhóm tìm bản ghi có trường \texttt{Both} bằng không rồi đọc tệp tương ứng.
