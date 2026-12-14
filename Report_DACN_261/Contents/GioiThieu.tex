@@ -1,70 +1,561 @@
 \section{Tổng quan đề tài}
 \label{sec:tongquan}
 
-\subsection{Tóm tắt đề tài}
-Khi một người bước vào phòng, đi vài bước rồi đứng đọc tài liệu bên bàn, căn phòng vẫn có người dù cảm biến chuyển động có thể đã ngừng phát tín hiệu. Với một hệ thống điều khiển chiếu sáng hoặc thông gió, sự khác biệt này quyết định thiết bị có tiếp tục phục vụ người đang sử dụng phòng hay không. Từ tình huống đó, nhóm khảo sát khả năng tận dụng tín hiệu Wi-Fi để nhận biết sự hiện diện và hoạt động của con người trong nhà mà không cần camera hay thiết bị đeo.
+\subsection{Lý do chọn đề tài}
 
-Trong phòng, sóng Wi-Fi đến máy thu theo nhiều đường, gồm đường trực tiếp và các đường phản xạ từ tường, sàn, đồ vật. Khi một người xuất hiện, cơ thể họ có thể che khuất một số đường truyền và làm thay đổi các thành phần phản xạ. Thông tin trạng thái kênh (\textit{Channel State Information}, CSI) mô tả đáp ứng của kênh tại từng sóng mang con, qua đó cho phép quan sát ảnh hưởng của con người lên tín hiệu thu~\cite{carm}. Khi người đi bộ, vị trí cơ thể liên tục thay đổi và biên độ trên một số sóng mang có thể dao động theo thời gian. Khi người đứng yên, dao động thường khó nhận thấy hơn, nhưng phân bố biên độ giữa các sóng mang vẫn có thể khác so với khi phòng trống. Nhóm khai thác cả hai dấu hiệu này trong quá trình xây dựng bộ phân loại.
+Trong các hệ thống nhà thông minh, việc nhận biết sự hiện 
+diện và hoạt động của con người đóng vai trò quan trọng 
+trong quá trình tự động hóa. Thông tin về trạng thái hoạt 
+động của người dùng có thể được sử dụng để điều khiển 
+chiếu sáng, thông gió và quản lý năng lượng phù hợp với 
+nhu cầu sử dụng thực tế.
 
-Đồ án sử dụng ESP32 để thu CSI và phần mềm trên máy tính để xử lý, trực quan hóa và phân loại dữ liệu. Trong bài toán nhận diện hoạt động con người (\textit{Human Activity Recognition}, HAR), nhóm tập trung vào các trạng thái thường gặp trong phòng học gồm phòng trống, ngồi, đứng yên và đi bộ. Câu hỏi xuyên suốt là liệu những đặc trưng giúp phân biệt các trạng thái ở một lần đo còn có giá trị khi hệ thống xử lý dữ liệu từ một phiên thu khác.
+Nhận diện hoạt động con người (\textit{Human Activity 
+Recognition}, HAR) có thể được thực hiện bằng nhiều 
+phương pháp khác nhau, chẳng hạn như sử dụng camera, 
+thiết bị đeo hoặc các cảm biến được bố trí trong môi trường. 
+Mặc dù các phương pháp này đã được ứng dụng rộng rãi, 
+mỗi phương pháp vẫn có những hạn chế nhất định. Camera 
+có thể gây lo ngại về quyền riêng tư, thiết bị đeo yêu cầu 
+người dùng mang theo cảm biến, trong khi cảm biến hồng 
+ngoại thụ động có thể gặp khó khăn khi phát hiện người 
+ít chuyển động.
 
-\subsection{Mục đích nghiên cứu}
-Mục tiêu của đồ án là xây dựng và đánh giá một phần mềm có khả năng phát hiện sự hiện diện của con người từ CSI, đồng thời nhận biết người trong phòng đang ngồi, đứng yên hay đi bộ. Nhóm triển khai bốn nhiệm vụ sau:
+Bên cạnh các phương pháp trên, việc khai thác tín hiệu 
+Wi-Fi để cảm nhận môi trường (\textit{Wi-Fi Sensing}) 
+là một hướng tiếp cận không yêu cầu người dùng mang 
+theo thiết bị hoặc sử dụng camera. Thông qua thông tin 
+trạng thái kênh truyền (\textit{Channel State Information}, 
+CSI), tín hiệu Wi-Fi có thể được khai thác cho nhiều bài 
+toán như phát hiện sự hiện diện, nhận diện hoạt động, 
+nhận diện cử chỉ và ước lượng vị trí~\cite{ma2019wifi}. 
+Tổng quan về quy trình xử lý và các hướng ứng dụng 
+của Wi-Fi Sensing được trình bày trong 
+Hình~\ref{fig:wifi-applications}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]
+    {Images/overviewwifisensing.png}
+    \caption{Tổng quan quy trình xử lý và các hướng 
+    ứng dụng của Wi-Fi Sensing~\cite{ma2019wifi}.}
+    \label{fig:wifi-applications}
+\end{figure}
+
+Trong số các hướng ứng dụng trên, nhận diện sự hiện diện 
+và hoạt động của con người trong môi trường trong nhà 
+là bài toán có tiềm năng ứng dụng thực tế. Đồng thời, 
+khả năng thu thập CSI trên nền tảng ESP32 tạo điều kiện 
+để xây dựng hệ thống thực nghiệm với phần cứng có chi 
+phí tương đối thấp.
+
+Xuất phát từ những cơ sở trên, nhóm lựa chọn đề tài 
+``Nhận diện hoạt động con người dựa trên dữ liệu CSI 
+của tín hiệu Wi-Fi''. Thông qua đề tài, nhóm hướng đến 
+việc xây dựng và đánh giá một hệ thống nhận diện hoạt 
+động, đồng thời vận dụng các kiến thức về hệ thống nhúng, 
+truyền thông không dây, xử lý tín hiệu và học máy.
+
+\subsection{Đặt vấn đề nghiên cứu}
+Xét trường hợp một người bước vào phòng, di chuyển đến 
+bàn học rồi đứng đọc tài liệu. Trong quá trình di chuyển, 
+cảm biến chuyển động có thể dễ dàng phát hiện sự thay đổi 
+trong môi trường. Tuy nhiên, khi người đó dừng lại, mức 
+độ chuyển động giảm đáng kể mặc dù căn phòng vẫn đang 
+có người sử dụng. Tình huống này cho thấy phát hiện 
+chuyển động và phát hiện sự hiện diện là hai bài toán 
+có liên quan nhưng không hoàn toàn giống nhau.
+
+Đối với phương pháp nhận diện dựa trên Wi-Fi, sự hiện 
+diện và chuyển động của con người có thể làm thay đổi 
+đặc tính của kênh truyền vô tuyến. Những thay đổi này 
+được phản ánh thông qua dữ liệu CSI~\cite{carm}. Khi 
+người đi bộ, tín hiệu có thể biến thiên rõ rệt theo 
+thời gian. Ngược lại, khi người ngồi hoặc đứng yên, 
+mức biến thiên có thể giảm đáng kể, nhưng phân bố 
+biên độ trên các sóng mang con vẫn có thể khác so 
+với trạng thái phòng trống.
+
+Đặc điểm trên đặt ra yêu cầu khảo sát đồng thời sự 
+biến thiên theo thời gian và phân bố biên độ của 
+tín hiệu CSI, thay vì chỉ dựa vào mức độ chuyển động 
+để nhận diện hoạt động. Cơ sở lý thuyết của các đặc 
+điểm tín hiệu này sẽ được trình bày trong Chương~2.
+
+Bên cạnh đó, dữ liệu CSI còn chịu ảnh hưởng của vị trí 
+người tham gia, vị trí thiết bị và đặc điểm môi trường 
+truyền sóng. Cùng một hoạt động tại các vị trí khác 
+nhau có thể tạo ra những đặc trưng tín hiệu khác nhau. 
+Do đó, việc khai thác thông tin từ nhiều đường truyền 
+là một hướng tiếp cận cần được khảo sát nhằm bổ sung 
+thông tin cho quá trình nhận diện~\cite{spatial}.
+
+Trên cơ sở đó, nhóm xây dựng hệ thống sử dụng một bộ 
+phát và hai bộ thu ESP32 được bố trí tại các vị trí 
+khác nhau. Dữ liệu CSI được chuyển về máy tính để xử 
+lý, trực quan hóa và trích xuất đặc trưng, sau đó sử 
+dụng mô hình Random Forest để phân loại bốn trạng thái 
+thường gặp trong phòng học: phòng trống, ngồi, đứng yên 
+và đi bộ.
+\subsection{Mục tiêu đề tài}
+
+\subsubsection{Mục tiêu tổng quát}
+
+Mục tiêu của đồ án là thiết kế, hiện thực hóa và đánh 
+giá một hệ thống nhận diện hoạt động con người dựa 
+trên dữ liệu CSI của tín hiệu Wi-Fi. Hệ thống được 
+xây dựng trên nền tảng ESP32, kết hợp các phương pháp 
+xử lý tín hiệu và học máy nhằm khai thác thông tin 
+về hoạt động của con người trong môi trường trong nhà.
+
+Thông qua quá trình thực nghiệm, đề tài hướng đến 
+việc đánh giá tính khả thi và những hạn chế của 
+phương pháp nhận diện dựa trên CSI, từ đó tạo cơ sở 
+cho việc phát triển các ứng dụng mở rộng như nhà 
+thông minh, giám sát không xâm lấn và phát hiện 
+té ngã trong tương lai.
+
+\subsubsection{Mục tiêu cụ thể}
+
+Để đáp ứng các yêu cầu của đề tài, nhóm xác định 
+các mục tiêu cụ thể sau:
+
 \begin{enumerate}
-\item Thu CSI bằng ESP32 và lưu mỗi phiên cùng dấu thời gian, nhãn thực nghiệm để có thể truy vết kết quả về bản ghi ban đầu.
-\item Khảo sát biên độ trên từng sóng mang, mức thay đổi theo thời gian và độ lệch so với dữ liệu phòng trống. Dùng bản đồ nhiệt và đồ thị để đối chiếu cùng một hoạt động ở các vị trí thu khác nhau.
-\item Xây dựng bộ phân loại từ các đặc trưng của từng đường truyền. Khảo sát trường hợp cùng một người thay đổi tư thế nhưng vẫn ở nguyên vị trí so với các thiết bị thu.
-\item Đánh giá trên các phiên tách biệt với dữ liệu huấn luyện. Bên cạnh độ chính xác chung, phân tích những lần báo có người khi phòng trống và những lần bỏ sót người đang đứng yên.
+
+    \item \textbf{Nghiên cứu cơ sở lý thuyết và các 
+    công nghệ liên quan:}
+    Tìm hiểu nguyên lý CSI, đặc điểm của kênh truyền 
+    vô tuyến và các phương pháp nhận diện hoạt động 
+    dựa trên tín hiệu Wi-Fi. Khảo sát các nền tảng 
+    hỗ trợ thu thập CSI như ESP32, Intel 5300 và 
+    Nexmon CSI, làm cơ sở lựa chọn giải pháp phù 
+    hợp với điều kiện thực hiện đồ án.
+
+    \item \textbf{Xây dựng hệ thống thu thập dữ liệu:}
+    Phát triển hệ thống trên nền tảng ESP32, bắt đầu 
+    từ cấu hình một bộ phát và một bộ thu, sau đó 
+    mở rộng thành cấu hình hai bộ thu. Xây dựng 
+    phần mềm tiếp nhận, lưu trữ và quản lý dữ liệu 
+    theo từng phiên thực nghiệm.
+
+    \item \textbf{Xây dựng tập dữ liệu thực nghiệm:}
+    Tổ chức thu thập và gán nhãn dữ liệu tương ứng 
+    với các trạng thái trong phạm vi nghiên cứu. 
+    Sử dụng đồ thị biên độ và bản đồ nhiệt để khảo 
+    sát đặc điểm tín hiệu giữa các hoạt động, vị 
+    trí và đường truyền.
+
+    \item \textbf{Tiền xử lý và trích xuất đặc trưng:}
+    Xây dựng quy trình xử lý dữ liệu CSI, bao gồm 
+    kiểm tra tính hợp lệ, căn chỉnh dữ liệu từ hai 
+    bộ thu và trích xuất các đặc trưng phù hợp 
+    phục vụ quá trình nhận diện.
+
+    \item \textbf{Xây dựng mô hình và tích hợp 
+    hệ thống nhận diện:}
+    Huấn luyện mô hình phân loại sử dụng thuật toán 
+    Random Forest. Tích hợp mô hình với hệ thống 
+    thu thập và xử lý dữ liệu, đồng thời phát triển 
+    giao diện trực quan hóa tín hiệu và hiển thị 
+    kết quả nhận diện trực tiếp.
+
+    \item \textbf{Thực nghiệm và đánh giá:}
+    Đánh giá khả năng nhận diện trên các phiên thu 
+    tách biệt với dữ liệu huấn luyện. So sánh kết 
+    quả giữa cấu hình sử dụng riêng từng bộ thu 
+    và cấu hình kết hợp hai bộ thu, đồng thời phân 
+    tích ảnh hưởng của vị trí đến khả năng phân 
+    biệt tư thế ngồi và đứng yên.
+
 \end{enumerate}
 
-Về lâu dài, kết quả có thể làm cơ sở cho ứng dụng nhà thông minh, quản lý việc sử dụng phòng họp và hỗ trợ chăm sóc tại nhà. Khả năng triển khai thực tế phụ thuộc vào tỷ lệ cảnh báo sai, độ ổn định giữa các môi trường và kết quả vận hành liên tục.
 
-\subsection{Phạm vi nghiên cứu}
-Đối tượng nghiên cứu là sự thay đổi của CSI trên các liên kết Wi-Fi trong nhà dưới tác động của sự hiện diện và chuyển động của con người. Trong giai đoạn đầu, nhóm khảo sát tín hiệu ở phòng học và phòng ngủ. Từ các quan sát trên một đường truyền, nhóm bố trí thêm một ESP32 thu CSI để tìm hiểu ảnh hưởng của cùng một hoạt động lên các đường truyền khác nhau. Với các phép đo trong không gian riêng tư, việc thu dữ liệu có sự đồng thuận của người tham gia với tư cách là thành viên của nhóm.
+\subsection{Phạm vi và đối tượng nghiên cứu}
 
-\begin{table}[htbp]
-\centering
-\caption{Quy ước gán nhãn cho từng phiên thu CSI}
-\label{tab:gioithieu-nhan}
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Trạng thái & Điều kiện ghi nhận \\
-\midrule
-Phòng trống (\textit{Empty}) & Không có người trong vùng khảo sát trong suốt phiên thu. \\
-Ngồi (\textit{Sitting}) & Người tham gia ngồi tại vị trí khảo sát và duy trì tư thế trong thời gian ghi dữ liệu. \\
-Đứng yên (\textit{Standing}) & Người tham gia đứng tại vị trí khảo sát và có thể có những cử động nhỏ tự nhiên. \\
-Đi bộ (\textit{Walking}) & Người tham gia di chuyển trong vùng khảo sát trong thời gian ghi dữ liệu. \\
-\bottomrule
-\end{tabularx}
+\subsubsection{Đối tượng nghiên cứu}
+
+Đối tượng nghiên cứu của đề tài là sự biến đổi của 
+thông tin trạng thái kênh truyền CSI dưới tác động 
+của sự hiện diện, tư thế và chuyển động của con người 
+trong môi trường trong nhà.
+
+Trong đó, nhóm tập trung khảo sát sự phân bố biên độ 
+trên các sóng mang con và mức biến thiên của tín hiệu 
+theo thời gian. Dữ liệu thu được từ các đường truyền 
+Wi-Fi là cơ sở để phân tích mối liên hệ giữa đặc điểm 
+tín hiệu và trạng thái hoạt động của con người.
+
+\subsubsection{Phạm vi nghiên cứu}
+
+Trong khuôn khổ đồ án chuyên ngành và điều kiện 
+thực nghiệm hiện có, phạm vi nghiên cứu được giới 
+hạn trên các phương diện sau:
+
+\begin{itemize}
+
+    \item \textbf{Môi trường thực nghiệm:} Các phép đo 
+    được thực hiện trong không gian trong nhà. Trong 
+    giai đoạn khảo sát ban đầu, nhóm tiến hành thu 
+    thập tín hiệu tại phòng học và phòng ngủ để 
+    quan sát đặc điểm CSI trong các điều kiện 
+    truyền sóng khác nhau.
+
+    \item \textbf{Phần cứng và phần mềm:} Hệ thống sử 
+    dụng nền tảng ESP32 với cấu hình một bộ phát 
+    và tối đa hai bộ thu. Quá trình lưu trữ, xử lý 
+    dữ liệu và thực thi mô hình nhận diện được 
+    thực hiện trên máy tính.
+
+    \item \textbf{Trạng thái nhận diện:} Đề tài giới 
+    hạn ở bốn trạng thái, với quy ước gán nhãn 
+    được trình bày trong Bảng~\ref{tab:gioithieu-nhan}.
+
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Quy ước gán nhãn các trạng thái 
+    trong phạm vi nghiên cứu}
+    \label{tab:gioithieu-nhan}
+
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{
+        >{\raggedright\arraybackslash}p{0.27\linewidth}
+        X
+    }
+        \toprule
+        \textbf{Trạng thái} &
+        \textbf{Điều kiện ghi nhận} \\
+        \midrule
+
+        Phòng trống (\textit{Empty}) &
+        Không có người trong vùng khảo sát trong 
+        suốt phiên thu dữ liệu. \\
+
+        Ngồi (\textit{Sitting}) &
+        Người tham gia ngồi tại vị trí khảo sát 
+        và duy trì tư thế trong thời gian ghi 
+        dữ liệu. \\
+
+        Đứng yên (\textit{Standing}) &
+        Người tham gia đứng tại vị trí khảo sát, 
+        có thể thực hiện các cử động nhỏ tự nhiên. \\
+
+        Đi bộ (\textit{Walking}) &
+        Người tham gia di chuyển trong vùng khảo 
+        sát trong thời gian ghi dữ liệu. \\
+
+        \bottomrule
+    \end{tabularx}
 \end{table}
 
-Hệ thống trả về một nhãn cho mỗi cửa sổ tín hiệu. Phạm vi đánh giá giới hạn ở các trạng thái trong Bảng~\ref{tab:gioithieu-nhan}. Việc định vị, đếm người, nhận dạng danh tính và phân biệt các hoạt động phức tạp nằm ngoài phạm vi đồ án. Khi diễn giải kết quả, nhóm xét điều kiện của từng phiên thu vì vị trí thiết bị, hình dạng căn phòng và các bề mặt phản xạ đều có thể ảnh hưởng đến tín hiệu.
+Kết quả nhận diện được xác định trên từng cửa sổ 
+tín hiệu và được đánh giá trong phạm vi các điều 
+kiện thực nghiệm của nhóm. Đề tài chưa mở rộng sang 
+các bài toán nhận diện đồng thời hoạt động của nhiều 
+người, định vị, đếm người, nhận dạng danh tính hoặc 
+phát hiện té ngã.
 
+Khả năng áp dụng hệ thống trong những môi trường 
+có đặc điểm truyền sóng và cách bố trí thiết bị 
+khác biệt vẫn cần được khảo sát thêm.
 
-\subsection{Tổng quan hệ thống}
-Hệ thống gồm một ESP32 hoạt động ở chế độ điểm truy cập, các ESP32 thu CSI và máy tính xử lý dữ liệu. Khi nhận khung Wi-Fi phù hợp, mỗi ESP32 lấy thông tin kênh tương ứng rồi chuyển bản ghi về máy tính qua cổng nối tiếp. Thông tin dùng để nhận diện hoạt động là giá trị mà máy thu ước lượng trong quá trình tiếp nhận khung dữ liệu. Do đó, nhóm có thể khảo sát ảnh hưởng của môi trường truyền sóng mà không cần phân tích nội dung trao đổi trong gói tin.
+\subsection{Tổ chức thực hiện đề tài}
 
-Để tìm hiểu ý nghĩa của việc bố trí thêm một bộ thu, xét trường hợp người đang đọc tài liệu bên bàn kéo ghế ngồi xuống. Nhìn từ phía cửa phòng, vị trí người đó so với mặt bàn thay đổi khá rõ. Tuy nhiên, nếu quan sát dọc theo cạnh bàn, một phần cơ thể người đó có thể vẫn che khuất đường truyền như lúc đứng. Tương tự, sự thay đổi của tín hiệu tại các máy thu còn tùy thuộc vào vị trí của chúng so với người và các vật dụng trong phòng.
+\subsubsection{Kế hoạch và tiến độ thực hiện}
 
-\begin{sodo}
-\begin{tikzpicture}
-\draw[thick] (0,0) rectangle (12,5.8);
-\draw[fill=black!5] (4,1.7) rectangle (8,3.3) node[midway]{Bàn học};
-\draw[rounded corners] (5.4,3.5) rectangle (6.6,4.5);
-\node[above right] at (6.75,4.85) {Vị trí người đọc};
-\draw[thin] (6.65,4.38)--(7.25,4.93);
-\foreach \x/\y/\t in {1/2.9/TX,11/5/RX1,11/1/RX2}{
-\fill (\x,\y) circle(2.6pt) node[below=3pt]{\t};}
-\draw[noi] (1,2.9)--(11,5);
-\draw[noi] (1,2.9)--(11,1);
-\draw[noi,dashed] (1,2.9)--(5,5.8)--(11,1);
-\end{tikzpicture}
-\tensodo{Minh họa các đường truyền trong phòng khi người đọc ở bên bàn học. Nét đứt biểu diễn một đường phản xạ.}{banhoc}
-\end{sodo}
+Trong Giai đoạn 1 của đồ án, nhóm tập trung nghiên cứu
+cơ sở lý thuyết và xây dựng hệ thống nhận diện hoạt động
+dựa trên CSI với cấu hình một bộ phát và một bộ thu ESP32.
 
-Trên máy tính, phần mềm kiểm tra bản ghi, chuyển từng cặp thành phần I/Q thành biên độ và chọn các sóng mang dùng cho phân tích. Do các gói tin đến không đều, nhóm căn cứ vào thời điểm máy tính nhận được dữ liệu để đưa các mẫu của từng bộ thu về một lưới thời gian chung. Với mỗi khoảng quan sát, nhóm trích đặc trưng trên từng đường truyền, sau đó kết hợp các đặc trưng này để nhận diện hoạt động bằng Random Forest.
+Sau khi hoàn thiện hệ thống ban đầu, nhóm tiến hành
+thực nghiệm, đánh giá kết quả và khảo sát những hạn chế
+trong quá trình nhận diện. Vào cuối giai đoạn, hệ thống
+được mở rộng thành cấu hình một bộ phát và hai bộ thu
+nhằm khai thác thông tin từ nhiều đường truyền Wi-Fi
+và cải thiện khả năng nhận diện hoạt động.
 
-Trong quá trình khảo sát, nhóm sử dụng bản đồ nhiệt để xem những dải sóng mang nào thay đổi theo thời gian. Đường biểu diễn biên độ chuẩn hóa trung bình giúp đối chiếu các phiên thu trong cùng một khoảng quan sát. Khi nhận thấy đường trung bình ít thay đổi, nhóm có thể xem lại từng sóng mang để tìm hiểu liệu tín hiệu thực sự ổn định hay sự tăng giảm ở các sóng mang đã bù trừ cho nhau.
+Tiến độ thực hiện đồ án được trình bày trong
+Bảng~\ref{tab:ke-hoach}.
 
-\subsection{Tiểu kết}
-Trở lại trường hợp người đọc tài liệu, trong lúc người đó đi đến bàn, dấu hiệu dễ quan sát là sự thay đổi liên tục của tín hiệu. Khi người đó dừng lại, nhóm cần xét thêm hình dạng đáp ứng kênh ở vị trí thu. Để tìm hiểu vì sao cùng một hoạt động có thể biểu hiện khác nhau trên từng sóng mang và ở từng máy thu, phần tiếp theo trình bày quá trình hình thành tín hiệu Wi-Fi, sự truyền sóng trong phòng và cách thiết bị thu ước lượng kênh truyền.
+\begin{table}[H]
+    \centering
+    \caption{Kế hoạch và tiến độ thực hiện đồ án Giai đoạn 1}
+    \label{tab:ke-hoach}
+    \renewcommand{\arraystretch}{1.4}
+
+    \begin{tabularx}{\linewidth}{
+        >{\centering\arraybackslash}p{0.08\linewidth}
+        >{\raggedright\arraybackslash}p{0.29\linewidth}
+        X
+    }
+        \toprule
+        \textbf{STT} &
+        \textbf{Hạng mục công việc} &
+        \textbf{Nội dung triển khai} \\
+        \midrule
+
+        1 & Nghiên cứu cơ sở lý thuyết &
+        Tìm hiểu nguyên lý CSI, các nền tảng thu thập
+        dữ liệu và phương pháp nhận diện hoạt động. \\
+
+        2 & Xây dựng hệ thống thu CSI &
+        Hiện thực hệ thống với một bộ phát và một
+        bộ thu ESP32; xây dựng phần mềm tiếp nhận
+        và lưu trữ dữ liệu. \\
+
+        3 & Thu thập và xử lý dữ liệu &
+        Xây dựng tập dữ liệu thực nghiệm, khảo sát
+        đặc điểm tín hiệu, tiền xử lý và trích xuất
+        đặc trưng CSI. \\
+
+        4 & Xây dựng mô hình nhận diện &
+        Huấn luyện mô hình, tích hợp chức năng
+        nhận diện trực tiếp và đánh giá kết quả
+        với cấu hình một bộ thu. \\
+
+        5 & Mở rộng hệ thống &
+        Bổ sung bộ thu thứ hai, điều chỉnh quy trình
+        thu thập, căn chỉnh và kết hợp đặc trưng
+        từ hai đường truyền Wi-Fi. \\
+
+        6 & Hoàn thiện và đánh giá hệ thống &
+        Huấn luyện lại mô hình, so sánh các cấu hình
+        thu và phân tích ảnh hưởng của vị trí đến
+        kết quả nhận diện. \\
+
+        7 & Tổng kết Giai đoạn 1 &
+        Tổng hợp kết quả thực nghiệm, hoàn thiện
+        báo cáo và xác định hướng phát triển cho
+        giai đoạn tiếp theo. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+\subsubsection{Phân công nhiệm vụ}
+
+Trong quá trình thực hiện đồ án, các hạng mục công việc
+được phân chia giữa hai thành viên, kết hợp với sự
+phối hợp trong quá trình nghiên cứu, triển khai và
+đánh giá hệ thống. Nội dung phân công được trình bày
+trong Bảng~\ref{tab:phan-cong}.
+
+\begin{table}[H]
+    \centering
+    \caption{Phân công nhiệm vụ của các thành viên}
+    \label{tab:phan-cong}
+    \renewcommand{\arraystretch}{1.4}
+
+    \begin{tabularx}{\linewidth}{
+        c
+        >{\raggedright\arraybackslash}p{0.29\linewidth}
+        c
+        X
+    }
+        \toprule
+        \textbf{STT} &
+        \textbf{Họ và tên} &
+        \textbf{MSSV} &
+        \textbf{Nội dung phụ trách} \\
+        \midrule
+
+        1 & Nguyễn Minh Trí & 2313602 & \\
+
+        2 & Vòng Lương Thái Tuấn & 2313767 & \\
+
+        \midrule
+
+        \multicolumn{3}{c}{Công việc thực hiện chung}
+        & \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Cấu trúc báo cáo}
+
+Báo cáo được tổ chức thành chín chương, trình bày
+quá trình nghiên cứu, thiết kế, hiện thực và đánh giá
+hệ thống nhận diện hoạt động con người dựa trên CSI.
+Nội dung của từng chương như sau:
+
+\begin{itemize}
+
+    \item[--] \textbf{Chương 1 -- Tổng quan đề tài:}
+    Trình bày lý do chọn đề tài, vấn đề nghiên cứu,
+    mục tiêu, phạm vi và tổ chức thực hiện đồ án.
+
+    \item[--] \textbf{Chương 2 -- Cơ sở lý thuyết và công nghệ:}
+    Trình bày các kiến thức nền tảng về truyền thông
+    không dây, thông tin trạng thái kênh truyền, xử lý
+    tín hiệu, học máy và các nghiên cứu liên quan.
+
+    \item[--] \textbf{Chương 3 -- Phân tích yêu cầu hệ thống:}
+    Xác định các yêu cầu chức năng, phi chức năng,
+    phân tích các phương án kỹ thuật và biện luận
+    lựa chọn giải pháp.
+
+    \item[--] \textbf{Chương 4 -- Đặc tả các trường hợp sử dụng:}
+    Mô tả các trường hợp sử dụng của hệ thống trong
+    quá trình thu thập dữ liệu, khảo sát tín hiệu,
+    huấn luyện và nhận diện hoạt động.
+
+    \item[--] \textbf{Chương 5 -- Phân tích và thiết kế hệ thống:}
+    Trình bày kiến trúc tổng thể, tổ chức phần mềm,
+    thiết kế dữ liệu và thiết kế bộ phân loại.
+
+    \item[--] \textbf{Chương 6 -- Hiện thực:}
+    Trình bày quá trình hiện thực chương trình trên
+    ESP32, phần mềm xử lý dữ liệu trên máy tính
+    và chức năng nhận diện hoạt động.
+
+    \item[--] \textbf{Chương 7 -- Triển khai:}
+    Trình bày cách bố trí thiết bị, thiết lập kết nối
+    và vận hành hệ thống trong môi trường thực tế.
+
+    \item[--] \textbf{Chương 8 -- Thực nghiệm và đánh giá
+    khả năng nhận diện hoạt động:}
+    Trình bày phương pháp thực nghiệm, kết quả đánh
+    giá mô hình, phân tích sai số và các yếu tố ảnh
+    hưởng đến khả năng nhận diện.
+
+    \item[--] \textbf{Chương 9 -- Tổng kết và hướng phát triển:}
+    Tổng hợp kết quả đạt được, phân tích những hạn chế
+    và đề xuất kế hoạch phát triển đề tài trong giai
+    đoạn tiếp theo.
+
+\end{itemize}
+
+% \subsection{Tổng quan hệ thống}
+
+% Hệ thống gồm một ESP32 hoạt động ở chế độ điểm truy cập, 
+% hai ESP32 thu CSI và một máy tính thực hiện việc lưu trữ, 
+% xử lý dữ liệu và nhận diện hoạt động. Khi tiếp nhận các 
+% khung Wi-Fi phù hợp, mỗi bộ thu trích xuất thông tin trạng 
+% thái kênh truyền (CSI) và gửi bản ghi về máy tính qua cổng 
+% nối tiếp. Nhờ đó, hệ thống có thể khảo sát ảnh hưởng của 
+% sự hiện diện và chuyển động của con người lên môi trường 
+% truyền sóng mà không cần phân tích nội dung dữ liệu trong gói tin.
+
+% Việc bố trí hai bộ thu nhằm khai thác những góc quan sát 
+% khác nhau đối với cùng một hoạt động. Chẳng hạn, khi một 
+% người chuyển từ tư thế đứng sang ngồi, mức thay đổi của tín 
+% hiệu trên từng đường truyền có thể không giống nhau. Ở một 
+% vị trí thu, cơ thể người có thể làm thay đổi rõ đường truyền 
+% trực tiếp hoặc các đường phản xạ, trong khi ở vị trí thu khác, 
+% sự thay đổi này có thể nhỏ hơn hoặc mang dạng khác. Vì vậy, 
+% việc kết hợp dữ liệu từ nhiều đường truyền giúp hệ thống ghi 
+% nhận đầy đủ hơn ảnh hưởng của hoạt động lên tín hiệu CSI.
+
+% \begin{sodo}
+% \begin{tikzpicture}
+% \draw[thick] (0,0) rectangle (12,5.8);
+% \draw[fill=black!5] (4,1.7) rectangle (8,3.3) node[midway]{Bàn học};
+% \draw[rounded corners] (5.4,3.5) rectangle (6.6,4.5);
+% \node[above right] at (6.75,4.85) {Vị trí người đọc};
+% \draw[thin] (6.65,4.38)--(7.25,4.93);
+% \foreach \x/\y/\t in {1/2.9/TX,11/5/RX1,11/1/RX2}{
+% \fill (\x,\y) circle(2.6pt) node[below=3pt]{\t};}
+% \draw[noi] (1,2.9)--(11,5);
+% \draw[noi] (1,2.9)--(11,1);
+% \draw[noi,dashed] (1,2.9)--(5,5.8)--(11,1);
+% \end{tikzpicture}
+% \tensodo{Minh họa sự truyền sóng Wi-Fi trong môi trường trong nhà với một bộ phát và hai bộ thu. Nét liền biểu diễn đường truyền trực tiếp, nét đứt biểu diễn đường phản xạ.}{banhoc}
+% \end{sodo}
+
+% Dữ liệu CSI từ hai bộ thu được chuyển về máy tính để kiểm tra, 
+% tiền xử lý và trích xuất đặc trưng. Do các gói tin có thể đến 
+% không đều giữa hai đường truyền, phần mềm căn cứ vào thời điểm 
+% tiếp nhận dữ liệu tại máy tính để đưa các mẫu về một lưới thời 
+% gian chung. Sau khi căn chỉnh, dữ liệu được chia thành các cửa 
+% sổ thời gian liên tiếp. Trong mỗi cửa sổ, hệ thống tính toán 
+% các đặc trưng mô tả phân bố biên độ trên từng sóng mang con và 
+% mức biến thiên của tín hiệu theo thời gian. Các đặc trưng từ 
+% hai bộ thu được kết hợp làm đầu vào cho mô hình Random Forest 
+% để phân loại bốn trạng thái: phòng trống, ngồi, đứng yên và đi bộ.
+
+% Bên cạnh chức năng nhận diện, hệ thống còn hỗ trợ trực quan hóa 
+% dữ liệu CSI thông qua đồ thị biên độ và bản đồ nhiệt. Các công 
+% cụ này giúp người thực hiện quan sát sự thay đổi của tín hiệu, 
+% đối chiếu giữa các hoạt động và phân tích những trường hợp nhận 
+% diện sai. Toàn bộ luồng thu thập, xử lý và nhận diện hoạt động 
+% được trình bày trong Hình~\ref{fig:tongquan-luong}.
+
+% \begin{sodo}
+% \begin{tikzpicture}[
+%     node distance=7mm,
+%     box/.style={
+%         kh,
+%         minimum width=47mm,
+%         minimum height=12mm,
+%         align=center
+%     },
+%     process/.style={
+%         box,
+%         minimum width=110mm,
+%         minimum height=9mm
+%     }
+% ]
+
+% \node[box, fill=blue!7] (tx)
+%     {\textbf{ESP32 TX}\\Phát gói tin Wi-Fi};
+
+% \node[box, fill=teal!7] (rx1) at (-3.5,-2.2)
+%     {\textbf{ESP32 RX1}\\Thu dữ liệu CSI};
+
+% \node[box, fill=violet!7] (rx2) at (3.5,-2.2)
+%     {\textbf{ESP32 RX2}\\Thu dữ liệu CSI};
+
+% \node[process, fill=blue!3] (capture) at (0,-4.2)
+%     {Máy tính: tiếp nhận và lưu dữ liệu};
+
+% \node[process, below=of capture] (pre)
+%     {Tiền xử lý và trích xuất đặc trưng};
+
+% \node[process, below=of pre] (model)
+%     {Mô hình phân loại Random Forest};
+
+% \node[process, below=of model, fill=green!9] (out)
+%     {Phòng trống / Ngồi / Đứng yên / Đi bộ};
+
+% \coordinate (branch) at ($(tx.south)+(0,-0.35)$);
+
+% \draw[blue!65!black, dashed, semithick]
+%     (tx.south) -- (branch);
+
+% \draw[noi, dashed, blue!65!black]
+%     (branch) -| (rx1.north);
+
+% \draw[noi, dashed, blue!65!black]
+%     (branch) -| (rx2.north);
+
+% \node[chu, above] at ($(branch)+(-1.75,0)$)
+%     {Wi-Fi};
+
+% \node[chu, above] at ($(branch)+(1.75,0)$)
+%     {Wi-Fi};
+
+% \draw[noi]
+%     (rx1.south)
+%     -- node[midway,right,font=\footnotesize]{Serial}
+%     (rx1.south |- capture.north);
+
+% \draw[noi]
+%     (rx2.south)
+%     -- node[midway,right,font=\footnotesize]{Serial}
+%     (rx2.south |- capture.north);
+
+% \draw[noi] (capture.south) -- (pre.north);
+% \draw[noi] (pre.south) -- (model.north);
+% \draw[noi] (model.south) -- (out.north);
+
+% \end{tikzpicture}
+% \tensodo{Luồng thu thập, xử lý và nhận diện hoạt động của hệ thống.}{tongquan-luong}
+% \end{sodo}
+% \subsection{Tiểu kết}
+% Chương này đã trình bày bối cảnh nghiên cứu, các công trình 
+% liên quan, mục tiêu, phạm vi và hướng tiếp cận của đề tài, 
+% đồng thời giới thiệu tổng quan hệ thống thu thập và xử lý 
+% dữ liệu CSI. Trên cơ sở đó, chương tiếp theo trình bày các 
+% kiến thức nền tảng về sóng Wi-Fi, kênh truyền vô tuyến, CSI, 
+% xử lý tín hiệu và mô hình Random Forest được sử dụng trong đồ án.
