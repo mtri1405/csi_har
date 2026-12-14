@@ -1,12 +1,27 @@
 % !TeX program = xelatex
 \documentclass[12pt,a4paper]{article}
+
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+
 \usepackage{amsmath,amssymb,array,tabularx,booktabs,graphicx,caption,subcaption}
 \usepackage{indentfirst,setspace,fancyhdr,lastpage,tikz,float}
+
 \usetikzlibrary{calc,positioning,arrows.meta,shapes.geometric}
-\usepackage[a4paper,left=30mm,right=20mm,top=30mm,bottom=24mm,headheight=40pt,headsep=7mm]{geometry}
+
+\usepackage[
+    a4paper,
+    left=30mm,
+    right=20mm,
+    top=30mm,
+    bottom=24mm,
+    headheight=40pt,
+    headsep=7mm
+]{geometry}
+
 \usepackage[unicode,hidelinks]{hyperref}
+
+% Việt hóa
 \renewcommand{\contentsname}{Mục lục}
 \renewcommand{\listfigurename}{Danh mục hình vẽ}
 \renewcommand{\listtablename}{Danh mục bảng}
@@ -14,46 +29,116 @@
 \renewcommand{\tablename}{Bảng}
 \renewcommand{\refname}{Tài liệu tham khảo}
 \renewcommand{\abstractname}{Tóm tắt}
-\setcounter{tocdepth}{2}
+
+% Định dạng mục lục
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\makeatletter
+
+% Căn trái các đề mục cấp 2 và cấp 3
+\renewcommand*\l@subsection{
+    \@dottedtocline{2}{0em}{2.7em}
+}
+
+\renewcommand*\l@subsubsection{
+    \@dottedtocline{3}{0em}{3.5em}
+}
+
+% Khoảng cách giữa các dấu chấm trong mục lục
+\renewcommand{\@dotsep}{4.5}
+
+\makeatother
+
+% Định dạng văn bản
 \setstretch{1.26}
 \setlength{\parindent}{1.0cm}
 \setlength{\parskip}{1pt}
+
 \emergencystretch=2em
 \raggedbottom
-\captionsetup{labelfont={small,bf},textfont={small,it},skip=5pt}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\tikzset{kh/.style={draw,rounded corners=2pt,align=center,minimum height=10mm,inner sep=5pt,fill=blue!3,font=\small},
- noi/.style={-{Latex[length=2.2mm]},semithick},chu/.style={font=\footnotesize,fill=white,align=center,inner sep=2pt}}
-\newenvironment{sodo}{\begin{figure}[htbp]\centering\singlespacing}{\end{figure}}
-\newcommand{\tensodo}[2]{\caption{#1}\label{fig:#2}}
-\pagestyle{fancy}
-\fancyhead{} % clear all header fields
 
+% Dấu gạch ngang đầu dòng
+\renewcommand{\labelitemi}{--}
+
+% Định dạng hình ảnh và bảng biểu
+\captionsetup{
+    labelfont={small,bf},
+    textfont={small,it},
+    skip=5pt
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Định dạng sơ đồ TikZ
+\tikzset{
+    kh/.style={
+        draw,
+        rounded corners=2pt,
+        align=center,
+        minimum height=10mm,
+        inner sep=5pt,
+        fill=blue!3,
+        font=\small
+    },
+    noi/.style={
+        -{Latex[length=2.2mm]},
+        semithick
+    },
+    chu/.style={
+        font=\footnotesize,
+        fill=white,
+        align=center,
+        inner sep=2pt
+    }
+}
+
+\newenvironment{sodo}
+    {\begin{figure}[htbp]\centering\singlespacing}
+    {\end{figure}}
+
+\newcommand{\tensodo}[2]{\caption{#1}\label{fig:#2}}
+
+% Header và Footer
+\pagestyle{fancy}
+\fancyhead{}
+\fancyfoot{}
 
 \fancyhead[L]{
- \begin{tabular}{rl}
-    \begin{picture}(25,15)(0,0)
-    \put(0,-8){\includegraphics[width=10mm, height=10mm]{Images/hcmut.png}}
-    %\put(0,-8){\epsfig{width=10mm,figure=hcmut.eps}}
-   \end{picture}&
-	%\includegraphics[width=8mm, height=8mm]{hcmut.png} & %
-	\begin{tabular}{l}
-		\textbf{  Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM }\\
-		\textbf{  Khoa Khoa Học \& Kỹ Thuật Máy Tính}
-	\end{tabular} 	
- \end{tabular}
+    \begin{tabular}{rl}
+        \begin{picture}(25,15)(0,0)
+            \put(0,-8){
+                \includegraphics[width=10mm,height=10mm]{Images/hcmut.png}
+            }
+        \end{picture}
+        &
+        \begin{tabular}{l}
+            \textbf{Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM}\\
+            \textbf{Khoa Khoa Học \& Kỹ Thuật Máy Tính}
+        \end{tabular}
+    \end{tabular}
 }
-\fancyfoot{} % clear all footer fields
-\fancyfoot[L]{\scriptsize  Báo cáo Đồ án môn học Kỹ thuật Máy tính (CO4041) - HK1 2026 - 2027}
-\fancyfoot[R]{\scriptsize  Trang {\thepage}/\pageref{LastPage}}
+
+\fancyfoot[L]{
+    \scriptsize Báo cáo Đồ án môn học Kỹ thuật Máy tính (CO4041) - HK1 2026 - 2027
+}
+
+\fancyfoot[R]{
+    \scriptsize Trang \thepage/\pageref{LastPage}
+}
 
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
 
 \begin{document}
 
+% ==================================================
+% TRANG BÌA
+% ==================================================
 
-\begin{titlepage}\setstretch{1.1}\setlength{\parskip}{0pt}
+\begin{titlepage}
+\setstretch{1.1}
+\setlength{\parskip}{0pt}
 \thispagestyle{empty}
 
 % Khung viền trang bìa
@@ -74,8 +159,10 @@
 % Thông tin trường
 {\Large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
 \vspace{0.2cm}
+
 {\Large\bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
 \vspace{0.2cm}
+
 {\large\bfseries KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
 
 \vspace{0.8cm}
@@ -86,8 +173,8 @@
 \vspace{0.3cm}
 
 % Loại báo cáo
-{\LARGE\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC \par
- KỸ THUẬT MÁY TÍNH\par}
+{\LARGE\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\par
+KỸ THUẬT MÁY TÍNH\par}
 
 \vspace{0.5cm}
 
@@ -128,7 +215,6 @@
 
 \vfill
 
-% Địa điểm và thời gian
 {\large\bfseries
 TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026\par}
 
@@ -136,42 +222,89 @@ TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026\par}
 
 \end{titlepage}
 
+% ==================================================
+% PHẦN MỞ ĐẦU
+% ==================================================
 
 \pagenumbering{roman}
+
 \input{Intro/LoiCamDoan}
 \input{Intro/LoiCamOn}
 \input{Intro/TomTat}
+
+% ==================================================
+% MỤC LỤC VÀ DANH MỤC
+% ==================================================
+
 \begingroup
+
 \setstretch{1.15}
+\setlength{\parskip}{0pt}
+
 \tableofcontents
 \clearpage
+
 \listoffigures
 \clearpage
+
 \listoftables
 \clearpage
+
 \endgroup
+
 \input{Intro/TuVietTat}
+\clearpage
+
+% ==================================================
+% NỘI DUNG BÁO CÁO
+% ==================================================
+
 \pagenumbering{arabic}
+
+% Chương 1
 \input{Contents/GioiThieu}
 \clearpage
+
+% Chương 2
 \input{Contents/CoSoLyThuyet}
 \clearpage
+
+% Chương 3
 \input{Contents/YeuCauHeThong}
 \clearpage
+
+% Chương 4
 \input{Contents/DacTaChiTietCacUseCase}
 \clearpage
+
+% Chương 5
 \input{Contents/PhanTichThietKeHeThong}
 \clearpage
+
+% Chương 6
 \input{Contents/HienThuc}
 \clearpage
+
+% Chương 7
 \input{Contents/TrienKhai}
 \clearpage
+
+% Chương 8
 \input{Contents/KiemThuHeThong}
 \clearpage
+
+% Chương 9
 \input{Contents/TongKet}
 \clearpage
+
+% ==================================================
+% TÀI LIỆU THAM KHẢO VÀ PHỤ LỤC
+% ==================================================
+
 \input{Outro/TaiLieuThamKhao}
 \clearpage
+
 \input{Outro/PhuLuc}
 \clearpage
+
 \end{document}
