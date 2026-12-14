@@ -1,6 +1,6 @@
-\section{Hiện thực}
+\section{Hiện thực hệ thống}
 \label{sec:hienthuc}
-\subsection{Hiện thực khối phát và khối thu CSI}
+\subsection{Hiện thực phần cứng và firmware ESP32}
 Nhóm sử dụng ba bo mạch ESP32. Một bo được cấu hình làm điểm truy cập và hai bo còn lại hoạt động ở chế độ trạm. Trong khi nạp chương trình, mỗi bo được kết nối với máy tính qua cáp USB. Khi thu dữ liệu, bộ phát chỉ cần được cấp nguồn, còn các bộ thu duy trì kết nối với máy tính để chuyển dữ liệu CSI.
 
 \begin{table}[htbp]\centering
@@ -13,9 +13,10 @@ RX2 & 192.168.4.3 & Nhận gói tại cổng 3333, gửi CSI qua cổng nối ti
 \end{tabularx}
 \end{table}
 
-Tại bộ phát, nhóm sử dụng hàm \texttt{vTaskDelayUntil} của FreeRTOS để duy trì chu kỳ gửi danh định 40~ms. Trong một chu kỳ, bộ phát gọi \texttt{sendto} lần lượt cho từng địa chỉ. Gói UDP mang 256 byte dữ liệu thăm dò. Kích thước này do chương trình phát lựa chọn, còn số byte CSI mà máy thu nhận được do cấu hình tầng vật lý và dạng khung quyết định.
+\subsubsection{Hiện thực chương trình bộ phát}
+Tại bộ phát, firmware sử dụng hàm \texttt{vTaskDelayUntil} của FreeRTOS để duy trì chu kỳ gửi danh định 40~ms. Trong một chu kỳ, bộ phát gọi \texttt{sendto} lần lượt cho từng địa chỉ. Gói UDP mang 256 byte dữ liệu thăm dò. Kích thước này do chương trình phát lựa chọn, còn số byte CSI mà máy thu nhận được do cấu hình tầng vật lý và dạng khung quyết định.
 
-\subsubsection{Lựa chọn dữ liệu từ trường huấn luyện}
+\subsubsection{Tiếp nhận và lựa chọn dữ liệu CSI}
 Trong hàm tiếp nhận, nhóm kiểm tra khung HT20, không sử dụng mã khối không gian--thời gian, đúng địa chỉ nguồn và đích, có dữ liệu CSI dài 256 byte. Với cấu hình này, phần đầu ứng với LLTF và phần tiếp theo ứng với HT-LTF. Để giữ cùng một cách biểu diễn tại cả hai thiết bị, chương trình chép 128 byte của LLTF vào bản ghi.
 
 \begin{sodo}
@@ -31,9 +32,9 @@ Trong hàm tiếp nhận, nhóm kiểm tra khung HT20, không sử dụng mã kh
 \tensodo{Bố cục trường huấn luyện và thứ tự byte trong phần LLTF sử dụng ở đồ án.}{lltf}
 \end{sodo}
 
-Dữ liệu do ESP32 cung cấp được sắp theo thứ tự phần ảo rồi đến phần thực. Với mỗi cặp, chương trình đọc các byte dưới dạng số nguyên có dấu và đổi sang kiểu số thực trước khi tính độ lớn. Nếu bình phương ngay trên kiểu số nguyên có dấu 8 bit, kết quả có thể vượt miền biểu diễn của kiểu dữ liệu này.
+Dữ liệu CSI được biểu diễn bằng các cặp byte có dấu 8 bit theo thứ tự phần ảo $Q_k$ và phần thực $I_k$. Trên máy tính, mỗi cặp được chuyển sang kiểu số thực trước khi tính biên độ $A_k=\sqrt{I_k^2+Q_k^2}$ nhằm tránh tràn số khi bình phương. Cờ \texttt{first\_word\_invalid} cho biết bốn byte đầu của bộ đệm có thể không hợp lệ; firmware vẫn giữ cờ này trong bản ghi để phục vụ kiểm tra.
 
-Trong thứ tự lưu của ESP32, các phần tử có chỉ số từ 0 đến 31 ứng với phần tần số không âm và các phần tử còn lại ứng với phần tần số âm. Sau khi bỏ sóng mang một chiều, các vị trí bảo vệ và vị trí có thể bị ảnh hưởng bởi bốn byte đầu, nhóm giữ các chỉ số từ 2 đến 26 và từ 38 đến 63 trong mảng. Mỗi khung tạo thành 51 giá trị biên độ.
+Phần LLTF gồm 64 vị trí hệ số phức. Theo thứ tự lưu của ESP32, các chỉ số từ 0 đến 31 thuộc nhóm tần số không âm, các chỉ số còn lại thuộc nhóm tần số âm. Sau khi loại thành phần một chiều, các vị trí bảo vệ và các vị trí có thể bị ảnh hưởng bởi bốn byte đầu, chương trình giữ chỉ số từ 2 đến 26 và từ 38 đến 63, tương ứng $25+26=51$ giá trị biên độ trên mỗi khung. Vì vậy, 256 byte CSI nhận từ trình điều khiển không đồng nghĩa với 256 sóng mang con.
 
 \subsubsection{Truyền dữ liệu qua cổng nối tiếp}
 Chương trình tạo hàng đợi có sức chứa 32 bản ghi. Hàm \texttt{xQueueSend} được gọi với thời gian chờ bằng không. Tác vụ gửi sử dụng \texttt{xQueueReceive} để đợi khi chưa có mẫu. Sau khi lấy ra một phần tử, tác vụ ghi tiền tố \texttt{CSI1}, mã bộ thu, mã lần khởi động, số thứ tự, thời điểm, RSSI, kênh, cờ phần đầu, bộ đếm bỏ mẫu và dãy ký tự thập lục phân biểu diễn LLTF.
@@ -44,14 +45,15 @@ N_{\mathrm{byte}}=\frac{115200}{10}\times 0{,}04=460{,}8.
 \end{equation}
 Phần LLTF sau khi chuyển sang hệ thập lục phân chiếm 256 ký tự. Phần còn lại dành cho các trường thông tin, dấu phân cách và ký tự kết thúc dòng. Mỗi bộ thu sử dụng một cổng riêng nên khi xét giới hạn UART ở trên, nhóm tính trên từng cổng.
 
-Tốc độ tính được cho biết khả năng truyền trung bình nếu cổng được phục vụ liên tục. Khi trình điều khiển chuyển dữ liệu theo cụm, chương trình vẫn có thể nhận nhiều dòng trong cùng một lần đọc. Nhóm vì vậy giữ số thứ tự và dấu thời gian của thiết bị để đối chiếu với thời điểm đọc trên máy tính.
+Giá trị trên là giới hạn lý thuyết khi UART được phục vụ liên tục, không phải thông lượng đo được. Số thứ tự và dấu thời gian thiết bị được giữ lại để kiểm tra sự gián đoạn khi dữ liệu đến máy tính theo cụm.
 
 \subsection{Hiện thực phần mềm xử lý trên máy tính}
-\subsubsection{Kiểm tra và ghép các mẫu}
+\subsubsection{Tiếp nhận, kiểm tra và căn chỉnh dữ liệu}
 Nhóm mở các cổng ở chế độ đọc không chờ. Sau khi lấy các byte hiện có trên một cổng, chương trình chuyển sang cổng kế tiếp. Với từng dòng hoàn chỉnh, phần mềm kiểm tra số trường, giá trị của mã thiết bị, kích thước phần tải và sự phù hợp giữa vai trò với cổng đã chọn. Khi có một dòng hợp lệ của RX2 trên cổng được gán cho RX1, phần mềm thông báo để người thực hiện kiểm tra lại kết nối.
 
-Máy tính tạo lưới thời gian có bước 40~ms. Một mẫu có thể được xét cho vị trí cách thời điểm nhận của nó tối đa 30~ms. Chẳng hạn, một mẫu ở thời điểm 25~ms tính từ mốc ban đầu nằm trong khoảng xét của cả ô 0~ms và ô 40~ms. Nếu đã dùng mẫu này cho ô đầu tiên, chương trình sẽ chuyển sang mẫu tiếp theo khi xét ô kế tiếp.
+Máy tính tạo lưới thời gian có bước 40~ms, sử dụng thời điểm nhận trên máy tính làm mốc chung cho hai bộ thu. Mỗi mẫu được xét trong khoảng sai lệch tối đa 30~ms và chỉ được sử dụng một lần trong cùng cửa sổ. Việc căn chỉnh này không đồng nghĩa với đồng bộ đồng hồ hoặc pha của hai thiết bị.
 
+\subsubsection{Tạo cửa sổ và nội suy dữ liệu}
 \begin{table}[htbp]\centering
 \caption{Các thông số dùng khi tạo cửa sổ tín hiệu}\label{tab:cua-so}
 \begin{tabularx}{\linewidth}{Yl}\toprule
@@ -65,9 +67,9 @@ Khoảng chờ sự kiện đến muộn trong bộ tạo cửa sổ & 200 ms\\\
 \end{tabularx}
 \end{table}
 
-Hai cửa sổ cùng thiếu năm mẫu có thể được xử lý khác nhau. Nếu các mẫu thiếu rải rác, phần mềm còn có thể nội suy từ các quan sát lân cận. Nếu cả năm mẫu nằm liền nhau, cửa sổ bị loại theo Bảng~\ref{tab:cua-so}. Nhóm kiểm tra cả những vị trí thiếu ở đầu và cuối cửa sổ. Với đoạn biên ngắn hợp lệ, hàm nội suy sử dụng giá trị gần nhất. Các thống kê RSSI được tính trên khung thực đo.
+Cửa sổ chỉ được sử dụng khi mỗi bộ thu đáp ứng đồng thời số mẫu thực đo tối thiểu và giới hạn thiếu mẫu liên tiếp ở Bảng~\ref{tab:cua-so}. Các vị trí thiếu hợp lệ trong cửa sổ được nội suy từ các mẫu lân cận; ở hai biên, chương trình sử dụng giá trị gần nhất. Các thống kê RSSI chỉ được tính trên khung thực đo.
 
-\subsubsection{Tạo đặc trưng và huấn luyện mô hình}
+\subsubsection{Trích xuất và kết hợp đặc trưng}
 Sau khi nội suy, ma trận biên độ của từng bộ thu có 50 hàng và 51 cột. Lấy hiệu hai hàng liên tiếp rồi lấy trị tuyệt đối thu được ma trận gồm 49 hàng. Nhóm lấy trung bình theo từng hàng của ma trận sai phân để có chuỗi mô tả chuyển động. Nếu lấy trung bình theo từng cột, nhóm xác định được mức biến thiên riêng trên từng sóng mang.
 
 \begin{table}[htbp]\centering
@@ -84,11 +86,13 @@ Ghép hai bộ thu và bổ sung hệ số tương quan & 315\\\bottomrule
 \end{tabularx}
 \end{table}
 
+\subsection{Hiện thực mô hình nhận diện hoạt động}
+\subsubsection{Huấn luyện và lưu mô hình}
 Mô hình chính của đồ án được đặt tên là \texttt{CSI-Activity-4}. Nhóm sử dụng Random Forest gồm 200 cây, điều chỉnh trọng số lớp theo tần suất xuất hiện trong tập học và đặt hạt giống ngẫu nhiên bằng 42. Chương trình chọn các tệp có nhãn phòng trống, ngồi, đứng yên và đi bộ ngay từ lúc đọc đầu phiên. Những phiên nhảy đã thu trước đây không tham gia huấn luyện và đánh giá mô hình này.
 
-Khi thử riêng từng đường truyền, nhóm chỉ lấy khối đặc trưng tương ứng ở Bảng~\ref{tab:dactrung}. Thời điểm bắt đầu và kết thúc của các cửa sổ giữ nguyên. Như vậy, mọi cấu hình đều được xét trên cùng những đoạn tín hiệu, kể cả những đoạn mà chỉ một trong hai đường có biểu hiện chuyển động rõ.
+Khi thay đổi cấu hình đầu vào, chương trình sử dụng khối đặc trưng tương ứng trong Bảng~\ref{tab:dactrung}. Mô hình được lưu cùng thông tin cấu hình để kiểm tra tính tương thích khi nạp lại. Kết quả đánh giá các cấu hình và quy trình chia dữ liệu được trình bày tại Mục~\ref{sec:thucnghiem}.
 
-\subsection{Hiện thực chức năng nhận diện hoạt động}
+\subsubsection{Nhận diện trực tiếp và giao diện người dùng}
 Giao diện có các mục quan sát tín hiệu CSI trực tiếp, thu dữ liệu, huấn luyện và dự đoán trực tiếp. Ở chế độ quan sát, khi chọn RX1 hoặc RX2, người thực hiện xem biên độ từng sóng mang và thông tin tín hiệu của bộ thu tương ứng. Khi chuyển sang dự đoán, chương trình lấy dữ liệu của cả hai bộ thu, kể cả khi trước đó người sử dụng chỉ xem đồ thị của một bộ thu.
 
 \begin{sodo}
@@ -107,62 +111,4 @@ Giao diện có các mục quan sát tín hiệu CSI trực tiếp, thu dữ li�
 \tensodo{Quá trình xử lý liên tiếp các cửa sổ trong chế độ dự đoán.}{live}
 \end{sodo}
 
-\subsubsection{Kiểm tra ảnh hưởng của tín hiệu tham chiếu}
-Khi phát lại một phiên phòng trống qua chức năng dự đoán, nhóm nhận thấy kết quả đầu tiên là đứng yên. Trong khi đó, với cách lấy đặc trưng dùng lúc đánh giá, cửa sổ phòng trống được nhận diện đúng. Để tìm nguyên nhân, nhóm xem lại phần xử lý từ lúc mở cổng đến khi tạo véc-tơ đưa vào mô hình.
-
-Ở phiên bản ban đầu, phần mềm sử dụng tám giây đầu để tính mốc phòng trống tại thời điểm đo. Gọi $b_j$ là giá trị tham chiếu lấy từ các phiên trống đã học và $q_j$ là giá trị trung bình vừa đo ở tọa độ $j$. Đối với RSSI trung bình và biên độ trung bình trên mỗi sóng mang, chương trình thay $x_j$ bằng
-\begin{equation}
-x'_j=x_j+b_j-q_j.
-\end{equation}
-
-Nhóm phát lại chín phiên trống, giữ nguyên thời gian chuẩn bị và chỉ thay đổi việc cộng phần bù. Trong 295 cửa sổ có thời điểm tương ứng, chương trình nhận đúng 49 cửa sổ khi thực hiện phép bù và 295 cửa sổ khi giữ nguyên đặc trưng. Các cửa sổ sai sau khi bù đều được nhận thành đứng yên.
-
-Khi các phiên trống có hình dạng phổ khác nhau, giá trị trung bình của chúng có thể không gần với phổ của từng phiên. Việc dịch các tọa độ về cùng mốc còn có thể làm thay đổi nhánh được chọn trong cây quyết định. Từ kết quả đối chiếu, nhóm bỏ véc-tơ bù trong tệp \texttt{CSI-Activity-4.joblib}. Nếu bật bước chuẩn bị, hệ thống vẫn kiểm tra xem cả hai đường có cung cấp đủ dữ liệu hay không. Các tệp dùng trong lần phát lại này đã tham gia lần huấn luyện cuối nên phép thử trên chỉ dùng để kiểm tra sự thống nhất của chương trình.
-
-\subsection{Kết quả nhận diện hoạt động}
-Từ 78 phiên thu nối tiếp, nhóm chọn 70 phiên có nhãn thuộc phạm vi đề tài. Các phiên được chia thành năm phần theo hoạt động. Trong mỗi lượt, nhóm sử dụng 56 phiên để huấn luyện và 14 phiên còn lại để kiểm tra. Qua năm lượt, mỗi phiên được dùng để kiểm tra đúng một lần. Các kết quả dưới đây được tính từ những dự đoán trên các phiên giữ lại.
-
-\begin{table}[htbp]\centering
-\caption{Số phiên và số cửa sổ hợp lệ theo hoạt động}\label{tab:quymo}
-\begin{tabular}{lrr}\toprule
-Hoạt động & Số phiên & Số cửa sổ\\\midrule
-Phòng trống & 9 & 364\\
-Ngồi & 20 & 551\\
-Đứng yên & 26 & 684\\
-Đi bộ & 15 & 388\\\midrule
-Tổng cộng & 70 & 1.987\\\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]\centering
-\caption{Kết quả khi sử dụng riêng từng đường truyền và khi ghép các đường truyền}\label{tab:roomscore}
-\begin{tabular}{lrr}\toprule
-Đầu vào & Độ chính xác cân bằng & $F_1$ trung bình theo lớp\\\midrule
-RX1 & 76,47\% & 75,36\%\\
-RX2 & 77,78\% & 76,50\%\\
-RX1 và RX2 & 84,67\% & 84,60\%\\\bottomrule
-\end{tabular}
-\end{table}
-
-So với khi dùng riêng RX2, độ chính xác cân bằng khi ghép hai đường tăng 6,89 điểm phần trăm. Các cấu hình trong Bảng~\ref{tab:roomscore} dùng chung các cửa sổ đạt yêu cầu ở cả hai bộ thu. Do vậy, phép so sánh cho biết mức đóng góp của các đặc trưng bổ sung, chưa xét đến số lần một bộ thu riêng lẻ có thể tiếp tục làm việc khi bộ thu kia mất kết nối.
-
-\begin{table}[htbp]\centering
-\caption{Ma trận nhầm lẫn của CSI-Activity-4. Hàng là nhãn thực và cột là nhãn dự đoán.}\label{tab:matran}
-\begin{tabular}{lrrrr}\toprule
- & Phòng trống & Ngồi & Đứng yên & Đi bộ\\\midrule
-Phòng trống & 364&0&0&0\\
-Ngồi &0&336&211&4\\
-Đứng yên &2&143&535&4\\
-Đi bộ &0&0&2&386\\\bottomrule
-\end{tabular}
-\end{table}
-
-Từ Bảng~\ref{tab:matran}, số cửa sổ nhận diện đúng là $364+336+535+386=1.621$ trên tổng số 1.987 cửa sổ, tương ứng độ chính xác chung 81,58\%. Khi tính độ bao phủ riêng cho từng lớp rồi lấy trung bình, nhóm thu được
-\begin{equation}
-\frac{1}{4}\left(\frac{364}{364}+\frac{336}{551}+
-\frac{535}{684}+\frac{386}{388}\right)\approx 84{,}67\%.
-\end{equation}
-
-Trong 366 trường hợp sai có 354 trường hợp nhầm giữa ngồi và đứng yên. Khi xét lại theo vị trí, nhóm nhận thấy ở giữa phòng có 162 trong 163 cửa sổ ngồi được nhận diện đúng. Trong khi đó, ở gần RX1, toàn bộ 56 cửa sổ của hai phiên ngồi đều bị nhận diện sai. Việc có nhiều cửa sổ cùng bị sai trong một phiên gợi ý cần xem xét điều kiện thu chung của cả phiên.
-
-Ngoài đánh giá chéo, chức năng huấn luyện trên ứng dụng còn thực hiện một lần chia riêng, dùng 57 phiên để học và 13 phiên để kiểm tra. Độ chính xác cân bằng của lần chia này là 73,41\% trên 385 cửa sổ. Kết quả thay đổi theo các phiên được giữ lại, nhất là những phiên ngồi và đứng yên. Sau khi ghi nhận kết quả, nhóm huấn luyện lại trên cả 70 phiên để xuất tệp mô hình dùng cho ứng dụng.
+Chương trình sử dụng cùng quy trình tạo cửa sổ và trích xuất đặc trưng với quá trình huấn luyện. Phiên bản mô hình hiện tại không cộng véc-tơ bù tham chiếu vào đặc trưng đầu vào; nếu sử dụng bước chuẩn bị, chương trình kiểm tra khả năng cung cấp dữ liệu của các bộ thu. Kết quả kiểm tra ảnh hưởng của phép bù được trình bày tại Mục~\ref{sec:kiemtra-thamchieu}.
