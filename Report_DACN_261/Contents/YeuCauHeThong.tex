@@ -1,37 +1,56 @@
-\section{Phân tích yêu cầu hệ thống}
-\subsection{Yêu cầu chức năng và phi chức năng}
-Khi khảo sát tín hiệu trong phòng, nhóm cần biết đường biểu diễn trên máy tính ứng với bộ thu nào và người tham gia đang thực hiện hoạt động gì ở thời điểm đó. Chẳng hạn, nếu quan sát thấy biên độ gần như không thay đổi trong lúc người tham gia đi bộ, trước khi xem xét ảnh hưởng của vị trí đặt thiết bị, nhóm cần kiểm tra xem máy tính có còn nhận được các mẫu mới hay không. Từ quá trình thu và đối chiếu tín hiệu, nhóm xác định các yêu cầu đối với hệ thống như sau.
+\section{Phân tích và lựa chọn giải pháp hiện thực}
+\label{sec:luachon-giaiphap}
 
+Chương này phân tích yêu cầu hệ thống, khảo sát các hướng tiếp cận và biện luận lựa chọn giải pháp thu thập, xử lý CSI phục vụ nhận diện hoạt động con người trong phạm vi Giai đoạn 1 của đồ án.
+
+\subsection{Phân tích yêu cầu hệ thống}
 \subsubsection{Yêu cầu chức năng}
+
+Hệ thống hỗ trợ thu thập, khảo sát, huấn luyện và nhận diện bốn trạng thái được xác định tại Bảng~\ref{tab:gioithieu-nhan}.
+
 \begin{enumerate}
-\item \textbf{Thu và lưu dữ liệu CSI (FR01).} Người thực hiện thí nghiệm chọn thiết bị, hoạt động và vùng khảo sát trước khi thu. Hệ thống tiếp nhận dữ liệu của từng bộ thu, lưu dấu thời gian cùng thông tin của khung và ghi nhận thời điểm kết thúc phiên.
-\item \textbf{Khảo sát tín hiệu (FR02).} Người thực hiện có thể chọn bộ thu để quan sát biên độ trên từng sóng mang và theo dõi tình trạng tiếp nhận dữ liệu. Từ bản ghi đã lưu, nhóm có thể dựng lại diễn biến tín hiệu để đối chiếu các hoạt động.
-\item \textbf{Huấn luyện và đánh giá (FR03).} Hệ thống đọc các phiên có nhãn phù hợp, tạo mẫu đặc trưng và huấn luyện bộ phân loại. Kết quả đánh giá cần cho phép xác định những hoạt động bị nhận diện nhầm và những phiên đã sử dụng để kiểm tra.
-\item \textbf{Nhận diện hoạt động (FR04).} Người thực hiện chọn mô hình đã lưu và các cổng thu tương ứng. Khi nhận đủ dữ liệu, hệ thống trả về hoạt động dự đoán cùng thời điểm của cửa sổ tín hiệu. Người thực hiện có thể dừng việc thu mà không phải tắt chương trình.
+\item \textbf{Thu và lưu dữ liệu CSI (FR01).} Cho phép lựa chọn thiết bị thu, nhãn hoạt động, vùng khảo sát và thời lượng thu. Hệ thống lưu thông tin phiên, định danh bộ thu, dấu thời gian và dữ liệu CSI của từng bản ghi, đồng thời ghi nhận thời điểm kết thúc phiên.
+\item \textbf{Khảo sát tín hiệu (FR02).} Cho phép quan sát biên độ CSI theo sóng mang, theo dõi tình trạng tiếp nhận dữ liệu của từng bộ thu và tái dựng diễn biến tín hiệu từ các bản ghi đã lưu.
+\item \textbf{Huấn luyện và đánh giá (FR03).} Hỗ trợ lựa chọn các phiên có nhãn phù hợp, tạo cửa sổ và trích xuất đặc trưng, huấn luyện bộ phân loại và lưu mô hình. Kết quả đánh giá cần xác định được các phiên kiểm thử, nhãn thực, nhãn dự đoán và mức độ nhầm lẫn giữa các hoạt động.
+\item \textbf{Nhận diện hoạt động (FR04).} Cho phép sử dụng mô hình đã lưu với dữ liệu trực tiếp từ các bộ thu. Hệ thống cập nhật nhãn dự đoán khi có cửa sổ hợp lệ và hỗ trợ dừng quá trình nhận diện mà không phải kết thúc toàn bộ ứng dụng.
 \end{enumerate}
 
 \subsubsection{Yêu cầu phi chức năng}
 \begin{enumerate}
-\item \textbf{Tính độc lập của dữ liệu đánh giá (NFR01).} Các cửa sổ xuất phát từ cùng một phiên phải thuộc cùng một tập trong mỗi lượt đánh giá. Những tham số được ước lượng từ dữ liệu huấn luyện phải được giữ nguyên khi áp dụng lên tập kiểm thử.
-\item \textbf{Khả năng tái lập (NFR02).} Với bản ghi ban đầu, người thực hiện phải xác định được thứ tự các bộ thu, cách chọn sóng mang, cách tạo cửa sổ và tập đặc trưng tương ứng với mô hình.
-\item \textbf{Quyền riêng tư (NFR03).} Việc thu được giới hạn trong khu vực thí nghiệm có sự đồng thuận. Chỉ lưu các trường cần cho việc khảo sát kênh và đối chiếu hoạt động. Người tham gia cần biết khi nào bắt đầu và kết thúc ghi dữ liệu.
-\item \textbf{Tính liên tục của quá trình thu (NFR04).} Khi một luồng bị gián đoạn, phần mềm vẫn phải tiếp nhận được dữ liệu của luồng còn lại. Cửa sổ không đủ điều kiện không được dùng để tạo một quyết định mới.
-\item \textbf{Khả năng đáp ứng (NFR05).} Việc cập nhật đồ thị và lưu bản ghi không được làm cho các mẫu chờ xử lý tích lũy liên tục. Khi xét độ trễ cần phân biệt thời gian chờ thu đủ mẫu với thời gian xử lý sau khi đã có mẫu.
+\item \textbf{Tính độc lập của dữ liệu đánh giá (NFR01).} Các cửa sổ của cùng một phiên phải thuộc cùng một tập trong mỗi lượt đánh giá. Các tham số được xác định từ dữ liệu huấn luyện không được ước lượng lại từ tập kiểm thử.
+\item \textbf{Khả năng tái lập (NFR02).} Cấu hình chọn sóng mang, thứ tự bộ thu, tham số tạo cửa sổ, phương pháp trích xuất đặc trưng và thông tin mô hình phải được xác định nhất quán giữa quá trình huấn luyện và dự đoán.
+\item \textbf{Quyền riêng tư (NFR03).} Phạm vi thu thập được giới hạn trong khu vực thực nghiệm có sự đồng thuận của người tham gia. Dữ liệu lưu trữ chỉ gồm các thông tin cần thiết cho việc khảo sát kênh truyền và đối chiếu hoạt động.
+\item \textbf{Tính liên tục của quá trình thu (NFR04).} Sự gián đoạn của một bộ thu không được làm dừng việc tiếp nhận dữ liệu từ bộ thu còn lại. Cửa sổ không thỏa mãn điều kiện chất lượng không được sử dụng để tạo dự đoán mới.
+\item \textbf{Khả năng đáp ứng (NFR05).} Các công đoạn tiếp nhận, lưu trữ, xử lý và hiển thị cần được tổ chức để hạn chế tình trạng tồn đọng dữ liệu liên tục. Khi đánh giá độ trễ, cần phân biệt thời gian thu đủ cửa sổ với thời gian xử lý và cập nhật kết quả.
 \end{enumerate}
 
-\subsection{Phân tích phương án}
-\subsubsection{Lựa chọn nguồn phát Wi-Fi}
-Một cách để thu CSI là sử dụng điểm truy cập sẵn có trong phòng. Khi có thiết bị trao đổi dữ liệu, máy thu có thể quan sát các khung phù hợp mà không cần bố trí thêm nguồn phát. Tuy nhiên, khoảng thời gian giữa các lần quan sát còn phụ thuộc vào việc sử dụng mạng. Nếu một khoảng không có lưu lượng trùng với lúc người tham gia đi qua đường truyền, nhóm sẽ thiếu dữ liệu ngay tại khoảng cần khảo sát.
+\subsection{Các hướng tiếp cận bài toán}
+\label{sec:related-work}
+\subsubsection{Các phương án thu thập dữ liệu Wi-Fi}
 
-Đối với đồ án, nhóm sử dụng ESP32 làm điểm truy cập và chủ động gửi gói thăm dò đến từng máy thu. Nhóm có thể giữ nguyên vị trí phát khi thay đổi tư thế người tham gia, hoặc giữ nguyên người tham gia và điều chỉnh vị trí bộ thu. Như vậy, việc bố trí thiết bị trở thành một phần của phương án thực nghiệm.
+RSSI phản ánh cường độ tín hiệu thu tổng thể, có dung lượng dữ liệu nhỏ nhưng không thể hiện được phân bố đáp ứng kênh theo tần số. CSI cung cấp hệ số kênh trên từng sóng mang con, cho phép khai thác thêm những khác biệt giữa các hoạt động có mức RSSI tương đương~\cite{ma2019wifi,zhuravchak2022har}.
 
-\subsubsection{Lựa chọn vị trí thu}
-Từ biểu thức~\eqref{eq:channel}, khi dịch chuyển máy thu, hệ số và thời gian trễ của các đường phản xạ đều có thể thay đổi. Nhóm xét hai cách bố trí. Với cách thứ nhất, nhóm sử dụng một máy thu rồi chuyển máy đến vị trí khác và yêu cầu người tham gia lặp lại hoạt động. Với cách thứ hai, nhóm đặt các máy thu ở những vị trí cần khảo sát ngay từ đầu.
+\begin{table}[H]
+\centering
+\caption{So sánh các nguồn thông tin từ tín hiệu Wi-Fi}
+\label{tab:rssi-csi}
+\begin{tabularx}{\linewidth}{p{3cm}YY}\toprule
+Tiêu chí & RSSI & CSI\\\midrule
+Thông tin thu nhận & Cường độ tín hiệu tổng thể & Đáp ứng phức theo sóng mang con\\
+Khả năng biểu diễn & Biến thiên mức tín hiệu thu & Biến thiên biên độ và pha theo thời gian, tần số\\
+Chi phí xử lý & Dung lượng nhỏ, ít phép tính & Cần giải mã, chọn hệ số và xử lý chuỗi dữ liệu\\
+Vai trò trong đề tài & Thông tin bổ trợ & Nguồn thông tin chính\\\bottomrule
+\end{tabularx}
+\end{table}
 
-Ở cách thứ nhất, mỗi lần thực hiện có thể khác nhau về bước chân, hướng quay người và khoảng cách đến bàn. Khi quan sát thấy sự khác biệt giữa các bản ghi, nhóm khó tách ảnh hưởng của những thay đổi này khỏi ảnh hưởng của vị trí thu. Vì vậy, nhóm chọn cách thứ hai để có thể đối chiếu các đường truyền trong cùng một lần thực hiện~\cite{spatial}.
+Nguồn lưu lượng Wi-Fi có thể là điểm truy cập sẵn có hoặc bộ phát chuyên dụng. Phương án thứ nhất không cần bổ sung nguồn phát nhưng mật độ mẫu phụ thuộc vào lưu lượng mạng. Bộ phát chuyên dụng cho phép kiểm soát vị trí, kênh và chu kỳ gửi gói, thuận lợi cho việc đối chiếu các phiên thu. Chu kỳ phát danh định không bảo đảm khoảng thời gian nhận CSI luôn đều do cơ chế truy nhập môi trường và khả năng mất gói.
+
+\subsubsection{Các phương án bố trí thiết bị thu phát}
+
+Một bộ thu cố định có cấu trúc đơn giản nhưng chỉ quan sát được một liên kết. Theo biểu thức~\eqref{eq:channel}, thay đổi vị trí bộ thu làm thay đổi đặc tính truyền sóng đa đường. Việc di chuyển một bộ thu giữa các phiên giúp khảo sát nhiều vị trí nhưng khó kiểm soát sự khác biệt khi người tham gia lặp lại hoạt động. Bố trí hai bộ thu trong cùng phiên cho phép đối chiếu hai liên kết với cùng một lần thực hiện hoạt động, đổi lại cần tăng số kết nối và căn chỉnh thời gian~\cite{spatial}.
 
 \begin{sodo}
-\begin{tikzpicture}[scale=.9]
+\begin{tikzpicture}[scale=.83]
 \foreach \x/\l in {0/a,7.3/b}{
 \begin{scope}[xshift=\x cm]
 \draw (0,0)rectangle(6,4.8);
@@ -49,31 +68,130 @@ Từ biểu thức~\eqref{eq:channel}, khi dịch chuyển máy thu, hệ số v
 \tensodo{Thay đổi vị trí bộ thu giữa các lần đo (a) và bố trí các bộ thu trong cùng một lần đo (b).}{bophan}
 \end{sodo}
 
-\subsubsection{Lựa chọn nơi xử lý dữ liệu}
-Nếu tính đặc trưng ngay trên ESP32, dữ liệu chuyển về máy tính có thể ít hơn so với việc gửi toàn bộ phần CSI đã chọn. Tuy nhiên, khi cần xem lại một sóng mang riêng lẻ hoặc khảo sát một phương pháp lọc khác, các giá trị trung bình đã tính trước sẽ không đủ để dựng lại chuỗi ban đầu.
+\subsubsection{Các phương pháp nhận diện hoạt động}
 
-Trong giai đoạn nghiên cứu, nhóm giao cho ESP32 các công việc gắn với thời điểm thu khung, gồm kiểm tra thông tin do bộ điều khiển Wi-Fi cung cấp, đánh dấu thời gian và lưu tạm mẫu. Máy tính thực hiện các phép tính cần dữ liệu của nhiều gói hay của nhiều bộ thu. Việc phân chia này cho phép nhóm thay đổi thuật toán trên cùng một phiên đã ghi và đối chiếu với kết quả trước khi thay đổi.
+Phương pháp dựa trên ngưỡng có chi phí tính toán thấp, thích hợp với phát hiện chuyển động nhưng khó phân biệt các trạng thái tĩnh. Các thuật toán học máy như SVM và Random Forest phân loại dựa trên đặc trưng của tín hiệu. CNN và LSTM có thể học biểu diễn từ ma trận CSI hoặc chuỗi thời gian, song cần khảo sát kiến trúc, dữ liệu huấn luyện và khả năng tổng quát hóa~\cite{ma2019wifi,zhuravchak2022har}. Bảng~\ref{tab:related-work} tổng hợp các hướng nghiên cứu liên quan; không đối chiếu trực tiếp độ chính xác giữa các tập dữ liệu khác nhau.
 
-\subsection{Phạm vi giới hạn}
-Mỗi phiên được gán một trong các trạng thái ở Bảng~\ref{tab:gioithieu-nhan}. Khi đang đi rồi dừng lại, một người có thể thực hiện nhiều hoạt động trong cùng cửa sổ. Cách gán một nhãn chung cho toàn phiên chưa diễn tả được trường hợp này. Do đó, nhóm hướng dẫn người tham gia bắt đầu hoạt động trước khi ghi và duy trì đến hết phiên.
-
-Thông tin vùng được ghi kèm nhằm đối chiếu điều kiện thu. Ví dụ, khi nhận diện sai tư thế ngồi, nhóm có thể kiểm tra người tham gia ngồi gần thiết bị nào. Mô hình nhận diện hoạt động không sử dụng tên vùng làm đầu vào. Việc xác định tọa độ, nhận dạng danh tính và theo dõi đồng thời nhiều người nằm ngoài phạm vi đánh giá.
-
-\subsection{Tiêu chí nghiệm thu}
-\begin{table}[H]\centering
-\caption{Ma trận truy vết yêu cầu và minh chứng}\label{tab:fr}
-\begin{tabularx}{\linewidth}{lYY}\toprule
-Mã & Thao tác kiểm tra & Minh chứng cần đối chiếu\\\midrule
-FR01 & Ghi một phiên và mở lại sau khi dừng. & Nhãn, định danh bộ thu, dấu thời gian và mốc đóng phiên.\\
-FR02 & Đổi bộ thu trên giao diện. & Biên độ và bộ đếm khung của thiết bị được chọn.\\
-FR03 & Tách các phiên và huấn luyện. & Danh sách tệp, mô hình và ma trận nhầm lẫn.\\
-FR04 & Phát lại dữ liệu bằng mô hình đã lưu. & Nhãn và thời điểm cửa sổ được dự đoán.\\
-NFR01 & Đối chiếu tệp trong mỗi lần chia. & Không có tệp chung giữa tập học và tập kiểm tra.\\
-NFR02 & Tạo lại đặc trưng từ cùng bản ghi. & Cùng vị trí cửa sổ, thứ tự và giá trị đặc trưng.\\
-NFR03 & Kiểm tra phạm vi và nội dung thu. & Thỏa thuận với người tham gia và các trường được lưu.\\
-NFR04 & Ngắt một luồng trong khi quan sát. & Bộ đếm của luồng còn lại và những khoảng bị loại.\\
-NFR05 & Ghi mốc nhận, xử lý và hiển thị. & Độ trễ của từng công đoạn khi chạy liên tục.\\\bottomrule
+\begin{table}[H]
+\centering\small
+\caption{Tổng hợp các hướng nghiên cứu liên quan đến bài toán}
+\label{tab:related-work}
+\begin{tabularx}{\linewidth}{p{3.3cm}YY}\toprule
+Hướng nghiên cứu & Nội dung chính & Liên hệ với đề tài\\\midrule
+Mô hình hóa chuyển động CARM~\cite{carm} & Liên hệ biến thiên CSI với đặc điểm chuyển động & Khai thác đặc trưng biến thiên theo thời gian\\
+Đa dạng không gian~\cite{spatial} & Khai thác nhiều hướng quan sát vô tuyến & Đối chiếu từng bộ thu và kết hợp hai bộ thu\\
+Nhận diện bằng học sâu~\cite{zhuravchak2022har} & Khảo sát cấu hình Wi-Fi, tiền xử lý và mô hình chuỗi & Xem xét giới hạn pha và quy trình đánh giá\\
+Nhận diện tại vị trí mới~\cite{abuhoureyah2023csi} & Khảo sát khả năng thích nghi với môi trường & Phân tích sai số theo vị trí và giới hạn tổng quát hóa\\\bottomrule
 \end{tabularx}
 \end{table}
 
-Các tiêu chí trong Bảng~\ref{tab:fr} cho biết cần kiểm tra thành phần nào khi có sai khác giữa bản ghi và kết quả. Một phép thử trên tệp có thể xác nhận quy tắc tạo cửa sổ. Để kiểm tra việc hệ thống có theo kịp tốc độ thu thực tế hay không, cần thực hiện thêm phép đo trong khi các thiết bị cùng hoạt động.
+\subsection{Biện luận lựa chọn giải pháp}
+
+Giải pháp được lựa chọn sử dụng CSI làm nguồn thông tin chính, kết hợp RSSI, nguồn phát chủ động và hai bộ thu ở các vị trí khác nhau. Cấu hình này cho phép kiểm soát điều kiện phát, khai thác thông tin không gian và so sánh từng liên kết trên cùng phiên thu. Thiết bị nhúng đảm nhiệm thu phát và chuyển bản ghi; máy tính lưu trữ, xử lý tín hiệu, huấn luyện và nhận diện. Mô hình học máy dựa trên đặc trưng thống kê được sử dụng để khảo sát khả năng nhận diện trên phiên độc lập, đóng góp của từng bộ thu và ảnh hưởng của vị trí đến việc phân biệt tư thế ngồi, đứng. Hiệu quả của phương án được kiểm chứng ở chương thực nghiệm.
+
+\subsection{Lựa chọn nền tảng và môi trường thực thi}
+\label{sec:csi-platforms}
+\subsubsection{Khảo sát và lựa chọn nền tảng phần cứng}
+
+Việc thu CSI yêu cầu phần cứng và trình điều khiển hỗ trợ truy cập đáp ứng kênh ở tầng vật lý. Intel 5300 CSI Tool cung cấp thông tin trên 30 nhóm sóng mang con, hỗ trợ nhiều ăng-ten nhưng phụ thuộc vào card mạng và trình điều khiển Linux~\cite{intel5300tool}. Nexmon khai thác CSI qua firmware sửa đổi trên chipset tương thích, chẳng hạn Raspberry Pi 4~\cite{abuhoureyah2023csi}. Atheros CSI Tool hỗ trợ một số thiết bị như router TP-Link TL-WDR4300; cấu hình thực nghiệm sử dụng 114 sóng mang con ở băng thông 40 MHz~\cite{zhuravchak2022har}. ESP32 cung cấp giao diện CSI qua ESP-IDF và có thể lập trình trực tiếp với vai trò bộ phát hoặc bộ thu~\cite{esp}.
+
+\begin{table}[H]
+\centering\small
+\caption{So sánh các nền tảng thu thập CSI}
+\label{tab:csi-platforms}
+\begin{tabularx}{\linewidth}{p{2.5cm}YYY}\toprule
+Nền tảng & Phần cứng & Truy cập CSI & Đặc điểm triển khai\\\midrule
+Intel 5300 & Card mạng Intel 5300 & Firmware và driver Linux tương thích & Hỗ trợ nhiều ăng-ten; cần máy tính phù hợp\\
+Nexmon & Thiết bị dùng chipset hỗ trợ & Firmware sửa đổi & Linh hoạt theo thiết bị; phụ thuộc phiên bản\\
+Atheros & Router hoặc card mạng tương thích & Firmware và driver tùy biến & Hỗ trợ khảo sát kênh nhiều ăng-ten\\
+ESP32 & Bo mạch vi điều khiển ESP32 & API ESP-IDF & Lập trình nhúng trực tiếp; thuận tiện bố trí nhiều nút\\\bottomrule
+\end{tabularx}
+\end{table}
+
+ESP32 được lựa chọn do phù hợp với phần cứng hiện có, cho phép điều khiển nguồn phát, truy cập CSI qua API và triển khai nhiều bộ thu độc lập mà không cần sửa firmware card mạng trên máy tính. Bảng~\ref{tab:csi-platforms} chỉ so sánh đặc điểm triển khai, không đại diện cho kết quả đo đối chứng chất lượng CSI.
+
+\subsubsection{Kiến trúc và đặc điểm kỹ thuật của ESP32}
+
+Dòng ESP32 được sử dụng làm đích biên dịch trong đồ án tích hợp bộ xử lý Xtensa LX6, SRAM, khối Wi-Fi 2,4 GHz và các giao tiếp ngoại vi. Tùy biến thể, bộ xử lý có một hoặc hai lõi, tần số tối đa 240 MHz; SRAM tích hợp là 520 KB~\cite{esp32spec}. Đây là thông số của dòng chip, không xác định cấu hình Flash, PSRAM hay số lõi của từng bo mạch cụ thể.
+
+\begin{table}[H]
+\centering
+\caption{Các đặc điểm của ESP32 liên quan đến hệ thống CSI~\cite{esp32spec,esp}}
+\label{tab:esp32-spec}
+\begin{tabularx}{\linewidth}{p{3.7cm}YY}\toprule
+Thành phần & Đặc điểm & Vai trò trong hệ thống\\\midrule
+Bộ xử lý & Xtensa LX6, 32 bit & Thực thi chương trình thu phát và quản lý bản ghi\\
+SRAM & 520 KB tích hợp trên chip & Lưu dữ liệu tạm thời, hàng đợi và trạng thái tác vụ\\
+Wi-Fi & IEEE 802.11 b/g/n, 2,4 GHz & Tạo mạng, phát gói thăm dò và ước lượng kênh\\
+Chế độ mạng & Station, SoftAP & Tổ chức bộ phát và các bộ thu trong mạng riêng\\
+Giao tiếp ngoại vi & UART & Chuyển bản ghi CSI về máy tính qua cổng nối tiếp\\
+Giao diện CSI & API trong ESP-IDF & Truy cập dữ liệu kênh từ khung Wi-Fi nhận được\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Khối Wi-Fi thực hiện xử lý tầng vật lý và cung cấp kết quả ước lượng kênh thông qua trình điều khiển. Firmware ứng dụng tiếp nhận CSI bằng callback, kiểm tra khung và quản lý bộ đệm thay vì thực hiện lại toàn bộ quá trình giải điều chế OFDM~\cite{esp}. Các phép tính trên nhiều cửa sổ và huấn luyện được thực hiện trên máy tính để giảm yêu cầu tài nguyên nhúng.
+
+\subsubsection{Lựa chọn môi trường phát triển phần mềm nhúng}
+
+ESP-IDF cung cấp trình điều khiển Wi-Fi, giao diện mạng và ngoại vi, đồng thời hỗ trợ cấu hình thu CSI và đăng ký callback qua API~\cite{esp}. FreeRTOS hỗ trợ lập lịch tác vụ định kỳ và trao đổi bản ghi bằng hàng đợi, giúp tách quá trình tiếp nhận CSI khỏi quá trình truyền nối tiếp~\cite{queue}. UDP được sử dụng để gửi gói thăm dò định kỳ trong mạng riêng vì không cần thiết lập kết nối truyền tải như TCP. Các khoảng thiếu mẫu được xử lý ở phía máy tính; UDP không bảo đảm mọi gói đều đến nơi.
+
+\subsubsection{Lựa chọn môi trường xử lý dữ liệu}
+
+Xử lý trên ESP32 có thể giảm lưu lượng chuyển về máy tính nếu chỉ truyền đặc trưng hoặc nhãn, nhưng không bảo toàn đầy đủ chuỗi CSI để khảo sát lại. Phương án xử lý trên máy tính cho phép lưu bản ghi trước khi tổng hợp, thay đổi thuật toán và sử dụng lại cùng tập dữ liệu. Python được lựa chọn với PySerial để đọc cổng nối tiếp, NumPy để xử lý mảng và tính đặc trưng, Scikit-learn để huấn luyện, đánh giá mô hình và Joblib để lưu, nạp mô hình.
+
+Kết nối UART qua USB nối tiếp tách đường chuyển dữ liệu đo khỏi lưu lượng thăm dò Wi-Fi, thuận tiện phân biệt nguồn dữ liệu của từng bộ thu. Hạn chế về phạm vi bố trí do cáp vật lý có thể chấp nhận trong điều kiện thực nghiệm trong phòng.
+
+\subsection{Lựa chọn phương pháp xử lý và phân loại}
+\subsubsection{Lựa chọn thành phần thông tin CSI}
+
+Pha CSI thô chịu ảnh hưởng của sai lệch đồng bộ và tần số; việc khai thác pha giữa các bộ thu độc lập cần có phương pháp hiệu chỉnh phù hợp~\cite{zhuravchak2022har}. Hệ thống lựa chọn biên độ CSI kết hợp RSSI để giảm yêu cầu tiền xử lý và giữ thông tin phân bố theo sóng mang. Phương án này làm mất thông tin pha và không loại bỏ được ảnh hưởng của nhiễu, độ lợi hay vị trí.
+
+\subsubsection{Lựa chọn phương pháp trích xuất đặc trưng}
+
+Các bản ghi của hai bộ thu được căn chỉnh trên lưới thời gian chung của máy tính; chỉ nội suy những đoạn thiếu ngắn thỏa mãn điều kiện chất lượng. Cách căn chỉnh này không đồng nghĩa với đồng bộ đồng hồ phần cứng hoặc đồng bộ pha. Cửa sổ ngắn giảm thời gian chờ nhưng có thể thiếu thông tin chuyển động; cửa sổ dài tăng độ trễ và nguy cơ chứa nhiều hoạt động. Cấu hình hiện thực sử dụng lưới 25 Hz, cửa sổ 2 giây và bước dịch 1 giây (50 vị trí mẫu, chồng lấn 50\%). Đây là cấu hình đang sử dụng, chưa được xác nhận tối ưu bằng phép đo đối chứng.
+
+Trung bình và độ lệch chuẩn biên độ theo từng sóng mang mô tả mức tín hiệu và sự phân bố theo tần số. Sai phân liên tiếp phản ánh biến thiên theo thời gian; các thống kê RSSI và tương quan giữa hai chuỗi biến thiên cung cấp thông tin bổ trợ. Các đặc trưng được giữ riêng theo từng bộ thu để hỗ trợ so sánh cấu hình đầu vào.
+
+\subsubsection{Lựa chọn thuật toán phân loại}
+\begin{table}[H]
+\centering\small
+\caption{Đối chiếu các phương án phân loại hoạt động}
+\label{tab:model-choice}
+\begin{tabularx}{\linewidth}{p{2.3cm}YYY}\toprule
+Phương án & Ưu điểm & Hạn chế & Vai trò\\\midrule
+Ngưỡng & Đơn giản, ít tính toán & Khó phân biệt các tư thế ít chuyển động & Phương án tham khảo\\
+SVM & Khai thác đặc trưng dạng bảng và ranh giới phi tuyến & Cần lựa chọn kernel, thang đo và tham số & Hướng đối chứng\\
+Random Forest & Khai thác quan hệ phi tuyến giữa các đặc trưng & Không học trực tiếp toàn bộ thứ tự chuỗi & Mô hình hiện thực\\
+CNN/LSTM & Có khả năng học biểu diễn từ chuỗi hoặc ma trận & Cần khảo sát kiến trúc, dữ liệu và nguy cơ quá khớp & Hướng phát triển\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Random Forest được chọn vì có khả năng mô hình hóa quan hệ phi tuyến trên véc-tơ đặc trưng thống kê mà không cần thiết kế mạng sâu riêng~\cite{rf}. Giữ nguyên thuật toán và quy trình chia phiên giữa các cấu hình RX1, RX2 và RX1 kết hợp RX2 giúp tập trung đánh giá đóng góp của đầu vào. Các phương án khác trong Bảng~\ref{tab:model-choice} là lựa chọn tham khảo, không phải kết quả đối chứng thực nghiệm.
+
+Bộ phân loại trực tiếp bốn trạng thái được lựa chọn thay cho kiến trúc phân loại nối tiếp, trong đó lỗi phát hiện hiện diện ở tầng đầu có thể ảnh hưởng đến quyết định tư thế ở tầng sau. Cách phân loại trực tiếp cho phép xem xét đồng thời dấu hiệu hiện diện và chuyển động. Chưa có đối chứng đầy đủ trên cùng tập dữ liệu để khẳng định kiến trúc này có độ chính xác cao hơn.
+
+\subsection{Phương pháp tiếp cận phát triển hệ thống}
+
+Hệ thống được phát triển tăng dần từ một liên kết để khảo sát CSI, nhận diện hiện diện và chuyển động, đến cấu hình hai bộ thu và mô hình bốn lớp. Cả hai bước đều thuộc Giai đoạn 1 của đồ án. Quá trình mở rộng tập trung vào kiểm tra cấu trúc bản ghi, định danh bộ thu, căn chỉnh thời gian, chất lượng cửa sổ và sự nhất quán của đặc trưng trước khi tích hợp chức năng nhận diện trực tiếp. Thông tin vùng khảo sát chỉ phục vụ phân tích sai số, không được sử dụng làm đầu vào bộ phân loại.
+
+\subsection{Tiêu chí nghiệm thu}
+Bảng~\ref{tab:fr} liên kết các yêu cầu với thao tác kiểm tra và minh chứng cần đối chiếu.
+\begin{table}[H]
+\centering\small
+\caption{Ma trận truy vết yêu cầu và minh chứng}
+\label{tab:fr}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Mã & Thao tác kiểm tra & Minh chứng cần đối chiếu\\\midrule
+FR01 & Ghi một phiên và mở lại sau khi dừng. & Nhãn, định danh bộ thu, dấu thời gian và mốc đóng phiên.\\
+FR02 & Đổi bộ thu trên giao diện và đọc lại dữ liệu. & Biên độ và bộ đếm khung của thiết bị được chọn.\\
+FR03 & Tách các phiên và huấn luyện. & Danh sách tệp, mô hình và ma trận nhầm lẫn.\\
+FR04 & Sử dụng mô hình đã lưu với dữ liệu trực tiếp; kiểm tra thêm bằng phát lại. & Nhãn và thời điểm cửa sổ được dự đoán.\\
+NFR01 & Đối chiếu tệp trong mỗi lần chia. & Không có phiên chung giữa tập học và tập kiểm tra.\\
+NFR02 & Tạo lại đặc trưng từ cùng bản ghi. & Cùng vị trí cửa sổ, thứ tự và giá trị đặc trưng.\\
+NFR03 & Kiểm tra phạm vi và nội dung thu. & Sự đồng thuận của người tham gia và các trường được lưu.\\
+NFR04 & Ngắt một luồng trong khi quan sát. & Bộ đếm của luồng còn lại và các cửa sổ bị loại.\\
+NFR05 & Ghi mốc nhận, xử lý và hiển thị. & Độ trễ từng công đoạn và tình trạng tồn đọng khi chạy liên tục.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Phép thử phát lại kiểm tra tính nhất quán của xử lý dữ liệu và dự đoán; độ trễ, tính liên tục và khả năng đáp ứng cần được đo trên hệ thống đang hoạt động. Hiệu quả nhận diện được đánh giá theo phiên và theo lớp, không đặt ngưỡng độ chính xác nghiệm thu khi chưa có cơ sở xác định.
