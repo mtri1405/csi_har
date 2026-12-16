@@ -1,0 +1,79 @@
+{
+  "feature_count": 315,
+  "labels": [
+    "empty",
+    "sitting",
+    "standing",
+    "walking"
+  ],
+  "training_sessions": [
+    "data\\sessions\\serial\\empty--20261206-170316-860903.jsonl",
+    "data\\sessions\\serial\\empty--20261206-172349-610763.jsonl",
+    "data\\sessions\\serial\\empty--20261206-170203-887276.jsonl",
+    "data\\sessions\\serial\\empty--20261206-172508-238149.jsonl",
+    "data\\sessions\\serial\\empty--20261206-063144-745472.jsonl",
+    "data\\sessions\\serial\\empty--20261206-170237-698611.jsonl",
+    "data\\sessions\\serial\\empty--20261206-062405-349324.jsonl",
+    "data\\sessions\\serial\\empty--20261206-063014-212821.jsonl",
+    "data\\sessions\\serial\\sitting--middle--20261206-172841-986840.jsonl",
+    "data\\sessions\\serial\\sitting--middle--20261206-172919-962886.jsonl",
+    "data\\sessions\\serial\\sitting--middle--20261206-172758-135049.jsonl",
+    "data\\sessions\\serial\\sitting--middle--20261206-173041-018057.jsonl",
+    "data\\sessions\\serial\\sitting--middle--20261206-173127-851117.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-073403-598125.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-170819-614647.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-073322-568580.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-180021-020640.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-180056-224856.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-064527-693967.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-073526-686982.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-064939-196004.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-073702-002519.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-170938-199786.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-180547-383617.jsonl",
+    "data\\sessions\\serial\\walking--tx-rx2--20261206-064825-644167.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-180327-569982.jsonl",
+    "data\\sessions\\serial\\walking--tx-rx2--20261206-064900-787911.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-180849-973114.jsonl",
+    "data\\sessions\\serial\\walking--tx-rx1--20261206-064715-368650.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-170903-668982.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-180619-712556.jsonl"
+  ],
+  "held_out_sessions": [
+    "data\\sessions\\serial\\empty--20261206-063300-479754.jsonl",
+    "data\\sessions\\serial\\sitting--middle--20261206-172953-367595.jsonl",
+    "data\\sessions\\serial\\standing--middle--20261206-170744-152757.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-180653-571543.jsonl",
+    "data\\sessions\\serial\\walking--tx-rx1--20261206-064749-420896.jsonl",
+    "data\\sessions\\serial\\walking--random--20261206-180255-941026.jsonl"
+  ],
+  "training_windows": 889,
+  "held_out_windows": 191,
+  "balanced_accuracy": 0.9910714285714286,
+  "confusion_matrix": [
+    [
+      58,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      27,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      27,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      78
+    ]
+  ]
+}

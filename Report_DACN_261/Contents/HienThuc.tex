@@ -111,4 +111,4 @@ Giao diện có các mục quan sát tín hiệu CSI trực tiếp, thu dữ li�
 \tensodo{Quá trình xử lý liên tiếp các cửa sổ trong chế độ dự đoán.}{live}
 \end{sodo}
 
-Chương trình sử dụng cùng quy trình tạo cửa sổ và trích xuất đặc trưng với quá trình huấn luyện. Phiên bản mô hình hiện tại không cộng véc-tơ bù tham chiếu vào đặc trưng đầu vào; nếu sử dụng bước chuẩn bị, chương trình kiểm tra khả năng cung cấp dữ liệu của các bộ thu. Kết quả kiểm tra ảnh hưởng của phép bù được trình bày tại Mục~\ref{sec:kiemtra-thamchieu}.
+Chương trình tạo cửa sổ và trích xuất đặc trưng theo cùng quy trình khi huấn luyện. Nếu bật hiệu chỉnh, chương trình so sánh tín hiệu phòng trống vừa đo với véc-tơ tham chiếu lưu trong \texttt{CSI-Activity-4.joblib} để bù RSSI trung bình và biên độ trung bình của từng sóng mang. Khi tắt hiệu chỉnh, bộ phân loại nhận trực tiếp các đặc trưng đã trích xuất. Mục~\ref{sec:kiemtra-thamchieu} trình bày phép thử với mô hình ban đầu.

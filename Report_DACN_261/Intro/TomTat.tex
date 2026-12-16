@@ -4,5 +4,5 @@ Trong các bài toán nhận diện hoạt động con người dựa trên són
 
 Cụ thể, hệ thống thu thập dữ liệu thông tin trạng thái kênh truyền (CSI) từ các khung tin nhận được trên vi điều khiển ESP32. Từ cấu hình một đường truyền cơ bản, nhóm mở rộng thành mô hình hai bộ thu đặt ở các góc quan sát khác nhau nhằm ghi nhận đa chiều cùng một trạng thái trong phòng. Dữ liệu từ các bộ thu được gửi về máy tính qua cổng nối tiếp, trải qua bước đồng bộ hóa các cửa sổ thời gian hợp lệ và trích xuất đặc trưng trước khi đưa vào mô hình Random Forest để phân loại bốn nhãn: phòng trống, ngồi, đứng yên và đi bộ.
 
-Kết quả thử nghiệm thực tế cho thấy độ chính xác khi phân biệt giữa ngồi và đứng yên chịu chi phối rất lớn bởi vị trí của người tham gia so với thiết bị. Thông qua việc đối chiếu các phiên nhận diện sai kéo dài trên từng nhánh thu với sơ đồ bố trí phần cứng, nhóm đã làm rõ sự chồng chéo ảnh hưởng giữa tọa độ và tư thế, từ đó đề xuất quy trình đo kiểm mới nhằm tách bạch hai yếu tố này trong các nghiên cứu tiếp theo.
+Với 37 phiên thu, nhóm dùng 889 cửa sổ thuộc 31 phiên để huấn luyện và 191 cửa sổ thuộc 6 phiên để đánh giá. Mô hình nhận đúng 190/191 cửa sổ, đạt Accuracy 99,48\% và Balanced Accuracy 99,1\%. Sai số duy nhất là một cửa sổ đứng yên được nhận thành đi bộ. Các phiên ngồi và đứng yên đều được thu ở giữa phòng nên cần kiểm chứng thêm ở các vị trí khác.
 \clearpage

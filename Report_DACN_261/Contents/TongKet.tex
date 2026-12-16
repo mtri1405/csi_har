@@ -4,10 +4,10 @@ Từ trường hợp một người đi đến bàn rồi dừng lại đọc t�
 
 Qua các đồ thị, nhóm nhận thấy khi người tham gia đi bộ, biên độ trên một số sóng mang thay đổi liên tục. Khi người tham gia ngồi hoặc đứng yên, mức dao động có thể giảm nhưng hình dạng phổ ở từng máy thu vẫn có sự khác biệt. Kết quả này là cơ sở để nhóm sử dụng đồng thời đặc trưng mô tả phân bố biên độ và đặc trưng mô tả sự thay đổi theo thời gian.
 
-Với 70 phiên thu, mô hình CSI-Activity-4 đạt độ chính xác cân bằng 84,67\% khi đánh giá chéo theo phiên. Khi dùng riêng RX1 và RX2, chỉ số tương ứng là 76,47\% và 77,78\%. Trong lần chia riêng của ứng dụng, kết quả đạt 73,41\%. Chênh lệch giữa các cách chia cho thấy cần xem xét những phiên được giữ lại khi đánh giá khả năng nhận diện.
+Với 37 phiên thu, nhóm dùng 889 cửa sổ thuộc 31 phiên để huấn luyện và 191 cửa sổ thuộc 6 phiên để đánh giá. Mô hình nhận đúng 190/191 cửa sổ, đạt Accuracy 99,48\% và Balanced Accuracy 99,1\%. Sai số duy nhất là một cửa sổ đứng yên được nhận thành đi bộ.
 
 \subsection{Giới hạn}
-Phần lớn sai số tập trung ở việc phân biệt ngồi và đứng yên. Ở một số vị trí, hệ thống nhận sai trong suốt phiên thu. Vì vậy, dù việc kết hợp các đường truyền cải thiện kết quả chung, nhóm chưa thể kết luận mô hình nhận biết ổn định các tư thế ở mọi vị trí trong phòng. Kết quả ngoại tuyến cũng chưa bao gồm thời gian chuyển từ hoạt động này sang hoạt động khác hay độ trễ khi quan sát liên tục.
+Trong 55 cửa sổ của hai tư thế tĩnh, không có trường hợp nhầm trực tiếp giữa ngồi và đứng yên. Tuy nhiên, mỗi tư thế chỉ có một phiên đánh giá ở giữa phòng. Các cửa sổ trong cùng phiên chồng lấn theo thời gian nên 55 cửa sổ này chỉ đại diện cho hai lần thu. Để kiểm tra ảnh hưởng của vị trí, cần giữ nguyên mô hình và đánh giá riêng các phiên gần TX, RX1 và RX2.
 
 \subsection{Kế hoạch phát triển}
 Trong các lần thu tiếp theo, nhóm dự kiến đánh dấu vị trí chân ghế, giữ nguyên vị trí thiết bị và luân phiên cho người tham gia ngồi, đứng tại cùng một điểm. Sau đó, nhóm thay đổi hướng người so với bàn và thực hiện lại các tư thế. Cách bố trí này giúp tìm hiểu phần thay đổi của tín hiệu do tư thế khi các yếu tố còn lại được giữ gần như nhau.

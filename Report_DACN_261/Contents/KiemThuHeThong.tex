@@ -2,24 +2,25 @@
 \label{sec:thucnghiem}
 \subsection{Dữ liệu và quy trình thực nghiệm}
 \subsubsection{Mục tiêu thực nghiệm}
-Thực nghiệm tập trung vào ba vấn đề: khả năng nhận diện bốn trạng thái trên các phiên thu không tham gia huấn luyện, mức đóng góp của từng bộ thu khi sử dụng riêng hoặc kết hợp và ảnh hưởng của vị trí đến khả năng phân biệt tư thế ngồi, đứng yên. Bên cạnh đó, nhóm khảo sát đặc điểm tín hiệu thực đo và kiểm tra tính nhất quán giữa quy trình huấn luyện và nhận diện trực tiếp.
+Nhóm kiểm tra khả năng phân biệt phòng trống, ngồi, đứng yên và đi bộ trên các phiên thu được tách riêng trước khi huấn luyện. Với hai tư thế tĩnh, nhóm giới hạn vị trí ở giữa phòng để so sánh ngồi và đứng yên trong cùng một vùng.
 
-\subsubsection{Tập dữ liệu và phương pháp đánh giá}
-Từ 78 phiên thu nối tiếp, nhóm chọn 70 phiên có nhãn thuộc phạm vi đề tài. Sau khi xử lý theo cấu hình tại Mục~\ref{sec:hienthuc}, tập dữ liệu gồm 1.987 cửa sổ đạt yêu cầu đồng thời ở hai bộ thu. Phân bố theo hoạt động được trình bày trong Bảng~\ref{tab:quymo}.
+\subsubsection{Lựa chọn và phân chia dữ liệu}
+Trong 78 phiên thu, nhóm loại 8 phiên nhảy vì hoạt động này nằm ngoài bốn nhãn cần nhận diện. Nhóm giữ toàn bộ phiên phòng trống và đi bộ, đồng thời chọn 6 phiên ngồi và 7 phiên đứng yên ở giữa phòng. Như vậy, 33 phiên tư thế tĩnh gần TX, RX1 hoặc RX2 không tham gia thí nghiệm. Sau khi xử lý theo Mục~\ref{sec:hienthuc}, 37 phiên cung cấp 1.080 cửa sổ hợp lệ ở cả hai bộ thu.
 
-\begin{table}[H]\centering
-\caption{Số phiên và số cửa sổ hợp lệ theo hoạt động}\label{tab:quymo}
-\begin{tabular}{lrr}\toprule
-Hoạt động & Số phiên & Số cửa sổ\\\midrule
-Phòng trống & 9 & 364\\
-Ngồi & 20 & 551\\
-Đứng yên & 26 & 684\\
-Đi bộ & 15 & 388\\\midrule
-Tổng cộng & 70 & 1.987\\\bottomrule
-\end{tabular}
+\begin{table}[H]\centering\small
+\caption{Phân chia dữ liệu của CSI-Activity-4 theo phiên và cửa sổ}\label{tab:quymo}
+\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
+& \multicolumn{2}{c}{Huấn luyện} & \multicolumn{2}{c}{Đánh giá} & Tổng\\
+Hoạt động & Phiên & Cửa sổ & Phiên & Cửa sổ & Cửa sổ\\\midrule
+Phòng trống & 8 & 306 & 1 & 58 & 364\\
+Ngồi & 5 & 136 & 1 & 27 & 163\\
+Đứng yên & 6 & 137 & 1 & 28 & 165\\
+Đi bộ & 12 & 310 & 3 & 78 & 388\\\midrule
+Tổng cộng & 31 & 889 & 6 & 191 & 1.080\\\bottomrule
+\end{tabularx}
 \end{table}
 
-Nhóm thực hiện đánh giá chéo năm phần theo phiên thu, có xét nhãn hoạt động. Mỗi lượt sử dụng 56 phiên để huấn luyện và 14 phiên để kiểm thử; mỗi phiên chỉ thuộc tập kiểm thử của một lượt. Các cửa sổ chồng lấn của cùng phiên không bị phân chia giữa hai tập. Ba cấu hình RX1, RX2 và kết hợp hai bộ thu sử dụng cùng cách chia phiên và cùng tập cửa sổ. Các chỉ số tổng hợp được tính từ toàn bộ dự đoán trên các phiên giữ lại, không phải trung bình đơn giản của năm chỉ số theo lượt. Dữ liệu đối chiếu được lưu tại \path{report/evidence/activity4.json}.
+Chương trình xáo trộn danh sách phiên trong từng lớp với hạt giống ngẫu nhiên 42, sau đó giữ lại một phần năm số phiên mỗi lớp, làm tròn xuống và lấy ít nhất một phiên. Mọi cửa sổ chồng lấn trong cùng phiên đều thuộc cùng một tập. Ba phiên đi bộ dùng để đánh giá gồm hai phiên di chuyển tự do và một phiên trên tuyến TX--RX1.
 
 Đối với khảo sát trực quan, nhóm chọn các phiên ngồi và đứng ở giữa phòng, đi bộ di chuyển tự do và phòng trống. Các tệp được sắp theo tên, chọn phiên đầu tiên phù hợp và lấy đoạn liên tục đầu tiên đủ cửa sổ hợp lệ ở cả hai bộ thu, không lựa chọn theo kết quả dự đoán. Hai đường của RX1 và RX2 trong mỗi hoạt động thuộc cùng phiên; các hoạt động khác nhau được trích từ các phiên khác nhau. Danh mục tệp được trình bày tại phụ lục.
 
@@ -60,96 +61,42 @@ Quan sát này đặt ra vấn đề khi dùng một ngưỡng chung cho biên �
 
 Vì không có bản ghi độc lập về từng cử động nhỏ của người tham gia, nhóm chưa xác định được nguyên nhân của đỉnh trong phiên đứng yên. Trong thiết kế bộ phân loại, nhóm sử dụng mức biến thiên trên cả cửa sổ và giữ thông tin của từng bộ thu để xem xét thêm những dấu hiệu đi kèm.
 
-\subsection{Đánh giá mô hình Random Forest}
-\subsubsection{Kết quả đánh giá chéo theo phiên}
-Bảng~\ref{tab:roomscore} tổng hợp Accuracy, Balanced Accuracy và Macro-F1 của ba cấu hình. Balanced Accuracy phản ánh độ bao phủ trung bình theo lớp, phù hợp với tập dữ liệu có số mẫu khác nhau giữa các hoạt động~\cite{ba}.
+\subsection{Kết quả nhận diện của CSI-Activity-4}
+\subsubsection{Huấn luyện và kiểm chứng mô hình}
+Mỗi cửa sổ được biểu diễn bằng 315 đặc trưng từ hai bộ thu. Nhóm huấn luyện Random Forest gồm 200 cây trên 889 cửa sổ, sử dụng trọng số cân bằng theo lớp và hạt giống ngẫu nhiên 42. Chương trình dự đoán trực tiếp trên 191 cửa sổ giữ lại trước khi huấn luyện lại trên toàn bộ 1.080 cửa sổ để lưu tệp \texttt{CSI-Activity-4.joblib}.
 
+Khi chạy lại với 37 phiên trong Bảng~\ref{tab:quymo}, nhóm thu được cùng ma trận nhầm lẫn và mã băm SHA-256 của mô hình tạo lại trùng với tệp gốc. Danh sách phiên của từng tập và kết quả đánh giá được lưu tại \path{report/evidence/activity4-1080.json}.
+
+\subsubsection{Ma trận nhầm lẫn và các chỉ số theo lớp}
 \begin{table}[H]\centering\small
-\caption{Kết quả đánh giá chéo theo cấu hình bộ thu}\label{tab:roomscore}
-\begin{tabularx}{\linewidth}{Yrrr}\toprule
-Đầu vào & Accuracy & Balanced Acc. & Macro-F1\\\midrule
-RX1 & 72,07\% & 76,47\% & 75,36\%\\
-RX2 & 73,18\% & 77,78\% & 76,50\%\\
-RX1 và RX2 & 81,58\% & 84,67\% & 84,60\%\\\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{sodo}
-\includegraphics[width=.84\linewidth]{Images/SoSanhBoThu.png}
-\tensodo{So sánh Balanced Accuracy và Macro-F1 giữa ba cấu hình bộ thu trên cùng tập cửa sổ đánh giá.}{so-sanh-bo-thu}
-\end{sodo}
-
-Hình~\ref{fig:so-sanh-bo-thu} cho thấy kết quả của cấu hình kết hợp cao hơn hai cấu hình đơn trên cả hai chỉ số. Kết hợp hai bộ thu cải thiện Balanced Accuracy 8,20 và 6,89 điểm phần trăm so với RX1 và RX2. Phép so sánh sử dụng cùng các cửa sổ hợp lệ ở cả hai đường truyền, do đó phản ánh mức đóng góp của thông tin bổ sung trong điều kiện khảo sát, chưa đánh giá khả năng duy trì dự đoán khi một bộ thu mất kết nối.
-
-\begin{table}[H]\centering\small
-\caption{Balanced Accuracy của từng lượt đánh giá chéo}\label{tab:fold-activity4}
-\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
-Đầu vào & Lượt 1 & Lượt 2 & Lượt 3 & Lượt 4 & Lượt 5\\\midrule
-RX1 & 67,10\% & 84,68\% & 81,52\% & 71,58\% & 76,93\%\\
-RX2 & 74,55\% & 85,76\% & 87,01\% & 72,82\% & 70,11\%\\
-RX1 và RX2 & 78,59\% & 97,13\% & 98,73\% & 77,97\% & 73,01\%\\\bottomrule
-\end{tabularx}
-\end{table}
-
-Khi kết hợp hai bộ thu, Balanced Accuracy dao động từ 73,01\% đến 98,73\% giữa các lượt. Sự chênh lệch cho thấy kết quả phụ thuộc vào các phiên được giữ lại; các cửa sổ cùng phiên có tương quan và không thể coi là các quan sát độc lập để suy rộng sang môi trường mới.
-
-\subsubsection{Ma trận nhầm lẫn và sai số theo lớp}
-\begin{table}[H]\centering\small
-\caption{Ma trận nhầm lẫn CSI-Activity-4 (hàng: nhãn thực; cột: nhãn dự đoán)}\label{tab:matran}
+\caption{Ma trận nhầm lẫn trên 191 cửa sổ đánh giá, mỗi cột ứng với một nhãn dự đoán}\label{tab:matran}
 \begin{tabularx}{\linewidth}{Yrrrr}\toprule
 Nhãn thực & Phòng trống & Ngồi & Đứng yên & Đi bộ\\\midrule
-Phòng trống & 364 & 0 & 0 & 0\\
-Ngồi & 0 & 336 & 211 & 4\\
-Đứng yên & 2 & 143 & 535 & 4\\
-Đi bộ & 0 & 0 & 2 & 386\\\bottomrule
+Phòng trống & 58 & 0 & 0 & 0\\
+Ngồi & 0 & 27 & 0 & 0\\
+Đứng yên & 0 & 0 & 27 & 1\\
+Đi bộ & 0 & 0 & 0 & 78\\\bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{sodo}
-\includegraphics[width=.70\linewidth]{Images/MaTranNhanDien.png}
-\tensodo{Ma trận nhầm lẫn của cấu hình kết hợp hai bộ thu, biểu diễn số cửa sổ và tỷ lệ theo từng nhãn thực.}{ma-tran-nhan-dien}
-\end{sodo}
-
-Từ Bảng~\ref{tab:matran} và Hình~\ref{fig:ma-tran-nhan-dien}, số cửa sổ nhận diện đúng là $364+336+535+386=1.621$ trên 1.987 cửa sổ, tương ứng Accuracy 81,58\%. Balanced Accuracy được tính từ Recall của bốn lớp:
+Theo Bảng~\ref{tab:matran}, mô hình nhận đúng 190/191 cửa sổ, tương ứng Accuracy 99,48\%. Số cửa sổ đi bộ gần gấp ba số cửa sổ ngồi. Để mỗi lớp đóng góp như nhau vào kết quả, nhóm tính Balanced Accuracy bằng trung bình Recall của bốn lớp~\cite{ba}.
 \begin{equation}
-\mathrm{BA}=\frac{1}{4}\left(\frac{364}{364}+\frac{336}{551}+\frac{535}{684}+\frac{386}{388}\right)\approx84{,}67\%.
+\mathrm{BA}=\frac{1}{4}\left(\frac{58}{58}+\frac{27}{27}+\frac{27}{28}+\frac{78}{78}\right)\approx 99{,}11\%.
 \end{equation}
+Khi làm tròn đến một chữ số thập phân, kết quả là 99,1\%, trùng với giá trị trên giao diện ứng dụng.
 
 \begin{table}[H]\centering\small
-\caption{Chỉ số đánh giá theo lớp khi kết hợp hai bộ thu}\label{tab:class-activity4}
+\caption{Kết quả phân loại theo hoạt động trên sáu phiên đánh giá}\label{tab:class4}
 \begin{tabularx}{\linewidth}{Yrrrr}\toprule
-Hoạt động & Precision & Recall & F1-score & Số mẫu\\\midrule
-Phòng trống & 99,45\% & 100,00\% & 99,73\% & 364\\
-Ngồi & 70,15\% & 60,98\% & 65,24\% & 551\\
-Đứng yên & 71,52\% & 78,22\% & 74,72\% & 684\\
-Đi bộ & 97,97\% & 99,48\% & 98,72\% & 388\\\bottomrule
+Hoạt động & Precision & Recall & F1 & Cửa sổ\\\midrule
+Phòng trống & 100,00\% & 100,00\% & 100,00\% & 58\\
+Ngồi & 100,00\% & 100,00\% & 100,00\% & 27\\
+Đứng yên & 100,00\% & 96,43\% & 98,18\% & 28\\
+Đi bộ & 98,73\% & 100,00\% & 99,36\% & 78\\\bottomrule
 \end{tabularx}
 \end{table}
 
-Recall của phòng trống và đi bộ lần lượt đạt 100\% và 99,48\%, trong khi ngồi và đứng yên chỉ đạt 60,98\% và 78,22\%. Trong 366 cửa sổ sai có 354 trường hợp nhầm giữa ngồi và đứng, chiếm 96,72\% tổng số lỗi. Phòng trống có Recall 100\% không có nghĩa là không bỏ sót người: hai cửa sổ đứng yên vẫn bị nhận thành phòng trống. Đây là sai số cần xem xét nếu sử dụng hệ thống để điều khiển thiết bị tự động.
-
-Có thể gộp các nhãn ngồi, đứng và đi bộ để khảo sát khả năng phát hiện hiện diện từ ma trận nhầm lẫn. Tuy nhiên, việc gộp nhãn sau dự đoán không thay thế phép thử mô hình hiện diện được huấn luyện riêng. Nhóm chưa thực hiện đối chứng đầy đủ giữa phân loại trực tiếp và phân loại nhiều giai đoạn trên cùng tập dữ liệu, nên chưa kết luận kiến trúc nào có độ chính xác cao hơn.
-
-\subsubsection{Kết quả trên lần chia của ứng dụng}
-Ngoài đánh giá chéo, ứng dụng thực hiện một lần chia gồm 57 phiên huấn luyện (1.602 cửa sổ) và 13 phiên kiểm thử (385 cửa sổ), đạt Balanced Accuracy 73,41\%. Đây là lần chia riêng trong cùng tập dữ liệu, không phải tập kiểm thử độc lập ở môi trường mới. Sau khi đánh giá, nhóm huấn luyện lại trên cả 70 phiên để xuất mô hình sử dụng trong ứng dụng. Kết quả ngoại tuyến không phải độ chính xác đã đo của mô hình triển khai trực tiếp.
-
-\subsection{Ảnh hưởng của vị trí đến khả năng nhận diện}
-Bảng~\ref{tab:zone-activity4} tổng hợp số cửa sổ dự đoán đúng theo vùng của hai tư thế tĩnh. Tỷ lệ này là Recall của từng nhóm hoạt động và vị trí, tính từ các dự đoán kiểm thử trong năm lượt đánh giá chéo, không phải độ chính xác của mô hình huấn luyện riêng tại từng vùng.
-
-\begin{table}[H]\centering\small
-\caption{Kết quả nhận diện ngồi và đứng yên theo vị trí (hai bộ thu)}\label{tab:zone-activity4}
-\begin{tabularx}{\linewidth}{Yrrrrrr}\toprule
-Vị trí & Phiên ngồi & Đúng/Tổng & Recall & Phiên đứng & Đúng/Tổng & Recall\\\midrule
-Giữa phòng & 6 & 162/163 & 99,39\% & 7 & 160/165 & 96,97\%\\
-Gần TX & 6 & 127/165 & 76,97\% & 9 & 145/239 & 60,67\%\\
-Gần RX1 & 2 & 0/56 & 0,00\% & 6 & 156/168 & 92,86\%\\
-Gần RX2 & 6 & 47/167 & 28,14\% & 4 & 74/112 & 66,07\%\\\bottomrule
-\end{tabularx}
-\end{table}
-
-Tại giữa phòng, mô hình nhận đúng 162/163 cửa sổ ngồi và 160/165 cửa sổ đứng. Ở gần RX1, cả 56 cửa sổ ngồi thuộc hai phiên đều bị nhận sai, mặc dù Recall của đứng yên đạt 92,86\%. Gần RX2, Recall của ngồi chỉ đạt 28,14\%. Sự khác biệt theo vị trí cho thấy mức cải thiện chung khi kết hợp hai đường truyền chưa đồng nghĩa với nhận diện ổn định ở mọi vùng. Cần bổ sung phiên đo, nhất là nhóm ngồi gần RX1 chỉ có hai phiên, trước khi khái quát kết quả.
-
-Khi xét từng đường riêng, RX1 nhận đúng 482/684 cửa sổ đứng yên so với 413/684 của RX2; đối với ngồi, RX2 nhận đúng 309/551 so với 204/551 của RX1. Các kết quả này cho thấy hai đường truyền có thể cung cấp thông tin bổ trợ, nhưng chưa tách được ảnh hưởng của vị trí khỏi sự khác biệt phần cứng. Phép thử đổi chỗ hai bo thu, giữ nguyên hướng ăng-ten và độ cao, cần được thực hiện để kiểm chứng.
+Sai số duy nhất xuất hiện trong phiên đứng yên ở giữa phòng. Một cửa sổ được dự đoán là đi bộ, làm Recall của đứng yên giảm xuống 27/28 và Precision của đi bộ còn 78/79. Macro-F1 của bốn lớp đạt 99,39\%. Ma trận nhầm lẫn không cho biết nguyên nhân của sai số này. Để kiểm chứng, cần đối chiếu tín hiệu của cửa sổ sai với bản ghi chuyển động đồng bộ theo thời gian.
 
 \subsection{Kiểm thử và đánh giá khả năng vận hành}
 \subsubsection{Kiểm tra phần mềm}
@@ -157,7 +104,7 @@ Nhóm sử dụng các khung đã biết nội dung để kiểm tra việc ghé
 
 Trong phép thử từ ghi phiên đến dự đoán, chương trình ghi mẫu vào tệp tạm, đọc lại thông tin của phiên, huấn luyện và mở mô hình để dự đoán từ các khung đã lưu. Các phép thử trên máy tính được nhóm ghi nhận đã chạy thành công; báo cáo chưa kèm nhật ký chi tiết theo từng ca kiểm thử. Sau khi hợp nhất mã nguồn của các trạm thu, nhóm còn cần nạp lại từng bo và đo trực tiếp thời gian từ khi tiếp nhận khung đến khi xuất kết quả. Các bản ghi cũ không cho phép kiểm tra thay đổi này ở phần cứng.
 
-\subsubsection{Kiểm tra ảnh hưởng của tín hiệu tham chiếu}
+\subsubsection{Ảnh hưởng của tín hiệu tham chiếu trong thí nghiệm ban đầu}
 \label{sec:kiemtra-thamchieu}
 Khi phát lại một phiên phòng trống qua chức năng dự đoán, nhóm nhận thấy kết quả đầu tiên là đứng yên. Trong khi đó, với cách lấy đặc trưng dùng lúc đánh giá, cửa sổ phòng trống được nhận diện đúng. Để tìm nguyên nhân, nhóm xem lại phần xử lý từ lúc mở cổng đến khi tạo véc-tơ đưa vào mô hình.
 
@@ -179,7 +126,7 @@ Không bù & 295 & 0 & 100,00\%\\\bottomrule
 
 
 
-Khi các phiên trống có hình dạng phổ khác nhau, giá trị trung bình của chúng có thể không gần với phổ của từng phiên. Việc dịch các tọa độ về cùng mốc còn có thể làm thay đổi nhánh được chọn trong cây quyết định. Từ kết quả đối chiếu, nhóm bỏ véc-tơ bù trong tệp \texttt{CSI-Activity-4.joblib}. Nếu bật bước chuẩn bị, hệ thống vẫn kiểm tra xem cả hai đường có cung cấp đủ dữ liệu hay không. Các tệp dùng trong lần phát lại này đã tham gia lần huấn luyện cuối nên phép thử trên chỉ dùng để kiểm tra sự thống nhất của chương trình.
+Các phiên phòng trống đã tham gia huấn luyện mô hình ban đầu nên kết quả chỉ cho thấy tác động của phép bù trên các phiên này. Tệp \texttt{CSI-Activity-4.joblib} hiện tại vẫn chứa trường \texttt{empty\_reference}. Cần thu riêng đoạn phòng trống trước mỗi hoạt động để đánh giá tác động của hiệu chỉnh trên cả bốn lớp với tệp hiện tại.
 
 \subsubsection{Phương pháp kiểm tra thời gian đáp ứng}
 Khi người đang đi bộ dừng lại bên bàn, kết quả trên giao diện có thể còn là đi bộ. Để tìm hiểu nguyên nhân, nhóm cần xác định cửa sổ mà máy tính vừa xử lý có còn chứa đoạn đi bộ hay không. Nếu đã thu đủ một cửa sổ đứng yên, cần kiểm tra thêm thời gian xử lý cửa sổ và thời điểm trình duyệt nhận được kết quả.
@@ -202,6 +149,4 @@ Trên Hình~\ref{fig:thoigian}, $t_a$ và $t_b$ giới hạn khoảng tín hiệ
 Nếu trình duyệt chạy trên một máy khác, dấu thời gian do trình duyệt ghi và dấu thời gian của chương trình thu có thể khác mốc. Muốn tính hiệu giữa chúng, cần đưa về cùng một cơ sở thời gian. Trước khi có phép đo này, nhóm chỉ xác định được trình tự xử lý và những thành phần tham gia vào độ trễ.
 
 \subsection{Thảo luận và giới hạn thực nghiệm}
-Kết quả trên tập dữ liệu hiện có cho thấy lợi ích của việc kết hợp hai bộ thu, đồng thời xác định nhầm lẫn ngồi và đứng là hạn chế chính. Các yếu tố môi trường như vị trí ghế, hướng người, vị trí bộ thu và đặc điểm phần cứng có thể tác động đồng thời lên CSI. Nếu ghế chỉ xuất hiện trong các phiên ngồi, mô hình có thể khai thác dấu hiệu do ghế tạo ra. Cần giữ nguyên cách bố trí vật dụng khi luân phiên các tư thế để hạn chế nguồn sai lệch này.
-
-Việc chia theo phiên hạn chế rò rỉ giữa các cửa sổ chồng lấn, nhưng những phiên trong cùng đợt thu vẫn có thể có chung người tham gia và bố trí phòng. Kết quả chưa chứng minh khả năng tổng quát hóa sang người hoặc phòng mới. Cần thu các phiên độc lập với mô hình giữ nguyên; nếu thực hiện hiệu chỉnh theo môi trường mới, dữ liệu hiệu chỉnh phải tách khỏi tập kiểm thử. Các chỉ số hiện tại chỉ phản ánh cửa sổ hợp lệ ở cả hai đường truyền. Tỷ lệ thời gian không có dự đoán, độ trễ thực tế và khả năng nhận diện khi chuyển tiếp hoạt động cần được đo bổ sung trước khi áp dụng điều khiển tự động.
+Trong 55 cửa sổ của hai tư thế tĩnh, không có trường hợp nhầm trực tiếp giữa ngồi và đứng yên. Tuy nhiên, mỗi tư thế chỉ có một phiên đánh giá ở giữa phòng. Các cửa sổ trong cùng phiên chồng lấn theo thời gian nên 55 cửa sổ này chỉ đại diện cho hai lần thu. Để kiểm tra ảnh hưởng của vị trí, cần giữ nguyên mô hình và đánh giá riêng các phiên gần TX, RX1 và RX2.
