@@ -97,6 +97,14 @@ lý, trực quan hóa và trích xuất đặc trưng, sau đó sử
 dụng mô hình Random Forest để phân loại bốn trạng thái 
 thường gặp trong phòng học: phòng trống, ngồi, đứng yên 
 và đi bộ.
+Từ các vấn đề trên, đề tài đặt ra ba câu hỏi nghiên cứu:
+\begin{enumerate}
+    \item Mô hình có phân biệt được bốn hoạt động trên các phiên thu không tham gia huấn luyện hay không?
+    \item Khi giữ nguyên phương pháp xử lý và phân chia phiên, sử dụng hai bộ thu có cải thiện kết quả so với sử dụng riêng RX1 hoặc RX2 hay không?
+    \item Kết quả nhận diện các tư thế ngồi và đứng yên thay đổi như thế nào khi phạm vi vị trí người tham gia được mở rộng?
+\end{enumerate}
+Các câu hỏi này được đối chiếu với kết quả thực nghiệm ở Chương~8; khả năng tổng quát hóa sang người hoặc môi trường mới được xem là hướng đánh giá của giai đoạn tiếp theo.
+
 \subsection{Mục tiêu đề tài}
 
 \subsubsection{Mục tiêu tổng quát}
@@ -187,7 +195,7 @@ tín hiệu và trạng thái hoạt động của con người.
 
 \subsubsection{Phạm vi nghiên cứu}
 
-Trong khuôn khổ đồ án chuyên ngành và điều kiện 
+Trong khuôn khổ Đồ án môn học Kỹ thuật Máy tính và điều kiện 
 thực nghiệm hiện có, phạm vi nghiên cứu được giới 
 hạn trên các phương diện sau:
 
@@ -219,33 +227,31 @@ hạn trên các phương diện sau:
     \label{tab:gioithieu-nhan}
 
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\linewidth}{
-        >{\raggedright\arraybackslash}p{0.27\linewidth}
-        X
-    }
-        \toprule
-        \textbf{Trạng thái} &
-        \textbf{Điều kiện ghi nhận} \\
-        \midrule
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|X|}
+
+        \hline
+\textbf{Trạng thái} &
+        \textbf{Điều kiện ghi nhận} \\\hline
+
 
         Phòng trống (\textit{Empty}) &
         Không có người trong vùng khảo sát trong 
-        suốt phiên thu dữ liệu. \\
+        suốt phiên thu dữ liệu. \\\hline
 
         Ngồi (\textit{Sitting}) &
         Người tham gia ngồi tại vị trí khảo sát 
         và duy trì tư thế trong thời gian ghi 
-        dữ liệu. \\
+        dữ liệu. \\\hline
 
         Đứng yên (\textit{Standing}) &
         Người tham gia đứng tại vị trí khảo sát, 
-        có thể thực hiện các cử động nhỏ tự nhiên. \\
+        có thể thực hiện các cử động nhỏ tự nhiên. \\\hline
 
         Đi bộ (\textit{Walking}) &
         Người tham gia di chuyển trong vùng khảo 
-        sát trong thời gian ghi dữ liệu. \\
+        sát trong thời gian ghi dữ liệu. \\\hline
 
-        \bottomrule
+
     \end{tabularx}
 \end{table}
 
@@ -284,94 +290,117 @@ Bảng~\ref{tab:ke-hoach}.
     \label{tab:ke-hoach}
     \renewcommand{\arraystretch}{1.4}
 
-    \begin{tabularx}{\linewidth}{
-        >{\centering\arraybackslash}p{0.08\linewidth}
-        >{\raggedright\arraybackslash}p{0.29\linewidth}
-        X
-    }
-        \toprule
-        \textbf{STT} &
+    \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{0.08\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|X|}
+
+        \hline
+\textbf{STT} &
         \textbf{Hạng mục công việc} &
-        \textbf{Nội dung triển khai} \\
-        \midrule
+        \textbf{Nội dung triển khai} \\\hline
+
 
         1 & Nghiên cứu cơ sở lý thuyết &
         Tìm hiểu nguyên lý CSI, các nền tảng thu thập
-        dữ liệu và phương pháp nhận diện hoạt động. \\
+        dữ liệu và phương pháp nhận diện hoạt động. \\\hline
 
         2 & Xây dựng hệ thống thu CSI &
         Hiện thực hệ thống với một bộ phát và một
         bộ thu ESP32; xây dựng phần mềm tiếp nhận
-        và lưu trữ dữ liệu. \\
+        và lưu trữ dữ liệu. \\\hline
 
         3 & Thu thập và xử lý dữ liệu &
         Xây dựng tập dữ liệu thực nghiệm, khảo sát
         đặc điểm tín hiệu, tiền xử lý và trích xuất
-        đặc trưng CSI. \\
+        đặc trưng CSI. \\\hline
 
         4 & Xây dựng mô hình nhận diện &
         Huấn luyện mô hình, tích hợp chức năng
         nhận diện trực tiếp và đánh giá kết quả
-        với cấu hình một bộ thu. \\
+        với cấu hình một bộ thu. \\\hline
 
         5 & Mở rộng hệ thống &
         Bổ sung bộ thu thứ hai, điều chỉnh quy trình
         thu thập, căn chỉnh và kết hợp đặc trưng
-        từ hai đường truyền Wi-Fi. \\
+        từ hai đường truyền Wi-Fi. \\\hline
 
         6 & Hoàn thiện và đánh giá hệ thống &
         Huấn luyện lại mô hình, so sánh các cấu hình
         thu và phân tích ảnh hưởng của vị trí đến
-        kết quả nhận diện. \\
+        kết quả nhận diện. \\\hline
 
         7 & Tổng kết Giai đoạn 1 &
         Tổng hợp kết quả thực nghiệm, hoàn thiện
         báo cáo và xác định hướng phát triển cho
-        giai đoạn tiếp theo. \\
+        giai đoạn tiếp theo. \\\hline
 
-        \bottomrule
+
     \end{tabularx}
 \end{table}
 \subsubsection{Phân công nhiệm vụ}
 
-Trong quá trình thực hiện đồ án, các hạng mục công việc
-được phân chia giữa hai thành viên, kết hợp với sự
-phối hợp trong quá trình nghiên cứu, triển khai và
-đánh giá hệ thống. Nội dung phân công được trình bày
-trong Bảng~\ref{tab:phan-cong}.
+Trong quá trình thực hiện Giai đoạn 1, các thành viên
+được phân công phụ trách những nội dung nghiên cứu và
+hiện thực khác nhau, đồng thời phối hợp trong quá trình
+thu thập dữ liệu, thực nghiệm và đánh giá hệ thống.
+Nội dung phân công được trình bày trong
+Bảng~\ref{tab:phan-cong}.
 
 \begin{table}[H]
     \centering
-    \caption{Phân công nhiệm vụ của các thành viên}
+    \caption{Phân công nhiệm vụ thực hiện Giai đoạn 1}
     \label{tab:phan-cong}
     \renewcommand{\arraystretch}{1.4}
 
-    \begin{tabularx}{\linewidth}{
-        c
-        >{\raggedright\arraybackslash}p{0.29\linewidth}
-        c
-        X
-    }
-        \toprule
-        \textbf{STT} &
-        \textbf{Họ và tên} &
-        \textbf{MSSV} &
-        \textbf{Nội dung phụ trách} \\
-        \midrule
+    \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{0.05\linewidth}|>{\raggedright\arraybackslash}p{0.23\linewidth}|X|}
 
-        1 & Nguyễn Minh Trí & 2313602 & \\
+        \hline
+\textbf{STT} &
+        \textbf{Thành viên} &
+        \textbf{Nội dung phụ trách} \\\hline
 
-        2 & Vòng Lương Thái Tuấn & 2313767 & \\
 
-        \midrule
+        1 &
+        Nguyễn Minh Trí\newline
+        (2313602) &
+        -- Nghiên cứu cơ chế thu nhận CSI trên nền tảng ESP32.\newline
+        -- Khảo sát cấu hình ESP32 kết hợp bộ định tuyến
+        Wi-Fi và cấu hình sử dụng hai ESP32.\newline
+        -- Phát triển firmware cho thiết bị phát và thu CSI.\newline
+        -- Hiện thực quy trình thu thập, tiền xử lý
+        và trích xuất đặc trưng.\newline
+        -- Huấn luyện mô hình Random Forest
+        và tích hợp hệ thống nhận diện hoạt động.
+        \\\hline
 
-        \multicolumn{3}{c}{Công việc thực hiện chung}
-        & \\
 
-        \bottomrule
+
+        2 &
+        Vòng Lương Thái Tuấn\newline
+        (2313767) &
+        -- Nghiên cứu nguyên lý OFDM và mô hình
+        kênh truyền vô tuyến đa đường.\newline
+        -- Khảo sát ảnh hưởng của hoạt động con người
+        đến đặc tính kênh truyền.\newline
+        -- Thiết lập và thử nghiệm cấu hình ba ESP32
+        gồm một bộ phát và hai bộ thu.\newline
+        -- Khảo sát phương án khai thác thông tin
+        từ nhiều đường truyền Wi-Fi.\newline
+        -- Nghiên cứu và đề xuất sử dụng thuật toán
+        Random Forest cho bài toán nhận diện hoạt động.
+        \\\hline
+
+
+
+        \multicolumn{2}{|c|}{\textbf{Công việc chung}} &
+        -- Xác định mục tiêu, yêu cầu và phạm vi đề tài.\newline
+        -- Thu thập và gán nhãn dữ liệu thực nghiệm.\newline
+        -- Kiểm thử, đánh giá và thảo luận kết quả.\newline
+        -- Biên soạn và hoàn thiện báo cáo.\newline
+        -- Xây dựng kế hoạch phát triển Giai đoạn 2.\newline
+        \\\hline
+
+
     \end{tabularx}
 \end{table}
-
 \subsection{Cấu trúc báo cáo}
 
 Báo cáo được tổ chức thành chín chương, trình bày
@@ -388,12 +417,11 @@ Nội dung của từng chương như sau:
     \item[--] \textbf{Chương 2 -- Cơ sở lý thuyết và công nghệ:}
     Trình bày các kiến thức nền tảng về truyền thông
     không dây, thông tin trạng thái kênh truyền, xử lý
-    tín hiệu, học máy và các nghiên cứu liên quan.
+    tín hiệu và học máy.
 
-    \item[--] \textbf{Chương 3 -- Phân tích yêu cầu hệ thống:}
+    \item[--] \textbf{Chương 3 -- Phân tích và lựa chọn giải pháp hiện thực:}
     Xác định các yêu cầu chức năng, phi chức năng,
-    phân tích các phương án kỹ thuật và biện luận
-    lựa chọn giải pháp.
+    tổng hợp nghiên cứu liên quan, phân tích các phương án kỹ thuật và biện luận lựa chọn giải pháp.
 
     \item[--] \textbf{Chương 4 -- Đặc tả các trường hợp sử dụng:}
     Mô tả các trường hợp sử dụng của hệ thống trong
@@ -404,7 +432,7 @@ Nội dung của từng chương như sau:
     Trình bày kiến trúc tổng thể, tổ chức phần mềm,
     thiết kế dữ liệu và thiết kế bộ phân loại.
 
-    \item[--] \textbf{Chương 6 -- Hiện thực:}
+    \item[--] \textbf{Chương 6 -- Hiện thực hệ thống:}
     Trình bày quá trình hiện thực chương trình trên
     ESP32, phần mềm xử lý dữ liệu trên máy tính
     và chức năng nhận diện hoạt động.
