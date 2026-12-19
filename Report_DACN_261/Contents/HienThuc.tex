@@ -5,11 +5,12 @@ Nhóm sử dụng ba bo mạch ESP32. Một bo được cấu hình làm điểm
 
 \begin{table}[htbp]\centering
 \caption{Cấu hình mạng của các thiết bị trong hệ thống}
-\begin{tabularx}{\linewidth}{llY}\toprule
-Thiết bị & Địa chỉ IP & Chức năng\\\midrule
-TX & 192.168.4.1 & Tạo mạng Wi-Fi trên kênh 6 và gửi gói UDP.\\
-RX1 & 192.168.4.2 & Nhận gói tại cổng 3333, gửi CSI qua cổng nối tiếp của RX1.\\
-RX2 & 192.168.4.3 & Nhận gói tại cổng 3333, gửi CSI qua cổng nối tiếp của RX2.\\\bottomrule
+\begin{tabularx}{\linewidth}{|c|c|Y|}
+\hline
+\textbf{Thiết bị} & \textbf{Địa chỉ IP} & \textbf{Chức năng}\\\hline
+TX & 192.168.4.1 & Tạo mạng Wi-Fi trên kênh 6 và gửi gói UDP.\\\hline
+RX1 & 192.168.4.2 & Nhận gói tại cổng 3333, gửi CSI qua cổng nối tiếp của RX1.\\\hline
+RX2 & 192.168.4.3 & Nhận gói tại cổng 3333, gửi CSI qua cổng nối tiếp của RX2.\\\hline
 \end{tabularx}
 \end{table}
 
@@ -27,14 +28,14 @@ Trong hàm tiếp nhận, nhóm kiểm tra khung HT20, không sử dụng mã kh
 \draw[dashed](0,3)--(0,1.6);\draw[dashed](6,3)--(12,1.6);
 \foreach \x/\s in {0/$Q_0$,2/$I_0$,4/$Q_1$,6/$I_1$,8/$\cdots$,10/$I_{63}$}{
 \draw(\x,.6)rectangle++(2,1)node[midway]{\s};}
-\draw[<->](0,.3)--node[below]{Phần đầu có thể không hợp lệ}(8,.3);
+\draw[<->](0,.3)--node[below,font=\footnotesize]{Bốn byte đầu có thể không hợp lệ}(8,.3);
 \end{tikzpicture}
 \tensodo{Bố cục trường huấn luyện và thứ tự byte trong phần LLTF sử dụng ở đồ án.}{lltf}
 \end{sodo}
 
 Dữ liệu CSI được biểu diễn bằng các cặp byte có dấu 8 bit theo thứ tự phần ảo $Q_k$ và phần thực $I_k$. Trên máy tính, mỗi cặp được chuyển sang kiểu số thực trước khi tính biên độ $A_k=\sqrt{I_k^2+Q_k^2}$ nhằm tránh tràn số khi bình phương. Cờ \texttt{first\_word\_invalid} cho biết bốn byte đầu của bộ đệm có thể không hợp lệ; firmware vẫn giữ cờ này trong bản ghi để phục vụ kiểm tra.
 
-Phần LLTF gồm 64 vị trí hệ số phức. Theo thứ tự lưu của ESP32, các chỉ số từ 0 đến 31 thuộc nhóm tần số không âm, các chỉ số còn lại thuộc nhóm tần số âm. Sau khi loại thành phần một chiều, các vị trí bảo vệ và các vị trí có thể bị ảnh hưởng bởi bốn byte đầu, chương trình giữ chỉ số từ 2 đến 26 và từ 38 đến 63, tương ứng $25+26=51$ giá trị biên độ trên mỗi khung. Vì vậy, 256 byte CSI nhận từ trình điều khiển không đồng nghĩa với 256 sóng mang con.
+Phần LLTF gồm 64 vị trí hệ số phức. Theo thứ tự lưu của ESP32, các chỉ số từ 0 đến 31 thuộc nhóm tần số không âm, các chỉ số còn lại thuộc nhóm tần số âm. Sau khi loại thành phần một chiều, các vị trí bảo vệ và các vị trí có thể bị ảnh hưởng bởi bốn byte đầu, chương trình giữ chỉ số từ 2 đến 26 và từ 38 đến 63, tương ứng $25+26=51$ giá trị biên độ trên mỗi khung. Vì vậy, 256 byte CSI nhận từ trình điều khiển không đồng nghĩa với 256 sóng mang con. Chỉ số này được định nghĩa tại biến \texttt{ACTIVE} trong \path{har/pipeline.py}; hàm \texttt{amplitudes} chọn 51 cặp byte $Q,I$ rồi chuyển sang số thực để tính biên độ.
 
 \subsubsection{Truyền dữ liệu qua cổng nối tiếp}
 Chương trình tạo hàng đợi có sức chứa 32 bản ghi. Hàm \texttt{xQueueSend} được gọi với thời gian chờ bằng không. Tác vụ gửi sử dụng \texttt{xQueueReceive} để đợi khi chưa có mẫu. Sau khi lấy ra một phần tử, tác vụ ghi tiền tố \texttt{CSI1}, mã bộ thu, mã lần khởi động, số thứ tự, thời điểm, RSSI, kênh, cờ phần đầu, bộ đếm bỏ mẫu và dãy ký tự thập lục phân biểu diễn LLTF.
@@ -56,47 +57,66 @@ Máy tính tạo lưới thời gian có bước 40~ms, sử dụng thời đi�
 \subsubsection{Tạo cửa sổ và nội suy dữ liệu}
 \begin{table}[htbp]\centering
 \caption{Các thông số dùng khi tạo cửa sổ tín hiệu}\label{tab:cua-so}
-\begin{tabularx}{\linewidth}{Yl}\toprule
-Thông số & Giá trị\\\midrule
-Tần số lấy mẫu danh định của từng đường & 25 Hz\\
-Chiều dài cửa sổ & 50 mẫu, tương ứng 2 giây\\
-Bước dịch cửa sổ & 25 mẫu, tương ứng 1 giây\\
-Số vị trí tối thiểu có mẫu thực đo trên mỗi đường & 40\\
-Số vị trí thiếu liên tiếp tối đa & 4\\
-Khoảng chờ sự kiện đến muộn trong bộ tạo cửa sổ & 200 ms\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|c|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị}\\\hline
+Tần số lấy mẫu danh định của từng đường & 25 Hz\\\hline
+Chiều dài cửa sổ & 50 mẫu, tương ứng 2 giây\\\hline
+Bước dịch cửa sổ & 25 mẫu, tương ứng 1 giây\\\hline
+Số vị trí tối thiểu có mẫu thực đo trên mỗi đường & 40\\\hline
+Số vị trí thiếu liên tiếp tối đa & 4\\\hline
+Khoảng chờ sự kiện đến muộn trong bộ tạo cửa sổ & 200 ms\\\hline
 \end{tabularx}
 \end{table}
 
-Cửa sổ chỉ được sử dụng khi mỗi bộ thu đáp ứng đồng thời số mẫu thực đo tối thiểu và giới hạn thiếu mẫu liên tiếp ở Bảng~\ref{tab:cua-so}. Các vị trí thiếu hợp lệ trong cửa sổ được nội suy từ các mẫu lân cận; ở hai biên, chương trình sử dụng giá trị gần nhất. Các thống kê RSSI chỉ được tính trên khung thực đo.
+Cửa sổ chỉ được sử dụng khi mỗi bộ thu đáp ứng đồng thời số mẫu thực đo tối thiểu và giới hạn thiếu mẫu liên tiếp ở Bảng~\ref{tab:cua-so}. Các vị trí thiếu hợp lệ trong cửa sổ được nội suy từ các mẫu lân cận; ở hai biên, chương trình sử dụng giá trị gần nhất. Các thống kê RSSI chỉ được tính trên khung thực đo. Ví dụ, với hai mẫu thực đo tại $t=0$ và $80$~ms, có biên độ lần lượt là 10 và 14, vị trí thiếu tại $40$~ms được nội suy thành 12. Giá trị này chỉ là ước lượng phục vụ căn chỉnh dữ liệu, không phải phép đo mới. Bộ tạo cửa sổ cũng loại trường hợp khác kênh hoặc thay mã khởi động trong cùng cửa sổ.
 
 \subsubsection{Trích xuất và kết hợp đặc trưng}
-Sau khi nội suy, ma trận biên độ của từng bộ thu có 50 hàng và 51 cột. Lấy hiệu hai hàng liên tiếp rồi lấy trị tuyệt đối thu được ma trận gồm 49 hàng. Nhóm lấy trung bình theo từng hàng của ma trận sai phân để có chuỗi mô tả chuyển động. Nếu lấy trung bình theo từng cột, nhóm xác định được mức biến thiên riêng trên từng sóng mang.
+Sau khi nội suy, mỗi bộ thu $r$ có ma trận biên độ $\mathbf A^{(r)}\in\mathbb{R}^{50\times51}$. Với chỉ số thời gian $n=1,\ldots,49$ và sóng mang $k=1,\ldots,51$, độ biến thiên tuyệt đối giữa hai mẫu liên tiếp được xác định bởi
+\begin{equation}
+\Delta^{(r)}_{n,k}=|A^{(r)}_{n,k}-A^{(r)}_{n-1,k}|.
+\end{equation}
+Trung bình mỗi cột của $\Delta^{(r)}$ cho 51 đặc trưng sai phân theo sóng mang; trung bình mỗi hàng tạo chuỗi biến thiên chung của bộ thu:
+\begin{equation}
+m_r[n]=\frac{1}{51}\sum_{k=1}^{51}\Delta^{(r)}_{n,k}.
+\end{equation}
+Hai thống kê của chuỗi $m_r$ là trung bình và độ lệch chuẩn. Cùng với hai thống kê RSSI, 51 trung bình biên độ, 51 độ lệch chuẩn biên độ và 51 trung bình sai phân, mỗi RX có $2+2+3\times51=157$ đặc trưng. Hai chuỗi biến thiên được kết hợp bằng hệ số tương quan Pearson
+\begin{equation}
+\rho=\frac{\sum_{n=1}^{49}(m_1[n]-\bar m_1)(m_2[n]-\bar m_2)}
+{\sqrt{\sum_{n=1}^{49}(m_1[n]-\bar m_1)^2}\sqrt{\sum_{n=1}^{49}(m_2[n]-\bar m_2)^2}}.
+\end{equation}
+Nếu độ lệch chuẩn của một chuỗi không vượt quá $10^{-12}$, chương trình đặt $\rho=0$ để tránh phép chia không xác định. Hệ số này mô tả sự tương quan biến thiên trên lưới thời gian chung, không phải tương quan pha vô tuyến. Véc-tơ đầu vào của mô hình có $157+157+1=315$ phần tử, rút từ $2\times50\times51=5.100$ giá trị biên độ và thông tin RSSI.
 
 \begin{table}[htbp]\centering
 \caption{Thành phần véc-tơ đặc trưng của CSI-Activity-4}\label{tab:dactrung}
-\begin{tabularx}{\linewidth}{Yr}\toprule
-Đặc trưng & Số phần tử\\\midrule
-Trung bình và độ lệch chuẩn RSSI của một bộ thu & 2\\
-Trung bình và độ lệch chuẩn của chuỗi chuyển động & 2\\
-Trung bình biên độ từng sóng mang & 51\\
-Độ lệch chuẩn biên độ từng sóng mang & 51\\
-Trung bình trị tuyệt đối sai phân trên từng sóng mang & 51\\\midrule
-Tổng số phần tử của một bộ thu & 157\\
-Ghép hai bộ thu và bổ sung hệ số tương quan & 315\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|c|}
+\hline
+\textbf{Đặc trưng} & \textbf{Số phần tử}\\\hline
+Trung bình và độ lệch chuẩn RSSI của một bộ thu & 2\\\hline
+Trung bình và độ lệch chuẩn của chuỗi chuyển động & 2\\\hline
+Trung bình biên độ từng sóng mang & 51\\\hline
+Độ lệch chuẩn biên độ từng sóng mang & 51\\\hline
+Trung bình trị tuyệt đối sai phân trên từng sóng mang & 51\\\hline
+Tổng số phần tử của một bộ thu & 157\\\hline
+Ghép hai bộ thu và bổ sung hệ số tương quan & 315\\\hline
 \end{tabularx}
 \end{table}
+
+Các phép tính trên nằm trong phương thức \texttt{Windowing.features} của \path{har/pipeline.py}. Cả huấn luyện và dự đoán sử dụng cùng cách tạo cửa sổ và trích đặc trưng, nhằm bảo đảm ý nghĩa và thứ tự các tọa độ đầu vào không thay đổi.
 
 \subsection{Hiện thực mô hình nhận diện hoạt động}
 \subsubsection{Huấn luyện và lưu mô hình}
 Mô hình chính của đồ án được đặt tên là \texttt{CSI-Activity-4}. Nhóm sử dụng Random Forest gồm 200 cây, điều chỉnh trọng số lớp theo tần suất xuất hiện trong tập học và đặt hạt giống ngẫu nhiên bằng 42. Chương trình chọn các tệp có nhãn phòng trống, ngồi, đứng yên và đi bộ ngay từ lúc đọc đầu phiên. Những phiên nhảy đã thu trước đây không tham gia huấn luyện và đánh giá mô hình này.
 
-Khi thay đổi cấu hình đầu vào, chương trình sử dụng khối đặc trưng tương ứng trong Bảng~\ref{tab:dactrung}. Mô hình được lưu cùng thông tin cấu hình để kiểm tra tính tương thích khi nạp lại. Kết quả đánh giá các cấu hình và quy trình chia dữ liệu được trình bày tại Mục~\ref{sec:thucnghiem}.
+Hàm \texttt{train} gom đặc trưng theo các phiên của từng lớp, xáo trộn danh sách bằng hạt giống 42 và giữ lại $\max(1,\lfloor n_c/5\rfloor)$ phiên kiểm thử với $n_c$ là số phiên của lớp đang xét. Với số phiên theo bốn lớp lần lượt là 9, 6, 7 và 15, số phiên giữ lại tương ứng là 1, 1, 1 và 3, tổng cộng 6 phiên. Còn lại 31 phiên được sử dụng để huấn luyện trong lần đánh giá. Sau khi tính các chỉ số trên tập giữ lại, hàm huấn luyện lại trên toàn bộ các phiên đã chọn để lưu mô hình phục vụ triển khai. Vì vậy, điểm đánh giá phản ánh mô hình trước lần huấn luyện lại.
+
+Khi thay đổi cấu hình đầu vào, chương trình sử dụng khối đặc trưng tương ứng trong Bảng~\ref{tab:dactrung}. Mô hình được lưu cùng thông tin cấu hình để kiểm tra tính tương thích khi nạp lại. Hàm \texttt{train} tại \path{har/training.py} đảm nhiệm chia phiên, huấn luyện và lưu mô hình; \path{har/prediction.py} đảm nhiệm nạp mô hình và xử lý dự đoán. Kết quả đánh giá các cấu hình và quy trình chia dữ liệu được trình bày tại Mục~\ref{sec:thucnghiem}.
 
 \subsubsection{Nhận diện trực tiếp và giao diện người dùng}
 Giao diện có các mục quan sát tín hiệu CSI trực tiếp, thu dữ liệu, huấn luyện và dự đoán trực tiếp. Ở chế độ quan sát, khi chọn RX1 hoặc RX2, người thực hiện xem biên độ từng sóng mang và thông tin tín hiệu của bộ thu tương ứng. Khi chuyển sang dự đoán, chương trình lấy dữ liệu của cả hai bộ thu, kể cả khi trước đó người sử dụng chỉ xem đồ thị của một bộ thu.
 
 \begin{sodo}
-\begin{tikzpicture}[node distance=7mm]
+\begin{tikzpicture}[node distance=5mm]
 \node[kh](a){Đọc mô hình và kiểm tra cách biểu diễn đặc trưng};
 \node[kh,below=of a](b){Tiếp nhận dữ liệu từ các cổng};
 \node[draw,diamond,aspect=3,align=center,font=\small,below=of b](c){Cửa sổ hợp lệ?};
@@ -111,4 +131,4 @@ Giao diện có các mục quan sát tín hiệu CSI trực tiếp, thu dữ li�
 \tensodo{Quá trình xử lý liên tiếp các cửa sổ trong chế độ dự đoán.}{live}
 \end{sodo}
 
-Chương trình tạo cửa sổ và trích xuất đặc trưng theo cùng quy trình khi huấn luyện. Nếu bật hiệu chỉnh, chương trình so sánh tín hiệu phòng trống vừa đo với véc-tơ tham chiếu lưu trong \texttt{CSI-Activity-4.joblib} để bù RSSI trung bình và biên độ trung bình của từng sóng mang. Khi tắt hiệu chỉnh, bộ phân loại nhận trực tiếp các đặc trưng đã trích xuất. Mục~\ref{sec:kiemtra-thamchieu} trình bày phép thử với mô hình ban đầu.
+Chương trình tạo cửa sổ và trích xuất đặc trưng theo cùng quy trình khi huấn luyện. Khi bật chế độ chuẩn bị, hàm \texttt{live\_predictions} thu dữ liệu phòng trống trong 8 giây. Nếu gói mô hình có trường \texttt{empty\_reference}, chương trình sử dụng chênh lệch giữa tham chiếu và dữ liệu vừa đo để bù RSSI trung bình và biên độ trung bình từng sóng mang. Nếu không có trường này, độ bù bằng không. Khi tắt chế độ chuẩn bị, bộ phân loại nhận trực tiếp các đặc trưng đã trích xuất. Mục~\ref{sec:kiemtra-thamchieu} trình bày phép thử với mô hình ban đầu.

@@ -1,10 +1,9 @@
 \section{Phân tích và thiết kế hệ thống}
-\addtocontents{lof}{\protect\newpage}
 \subsection{Kiến trúc tổng thể}
 Từ các phương án đã phân tích, nhóm thiết kế hệ thống gồm khối phát Wi-Fi, khối thu CSI và khối xử lý trên máy tính. Giữa khối phát và khối thu, các khung Wi-Fi tạo điều kiện để máy thu ước lượng kênh. Giữa khối thu và máy tính, các đường nối tiếp chuyển thông tin đã đo được về chương trình xử lý.
 
 \begin{sodo}
-\begin{tikzpicture}
+\begin{tikzpicture}[scale=.92,transform shape]
 \node[kh](tx)at(0,0){ESP32 phát Wi-Fi\\Điểm truy cập};
 \node[kh](l)at(-3.5,-2){ESP32 thu CSI\\RX1};
 \node[kh](r)at(3.5,-2){ESP32 thu CSI\\RX2};
@@ -107,15 +106,16 @@ Phần mềm sử dụng một bộ đệm riêng cho mỗi cổng. Các byte m�
 \subsubsection{Phân chia công việc trên máy tính}
 \begin{table}[htbp]\centering
 \caption{Các thành phần xử lý dữ liệu trong chương trình trên máy tính}\label{tab:module}
-\begin{tabularx}{\linewidth}{lY}\toprule
-Thành phần & Công việc thực hiện\\\midrule
-\path{serial_link.py} & Đọc các cổng, ghép dòng và đối chiếu mã bộ thu.\\
-\path{protocol.py} & Kiểm tra và giải mã cấu trúc khung được lưu.\\
-\path{sessions.py} & Ghi, đọc thông tin phiên và các mẫu theo thứ tự thời gian.\\
-\path{pipeline.py} & Ghép thời gian, tính biên độ và trích đặc trưng.\\
-\path{training.py} & Huấn luyện, đánh giá và lưu bộ phân loại.\\
-\path{prediction.py} & Kiểm tra mô hình, xử lý mốc tham chiếu và nhận diện hoạt động.\\
-\path{web.py} & Tiếp nhận yêu cầu từ giao diện và quản lý công việc đang chạy.\\\bottomrule
+\begin{tabularx}{\linewidth}{|l|Y|}
+\hline
+\textbf{Thành phần} & \textbf{Công việc thực hiện}\\\hline
+\path{serial_link.py} & Đọc các cổng, ghép dòng và đối chiếu mã bộ thu.\\\hline
+\path{protocol.py} & Kiểm tra và giải mã cấu trúc khung được lưu.\\\hline
+\path{sessions.py} & Ghi, đọc thông tin phiên và các mẫu theo thứ tự thời gian.\\\hline
+\path{pipeline.py} & Ghép thời gian, tính biên độ và trích đặc trưng.\\\hline
+\path{training.py} & Huấn luyện, đánh giá và lưu bộ phân loại.\\\hline
+\path{prediction.py} & Kiểm tra mô hình, xử lý mốc tham chiếu và nhận diện hoạt động.\\\hline
+\path{web.py} & Tiếp nhận yêu cầu từ giao diện và quản lý công việc đang chạy.\\\hline
 \end{tabularx}
 \end{table}
 
@@ -163,14 +163,15 @@ Trong một phiên, mã thiết bị xác định đường truyền, còn mã l
 
 \begin{table}[htbp]\centering
 \caption{Thông tin được giữ lại từ một lần thu CSI}
-\begin{tabularx}{\linewidth}{p{4.3cm}Y}\toprule
-Trường thông tin & Mục đích sử dụng\\\midrule
-Mã thiết bị, mã lần khởi động & Nhận biết nguồn và khoảng hoạt động liên tục của thiết bị.\\
-Số thứ tự, thời điểm tại bộ thu & Đối chiếu những mẫu liên tiếp trên cùng một đường.\\
-Thời điểm tại máy tính & Xếp các mẫu của từng thiết bị lên cùng hệ trục thời gian.\\
-Kênh, RSSI và cờ phần đầu & Kiểm tra điều kiện thu và đặc điểm của khung.\\
-Các cặp thành phần phức & Dựng lại biên độ theo sóng mang hoặc khảo sát pha.\\
-Số mẫu bỏ tại hàng đợi & Phát hiện khi tác vụ gửi không lấy mẫu ra kịp.\\\bottomrule
+\begin{tabularx}{\linewidth}{|p{4.3cm}|Y|}
+\hline
+\textbf{Trường thông tin} & \textbf{Mục đích sử dụng}\\\hline
+Mã thiết bị, mã lần khởi động & Nhận biết nguồn và khoảng hoạt động liên tục của thiết bị.\\\hline
+Số thứ tự, thời điểm tại bộ thu & Đối chiếu những mẫu liên tiếp trên cùng một đường.\\\hline
+Thời điểm tại máy tính & Xếp các mẫu của từng thiết bị lên cùng hệ trục thời gian.\\\hline
+Kênh, RSSI và cờ phần đầu & Kiểm tra điều kiện thu và đặc điểm của khung.\\\hline
+Các cặp thành phần phức & Dựng lại biên độ theo sóng mang hoặc khảo sát pha.\\\hline
+Số mẫu bỏ tại hàng đợi & Phát hiện khi tác vụ gửi không lấy mẫu ra kịp.\\\hline
 \end{tabularx}
 \end{table}
 
@@ -187,6 +188,8 @@ Hoạt động và vùng khảo sát được chọn một lần cho cả phiên
 \end{tikzpicture}
 \tensodo{Tổ chức thông tin của một phiên thu nối tiếp.}{session}
 \end{sodo}
+
+Tệp phiên sử dụng định dạng JSON Lines, trong đó mỗi dòng là một đối tượng hoặc mảng JSON. Hàm ghi tại \path{har/sessions.py} lưu thông tin phiên trước, sau đó ghi từng mẫu dưới dạng mảng gồm thời điểm máy tính nhận bản ghi, dấu thời gian được chuyển kèm, khung CSI mã hóa hệ thập lục phân và số mẫu bị bỏ tại hàng đợi. Dòng cuối chứa trường \texttt{end\_us}. Nhãn hoạt động và vùng khảo sát được dùng khi tổ chức thí nghiệm; với bài toán phân loại hoạt động, vị trí không được đưa trực tiếp vào véc-tơ đặc trưng.
 
 \subsection{Thiết kế bộ phân loại}
 Ở giai đoạn khảo sát trên đường truyền đơn, nhóm tách việc phát hiện có người và việc phân biệt đứng yên với đi bộ thành các quyết định nối tiếp. Khi bổ sung tư thế ngồi, trường hợp một người ngồi yên bị xác định là phòng trống ở bước đầu sẽ không còn cơ hội được xét ở bước phân biệt tư thế. Để có thể xem xét đồng thời các dấu hiệu của phòng trống và những tư thế ít chuyển động, nhóm xây dựng bộ phân loại trực tiếp các hoạt động đã chọn.
@@ -207,6 +210,8 @@ Hoạt động và vùng khảo sát được chọn một lần cho cả phiên
 \end{tikzpicture}
 \tensodo{Kết hợp thông tin của từng đường truyền trước khi phân loại.}{fusion}
 \end{sodo}
+
+Hai bộ thu tạo hai liên kết SISO độc lập. Mỗi bộ có chuỗi biên độ riêng theo sóng mang và thời gian. Trước khi tính tương quan, chương trình căn dữ liệu lên lưới thời gian máy tính để các chỉ số mẫu tương ứng cùng khoảng quan sát. Đây là căn chỉnh theo khoảng thời gian nhận dữ liệu; không yêu cầu hai bộ thu ghi nhận cùng một khung vô tuyến hay duy trì đồng bộ pha.
 
 Gọi $m_r[n]$ là trung bình trị tuyệt đối của sai phân biên độ giữa hai lần đo liên tiếp trên các sóng mang của bộ thu $r$. Ngoài đặc trưng được tính riêng ở mỗi bộ thu, nhóm xét hệ số tương quan giữa hai chuỗi $m_1$ và $m_2$
 \begin{equation}
@@ -245,13 +250,14 @@ Khi người thực hiện nhấn dừng, chương trình đặt cờ báo dừn
 
 \begin{table}[htbp]\centering
 \caption{Các tình huống ngoại lệ cần kiểm tra}
-\begin{tabularx}{\linewidth}{lX}\toprule
-Tình huống & Yêu cầu xử lý\\\midrule
-Tệp không tồn tại & Thông báo tên tệp không mở được.\\
-Dữ liệu thiếu hoặc sai định dạng & Không coi mẫu lỗi là mẫu hợp lệ.\\
-Mô hình không tương thích & Từ chối sử dụng phiên bản không phù hợp.\\
-Mất kết nối & Hiển thị trạng thái không có dữ liệu mới.\\
-Thiết bị khởi động lại & Loại cửa sổ chứa mẫu thuộc các lần khởi động khác nhau.\\\bottomrule
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+\textbf{Tình huống} & \textbf{Yêu cầu xử lý}\\\hline
+Tệp không tồn tại & Thông báo tên tệp không mở được.\\\hline
+Dữ liệu thiếu hoặc sai định dạng & Không coi mẫu lỗi là mẫu hợp lệ.\\\hline
+Mô hình không tương thích & Từ chối sử dụng phiên bản không phù hợp.\\\hline
+Mất kết nối & Hiển thị trạng thái không có dữ liệu mới.\\\hline
+Thiết bị khởi động lại & Loại cửa sổ chứa mẫu thuộc các lần khởi động khác nhau.\\\hline
 \end{tabularx}
 \end{table}
 

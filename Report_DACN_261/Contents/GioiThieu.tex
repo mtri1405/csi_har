@@ -31,16 +31,18 @@ toán như phát hiện sự hiện diện, nhận diện hoạt động,
 nhận diện cử chỉ và ước lượng vị trí~\cite{ma2019wifi}. 
 Tổng quan về quy trình xử lý và các hướng ứng dụng 
 của Wi-Fi Sensing được trình bày trong 
-Hình~\ref{fig:wifi-applications}.
+Hình~\ref{fig:wifi-applications}~\cite{ma2019wifi}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\linewidth]
+    \includegraphics[width=0.85\linewidth,height=0.85\textheight,keepaspectratio]
     {Images/overviewwifisensing.png}
-    \caption{Tổng quan quy trình xử lý và các hướng 
-    ứng dụng của Wi-Fi Sensing~\cite{ma2019wifi}.}
+    \caption{Tổng quan quy trình xử lý và các hướng ứng dụng của Wi-Fi Sensing.}
     \label{fig:wifi-applications}
 \end{figure}
+
+Ở hàng trên của Hình~\ref{fig:wifi-applications}, dữ liệu kênh đi qua các bước xử lý tín hiệu và nhận dạng trước khi được sử dụng cho một ứng dụng cụ thể. Đề tài tập trung vào nhánh nhận diện hoạt động. Một khó khăn ở hàng dưới là khả năng áp dụng kết quả khi điều kiện thu thay đổi. Chẳng hạn, một người ngồi gần bộ thu có thể tác động lên các đường phản xạ khác với khi người đó ngồi giữa phòng.
+
 
 Trong số các hướng ứng dụng trên, nhận diện sự hiện diện 
 và hoạt động của con người trong môi trường trong nhà 
@@ -90,20 +92,16 @@ Do đó, việc khai thác thông tin từ nhiều đường truyền
 là một hướng tiếp cận cần được khảo sát nhằm bổ sung 
 thông tin cho quá trình nhận diện~\cite{spatial}.
 
-Trên cơ sở đó, nhóm xây dựng hệ thống sử dụng một bộ 
-phát và hai bộ thu ESP32 được bố trí tại các vị trí 
-khác nhau. Dữ liệu CSI được chuyển về máy tính để xử 
-lý, trực quan hóa và trích xuất đặc trưng, sau đó sử 
-dụng mô hình Random Forest để phân loại bốn trạng thái 
-thường gặp trong phòng học: phòng trống, ngồi, đứng yên 
-và đi bộ.
-Từ các vấn đề trên, đề tài đặt ra ba câu hỏi nghiên cứu:
+Trên cơ sở những vấn đề đã phân tích, đề tài tập trung khảo sát khả năng khai thác thông tin trạng thái kênh truyền Wi-Fi từ nhiều vị trí thu nhằm nhận diện bốn trạng thái thường gặp trong môi trường trong nhà, bao gồm phòng trống, ngồi, đứng yên và đi bộ. Bên cạnh việc phân biệt các trạng thái này, đề tài xem xét ảnh hưởng của số lượng bộ thu và vị trí thực hiện hoạt động đến kết quả nhận diện.
+
+Ba câu hỏi nghiên cứu được đặt ra gồm
 \begin{enumerate}
-    \item Mô hình có phân biệt được bốn hoạt động trên các phiên thu không tham gia huấn luyện hay không?
-    \item Khi giữ nguyên phương pháp xử lý và phân chia phiên, sử dụng hai bộ thu có cải thiện kết quả so với sử dụng riêng RX1 hoặc RX2 hay không?
-    \item Kết quả nhận diện các tư thế ngồi và đứng yên thay đổi như thế nào khi phạm vi vị trí người tham gia được mở rộng?
+    \item Mô hình có phân biệt được bốn trạng thái trên các phiên thu không tham gia huấn luyện hay không?
+    \item Việc kết hợp thông tin từ hai bộ thu có cải thiện kết quả nhận diện so với sử dụng một bộ thu trong cùng điều kiện đánh giá hay không?
+    \item Sự thay đổi vị trí thực hiện hoạt động ảnh hưởng như thế nào đến khả năng phân biệt các tư thế ngồi và đứng yên?
 \end{enumerate}
-Các câu hỏi này được đối chiếu với kết quả thực nghiệm ở Chương~8; khả năng tổng quát hóa sang người hoặc môi trường mới được xem là hướng đánh giá của giai đoạn tiếp theo.
+Chương~8 đánh giá câu hỏi thứ nhất trên các phiên giữ lại, trong đó người tham gia ngồi hoặc đứng yên ở giữa phòng. Hai câu hỏi tiếp theo cần thêm phép so sánh từng bộ thu trên cùng tập phiên và phép kiểm thử ở các vị trí khác. Kết quả của riêng cấu hình hai bộ thu ở một vùng chưa đủ để kết luận về hai ảnh hưởng này.
+
 
 \subsection{Mục tiêu đề tài}
 
@@ -111,10 +109,7 @@ Các câu hỏi này được đối chiếu với kết quả thực nghiệm �
 
 Mục tiêu của đồ án là thiết kế, hiện thực hóa và đánh 
 giá một hệ thống nhận diện hoạt động con người dựa 
-trên dữ liệu CSI của tín hiệu Wi-Fi. Hệ thống được 
-xây dựng trên nền tảng ESP32, kết hợp các phương pháp 
-xử lý tín hiệu và học máy nhằm khai thác thông tin 
-về hoạt động của con người trong môi trường trong nhà.
+trên dữ liệu CSI của tín hiệu Wi-Fi. Hệ thống kết hợp các phương pháp xử lý tín hiệu và học máy nhằm khai thác thông tin về hoạt động của con người trong môi trường trong nhà.
 
 Thông qua quá trình thực nghiệm, đề tài hướng đến 
 việc đánh giá tính khả thi và những hạn chế của 
@@ -272,9 +267,7 @@ khác biệt vẫn cần được khảo sát thêm.
 
 Trong Giai đoạn 1 của đồ án, nhóm tập trung nghiên cứu
 cơ sở lý thuyết và xây dựng hệ thống nhận diện hoạt động
-dựa trên CSI với cấu hình một bộ phát và một bộ thu ESP32.
-
-Sau khi hoàn thiện hệ thống ban đầu, nhóm tiến hành
+dựa trên CSI với cấu hình một bộ phát và một bộ thu ESP32. Sau khi hoàn thiện hệ thống ban đầu, nhóm tiến hành
 thực nghiệm, đánh giá kết quả và khảo sát những hạn chế
 trong quá trình nhận diện. Vào cuối giai đoạn, hệ thống
 được mở rộng thành cấu hình một bộ phát và hai bộ thu
@@ -288,7 +281,7 @@ Bảng~\ref{tab:ke-hoach}.
     \centering
     \caption{Kế hoạch và tiến độ thực hiện đồ án Giai đoạn 1}
     \label{tab:ke-hoach}
-    \renewcommand{\arraystretch}{1.4}
+    \renewcommand{\arraystretch}{1.25}
 
     \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{0.08\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|X|}
 
@@ -348,7 +341,7 @@ Bảng~\ref{tab:phan-cong}.
     \centering
     \caption{Phân công nhiệm vụ thực hiện Giai đoạn 1}
     \label{tab:phan-cong}
-    \renewcommand{\arraystretch}{1.4}
+    \renewcommand{\arraystretch}{1.25}
 
     \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{0.05\linewidth}|>{\raggedright\arraybackslash}p{0.23\linewidth}|X|}
 

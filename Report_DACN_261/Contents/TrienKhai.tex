@@ -47,18 +47,21 @@ Tại mục \textit{Thu dữ liệu}, nhóm chọn hoạt động, vùng khảo 
 
 Để thử nhận diện, nhóm chọn mô hình đã lưu ở mục \textit{Dự đoán trực tiếp}. Khi bật bước kiểm tra ban đầu, người tham gia chờ cho đến lúc chương trình hoàn tất khoảng chuẩn bị rồi mới vào vùng. Kết quả của cửa sổ đầu tiên có thể gồm tín hiệu trước và sau khi người đó đi vào phòng. Để đối chiếu với phiên có nhãn cố định, cần chọn khoảng mà hoạt động đã được duy trì trong suốt cửa sổ.
 
+Ở cấu hình hiện tại, cửa sổ dài 2 giây và dịch 1 giây. Ví dụ, hai cửa sổ liên tiếp có thể bao phủ khoảng 0--2 giây và 1--3 giây. Trên lưới 25 Hz của mỗi liên kết, mỗi cửa sổ gồm 50 vị trí mẫu. Đây là chu kỳ xử lý danh định; thời gian xuất hiện nhãn trên giao diện còn phụ thuộc chất lượng dữ liệu, việc tiếp nhận và thời gian tính toán. Nếu thiếu dữ liệu của một bộ thu vượt điều kiện cho phép, hệ thống không tạo dự đoán mới từ cửa sổ đó.
+
 \subsection{Kiểm tra quá trình triển khai}
 Trong quá trình thu, có trường hợp bộ đếm ở một cổng vẫn tăng nhưng hệ thống chưa thể đưa ra dự đoán. Nhóm kiểm tra lần lượt đường truyền vô tuyến, việc chuyển mẫu qua cổng nối tiếp và điều kiện tạo cửa sổ. Cách kiểm tra này dựa vào điểm cuối cùng còn quan sát được dữ liệu trong Hình~\ref{fig:arch}.
 
 \begin{table}[htbp]\centering
 \caption{Đối chiếu hiện tượng quan sát được với thành phần cần kiểm tra}
-\begin{tabularx}{\linewidth}{YY}\toprule
-Hiện tượng & Nội dung kiểm tra\\\midrule
-Cả hai bộ thu không có khung mới. & Nguồn cấp cho bộ phát, trạng thái điểm truy cập và tác vụ gửi gói.\\
-Chỉ một cổng không có dữ liệu. & Kết nối của trạm tương ứng, cáp dữ liệu và chương trình đang giữ cổng.\\
-Các khung có cùng vai trò ở hai cổng. & Dự án được nạp vào từng bo và mã thiết bị trong bản ghi.\\
-Đã có mẫu nhưng chưa có dự đoán. & Thời điểm nhận mẫu, khoảng thiếu liên tiếp và sự thay đổi mã khởi động.\\
-Kết quả thay đổi sau khi di chuyển bàn. & Thu lại phiên phòng trống và các tư thế tại vị trí đã đánh dấu.\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|Y|}
+\hline
+\textbf{Hiện tượng} & \textbf{Nội dung kiểm tra}\\\hline
+Cả hai bộ thu không có khung mới. & Nguồn cấp cho bộ phát, trạng thái điểm truy cập và tác vụ gửi gói.\\\hline
+Chỉ một cổng không có dữ liệu. & Kết nối của trạm tương ứng, cáp dữ liệu và chương trình đang giữ cổng.\\\hline
+Các khung có cùng vai trò ở hai cổng. & Dự án được nạp vào từng bo và mã thiết bị trong bản ghi.\\\hline
+Đã có mẫu nhưng chưa có dự đoán. & Thời điểm nhận mẫu, khoảng thiếu liên tiếp và sự thay đổi mã khởi động.\\\hline
+Kết quả thay đổi sau khi di chuyển bàn. & Thu lại phiên phòng trống và các tư thế tại vị trí đã đánh dấu.\\\hline
 \end{tabularx}
 \end{table}
 

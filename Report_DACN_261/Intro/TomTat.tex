@@ -1,8 +1,18 @@
-\section*{Tóm tắt}
+\begin{center}
+    {\fontsize{16}{19}\selectfont\bfseries TÓM TẮT\par}
+\end{center}
+
+\vspace{0.3cm}
 \thispagestyle{empty}
-Trong các bài toán nhận diện hoạt động con người dựa trên sóng Wi-Fi, việc phát hiện người đang di chuyển thường khá thuận lợi nhờ sự biến động mạnh của tín hiệu. Tuy nhiên, thách thức thực sự nằm ở các trạng thái tĩnh: khi một người bước vào phòng rồi ngồi yên tại bàn học, kênh truyền nhanh chóng ổn định trở lại, tạo ra dạng tín hiệu rất dễ nhầm lẫn với lúc phòng trống. Để giải quyết hạn chế này, thay vì chỉ dựa vào sự thay đổi của tín hiệu theo thời gian, đề tài khai thác đồng thời phân bố biên độ của các sóng mang con tại những vị trí thu khác nhau.
 
-Cụ thể, hệ thống thu thập dữ liệu thông tin trạng thái kênh truyền (CSI) từ các khung tin nhận được trên vi điều khiển ESP32. Từ cấu hình một đường truyền cơ bản, nhóm mở rộng thành mô hình hai bộ thu đặt ở các góc quan sát khác nhau nhằm ghi nhận đa chiều cùng một trạng thái trong phòng. Dữ liệu từ các bộ thu được gửi về máy tính qua cổng nối tiếp, trải qua bước đồng bộ hóa các cửa sổ thời gian hợp lệ và trích xuất đặc trưng trước khi đưa vào mô hình Random Forest để phân loại bốn nhãn: phòng trống, ngồi, đứng yên và đi bộ.
+Trong những năm gần đây, nhận diện hoạt động con người dựa trên tín hiệu Wi-Fi là một hướng nghiên cứu có tiềm năng ứng dụng trong các hệ thống giám sát không gian thông minh mà không yêu cầu sử dụng camera hoặc thiết bị đeo. Thông tin trạng thái kênh truyền (Channel State Information -- CSI) cho phép khảo sát sự thay đổi của kênh truyền vô tuyến dưới ảnh hưởng của sự hiện diện và hoạt động của con người. Trong phạm vi đề tài, nhóm tập trung nghiên cứu khả năng phân biệt các trạng thái ít chuyển động và hoạt động đi bộ thông qua đặc tính biên độ CSI thu được tại nhiều vị trí.
 
-Với 37 phiên thu, nhóm dùng 889 cửa sổ thuộc 31 phiên để huấn luyện và 191 cửa sổ thuộc 6 phiên để đánh giá. Mô hình nhận đúng 190/191 cửa sổ, đạt Accuracy 99,48\% và Balanced Accuracy 99,1\%. Sai số duy nhất là một cửa sổ đứng yên được nhận thành đi bộ. Các phiên ngồi và đứng yên đều được thu ở giữa phòng nên cần kiểm chứng thêm ở các vị trí khác.
+Về kiến trúc, hệ thống được xây dựng trên nền tảng vi điều khiển ESP32, bao gồm một thiết bị phát và hai thiết bị thu Wi-Fi. Hai thiết bị thu được bố trí tại các vị trí khác nhau nhằm khai thác sự đa dạng về không gian của các đường truyền vô tuyến. Cấu hình này cho phép quan sát đồng thời ảnh hưởng của cùng một hoạt động lên nhiều đường truyền, qua đó bổ sung thông tin cho quá trình nhận diện.
+
+Về xử lý tín hiệu, dữ liệu CSI từ các thiết bị thu được truyền về máy tính thông qua cổng nối tiếp. Dữ liệu sau khi tiếp nhận được kiểm tra, đồng bộ theo thời gian, phân đoạn bằng cửa sổ trượt và trích xuất đặc trưng. Các đặc trưng được sử dụng làm đầu vào cho mô hình Random Forest nhằm phân loại bốn trạng thái và hoạt động gồm phòng trống, ngồi, đứng yên và đi bộ.
+
+Kết quả thực nghiệm trên 37 phiên thu cho thấy mô hình có khả năng phân biệt các hoạt động trong điều kiện khảo sát. Trong đó, 889 cửa sổ thuộc 31 phiên được sử dụng để huấn luyện và 191 cửa sổ thuộc 6 phiên được sử dụng để kiểm thử. Mô hình nhận diện đúng 190 trên 191 cửa sổ, đạt độ chính xác (Accuracy) 99,48\% và độ chính xác cân bằng (Balanced Accuracy) 99,1\%. Trường hợp nhận diện sai duy nhất là một cửa sổ thuộc lớp đứng yên được dự đoán thành lớp đi bộ.
+
+Kết quả đạt được bước đầu cho thấy tính khả thi của phương pháp nhận diện hoạt động con người dựa trên dữ liệu CSI từ nhiều thiết bị thu ESP32. Tuy nhiên, các phiên kiểm thử đối với tư thế ngồi và đứng yên hiện được thực hiện tại khu vực giữa phòng, do đó khả năng tổng quát hóa tại các vị trí và môi trường khác cần được đánh giá thêm. Đây là cơ sở để tiếp tục mở rộng phạm vi nhận diện, cải thiện khả năng thích nghi với môi trường và phát triển hệ thống trong giai đoạn tiếp theo.
+
 \clearpage

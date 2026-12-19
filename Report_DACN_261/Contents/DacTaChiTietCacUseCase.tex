@@ -28,14 +28,15 @@ Trong quá trình thu, người vận hành cần tránh làm thay đổi hoạt
 \centering\small
 \caption{Đặc tả trường hợp sử dụng UC-01}
 \label{tab:uc01}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm}Y}\toprule
-Thuộc tính & Nội dung\\\midrule
-Mã và yêu cầu & UC-01 -- FR01.\\
-Tác nhân & Người vận hành.\\
-Tiền điều kiện & Các thiết bị thu phát hoạt động; cổng nối tiếp sẵn sàng và người tham gia đồng thuận.\\
-Luồng chính & 1. Chọn cổng của các bộ thu, nhãn hoạt động, vùng và thời lượng. 2. Bắt đầu thu. 3. Lưu từng bản ghi cùng dấu thời gian và định danh bộ thu. 4. Kết thúc phiên khi hết thời lượng hoặc khi có yêu cầu dừng.\\
-Luồng ngoại lệ & Nếu không mở được cổng hoặc dữ liệu không phù hợp, kiểm tra kết nối và cấu hình. Khi một luồng gián đoạn, tiếp tục lưu các mẫu nhận được từ luồng còn lại.\\
-Hậu điều kiện & Tệp phiên có thông tin đầu phiên, các bản ghi CSI và mốc kết thúc khi đóng phiên bình thường.\\\bottomrule
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|}
+\hline
+\textbf{Thuộc tính} & \textbf{Nội dung}\\\hline
+Mã và yêu cầu & UC-01 -- FR01.\\\hline
+Tác nhân & Người vận hành.\\\hline
+Tiền điều kiện & Các thiết bị thu phát hoạt động; cổng nối tiếp sẵn sàng và người tham gia đồng thuận.\\\hline
+Luồng chính & 1. Chọn cổng của các bộ thu, nhãn hoạt động, vùng và thời lượng. 2. Bắt đầu thu. 3. Lưu từng bản ghi cùng dấu thời gian và định danh bộ thu. 4. Kết thúc phiên khi hết thời lượng hoặc khi có yêu cầu dừng.\\\hline
+Luồng ngoại lệ & Nếu không mở được cổng hoặc dữ liệu không phù hợp, kiểm tra kết nối và cấu hình. Khi một luồng gián đoạn, tiếp tục lưu các mẫu nhận được từ luồng còn lại.\\\hline
+Hậu điều kiện & Tệp phiên có thông tin đầu phiên, các bản ghi CSI và mốc kết thúc khi đóng phiên bình thường.\\\hline
 \end{tabularx}
 \end{table}
 
@@ -58,14 +59,15 @@ Hình~\ref{fig:record} minh họa trình tự thu dữ liệu khi người vận
 \centering\small
 \caption{Đặc tả trường hợp sử dụng UC-02}
 \label{tab:uc02}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm}Y}\toprule
-Thuộc tính & Nội dung\\\midrule
-Mã và yêu cầu & UC-02 -- FR02.\\
-Tác nhân & Người vận hành.\\
-Tiền điều kiện & Có dữ liệu trực tiếp từ bộ thu hoặc bản ghi đã lưu đúng định dạng.\\
-Luồng chính & 1. Chọn nguồn dữ liệu và bộ thu. 2. Quan sát biên độ theo sóng mang, diễn biến tín hiệu và tình trạng tiếp nhận. 3. Đối chiếu dữ liệu giữa các hoạt động.\\
-Luồng ngoại lệ & Nếu bản ghi không hợp lệ hoặc dữ liệu gián đoạn, kiểm tra nguồn dữ liệu trước khi phân tích tín hiệu.\\
-Hậu điều kiện & Đồ thị biên độ, bản đồ nhiệt từ dữ liệu đã lưu hoặc trạng thái tiếp nhận trực tiếp.\\\bottomrule
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|}
+\hline
+\textbf{Thuộc tính} & \textbf{Nội dung}\\\hline
+Mã và yêu cầu & UC-02 -- FR02.\\\hline
+Tác nhân & Người vận hành.\\\hline
+Tiền điều kiện & Có dữ liệu trực tiếp từ bộ thu hoặc bản ghi đã lưu đúng định dạng.\\\hline
+Luồng chính & 1. Chọn nguồn dữ liệu và bộ thu. 2. Quan sát biên độ theo sóng mang, diễn biến tín hiệu và tình trạng tiếp nhận. 3. Đối chiếu dữ liệu giữa các hoạt động.\\\hline
+Luồng ngoại lệ & Nếu bản ghi không hợp lệ hoặc dữ liệu gián đoạn, kiểm tra nguồn dữ liệu trước khi phân tích tín hiệu.\\\hline
+Hậu điều kiện & Đồ thị biên độ, bản đồ nhiệt từ dữ liệu đã lưu hoặc trạng thái tiếp nhận trực tiếp.\\\hline
 \end{tabularx}
 \end{table}
 
@@ -75,28 +77,29 @@ Hậu điều kiện & Đồ thị biên độ, bản đồ nhiệt từ dữ li
 \centering\small
 \caption{Đặc tả trường hợp sử dụng UC-03 và UC-04}
 \label{tab:uc0304}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm}Y}\toprule
-Thuộc tính & Nội dung\\\midrule
-Mã và yêu cầu & UC-03, UC-04 -- FR03.\\
-Tác nhân & Người vận hành.\\
-Tiền điều kiện & Có các phiên dữ liệu đã gán nhãn; cấu hình đặc trưng tương thích với mô hình khi kiểm thử.\\
-UC-03: Huấn luyện & 1. Chọn các phiên phù hợp. 2. Phân chia dữ liệu theo phiên. 3. Tạo đặc trưng và huấn luyện mô hình từ tập học. 4. Lưu mô hình và cấu hình.\\
-UC-04: Kiểm thử & 1. Sử dụng các phiên kiểm thử độc lập. 2. Tạo đặc trưng theo cấu hình đã xác định. 3. Dự đoán và đối chiếu nhãn thực. 4. Tổng hợp các chỉ số đánh giá.\\
-Luồng ngoại lệ & Kiểm tra lại tập dữ liệu nếu thiếu phiên hợp lệ; không sử dụng mô hình khi cấu hình đầu vào không tương thích.\\
-Hậu điều kiện & Mô hình đã huấn luyện, danh sách phiên đánh giá, nhãn dự đoán, ma trận nhầm lẫn và các chỉ số đánh giá.\\\bottomrule
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|}
+\hline
+\textbf{Thuộc tính} & \textbf{Nội dung}\\\hline
+Mã và yêu cầu & UC-03, UC-04 -- FR03.\\\hline
+Tác nhân & Người vận hành.\\\hline
+Tiền điều kiện & Có các phiên dữ liệu đã gán nhãn; cấu hình đặc trưng tương thích với mô hình khi kiểm thử.\\\hline
+UC-03: Huấn luyện & 1. Chọn các phiên phù hợp. 2. Tạo đặc trưng riêng cho từng phiên. 3. Phân chia các phiên và huấn luyện từ tập học. 4. Sau khi đánh giá, huấn luyện lại trên toàn bộ dữ liệu đã chọn và lưu mô hình.\\\hline
+UC-04: Kiểm thử & 1. Giữ lại các phiên kiểm thử độc lập khi chia tập. 2. Sử dụng đặc trưng của những phiên này. 3. Dự đoán bằng mô hình được huấn luyện chỉ trên tập học và đối chiếu nhãn thực. 4. Tổng hợp các chỉ số đánh giá.\\\hline
+Luồng ngoại lệ & Kiểm tra lại tập dữ liệu nếu thiếu phiên hợp lệ; không sử dụng mô hình khi cấu hình đầu vào không tương thích.\\\hline
+Hậu điều kiện & Mô hình đã huấn luyện, danh sách phiên đánh giá, nhãn dự đoán, ma trận nhầm lẫn và các chỉ số đánh giá.\\\hline
 \end{tabularx}
 \end{table}
 
-Các phiên huấn luyện và kiểm thử được tách trước khi tạo mẫu để đáp ứng NFR01. Quan hệ giữa hai trường hợp sử dụng được thể hiện tại Hình~\ref{fig:train}.
+Chương trình tạo các cửa sổ và trích đặc trưng riêng theo từng phiên rồi phân chia nguyên phiên vào tập huấn luyện hoặc kiểm thử. Cách tổ chức này đáp ứng yêu cầu NFR01 vì các cửa sổ chồng lấn trong cùng phiên không bị phân vào hai tập. Quan hệ giữa hai trường hợp sử dụng được thể hiện tại Hình~\ref{fig:train}.
 
 \begin{figure}[H]
 \centering\singlespacing
 \resizebox{0.72\linewidth}{!}{%
 \begin{tikzpicture}[node distance=8mm]
-\node[kh](a){Chọn các phiên đã gán nhãn};
-\node[kh,below=of a](b){Phân chia theo phiên};
-\node[kh,below left=10mm and 3mm of b](c){Trích đặc trưng\\các phiên huấn luyện};
-\node[kh,below right=10mm and 3mm of b](d){Trích đặc trưng\\các phiên kiểm thử};
+\node[kh](a){Chọn các phiên đã gán nhãn\\Tạo đặc trưng riêng theo phiên};
+\node[kh,below=of a](b){Phân chia theo phiên trong từng lớp};
+\node[kh,below left=10mm and 3mm of b](c){Tập đặc trưng\\các phiên huấn luyện};
+\node[kh,below right=10mm and 3mm of b](d){Tập đặc trưng\\các phiên kiểm thử};
 \node[kh,below=of c](e){Huấn luyện};
 \node[kh,below=of d](f){Dự đoán};
 \node[kh,below=of f](g){Đối chiếu nhãn thực};
@@ -111,14 +114,15 @@ Các phiên huấn luyện và kiểm thử được tách trước khi tạo m�
 \centering\small
 \caption{Đặc tả trường hợp sử dụng UC-05}
 \label{tab:uc05}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm}Y}\toprule
-Thuộc tính & Nội dung\\\midrule
-Mã và yêu cầu & UC-05 -- FR04.\\
-Tác nhân & Người vận hành.\\
-Tiền điều kiện & Có mô hình tương thích đã lưu; các bộ thu được kết nối đúng vai trò.\\
-Luồng chính & 1. Chọn mô hình và cổng thu. 2. Bắt đầu nhận diện. 3. Chờ cửa sổ tín hiệu hợp lệ. 4. Hiển thị nhãn dự đoán và thời điểm cửa sổ. 5. Dừng nhận diện theo yêu cầu.\\
-Luồng ngoại lệ & Nếu chưa đủ dữ liệu hoặc một bộ thu bị gián đoạn, không tạo dự đoán mới từ cửa sổ không hợp lệ; kiểm tra kết nối khi cần.\\
-Hậu điều kiện & Kết quả nhận diện được cập nhật trong quá trình hoạt động; cổng nối tiếp được giải phóng khi kết thúc.\\\bottomrule
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|}
+\hline
+\textbf{Thuộc tính} & \textbf{Nội dung}\\\hline
+Mã và yêu cầu & UC-05 -- FR04.\\\hline
+Tác nhân & Người vận hành.\\\hline
+Tiền điều kiện & Có mô hình tương thích đã lưu; các bộ thu được kết nối đúng vai trò.\\\hline
+Luồng chính & 1. Chọn mô hình và cổng thu. 2. Bắt đầu nhận diện. 3. Chờ cửa sổ tín hiệu hợp lệ. 4. Hiển thị nhãn dự đoán và thời điểm cửa sổ. 5. Dừng nhận diện theo yêu cầu.\\\hline
+Luồng ngoại lệ & Nếu chưa đủ dữ liệu hoặc một bộ thu bị gián đoạn, không tạo dự đoán mới từ cửa sổ không hợp lệ; kiểm tra kết nối khi cần.\\\hline
+Hậu điều kiện & Kết quả nhận diện được cập nhật trong quá trình hoạt động; cổng nối tiếp được giải phóng khi kết thúc.\\\hline
 \end{tabularx}
 \end{table}
 

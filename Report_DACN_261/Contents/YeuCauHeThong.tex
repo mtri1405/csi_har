@@ -34,12 +34,13 @@ RSSI phản ánh cường độ tín hiệu thu tổng thể, có dung lượng 
 \centering
 \caption{So sánh các nguồn thông tin từ tín hiệu Wi-Fi}
 \label{tab:rssi-csi}
-\begin{tabularx}{\linewidth}{p{3cm}YY}\toprule
-Tiêu chí & RSSI & CSI\\\midrule
-Thông tin thu nhận & Cường độ tín hiệu tổng thể & Đáp ứng phức theo sóng mang con\\
-Khả năng biểu diễn & Biến thiên mức tín hiệu thu & Biến thiên biên độ và pha theo thời gian, tần số\\
-Chi phí xử lý & Dung lượng nhỏ, ít phép tính & Cần giải mã, chọn hệ số và xử lý chuỗi dữ liệu\\
-Vai trò trong đề tài & Thông tin bổ trợ & Nguồn thông tin chính\\\bottomrule
+\begin{tabularx}{\linewidth}{|p{3cm}|Y|Y|}
+\hline
+\textbf{Tiêu chí} & \textbf{RSSI} & \textbf{CSI}\\\hline
+Thông tin thu nhận & Cường độ tín hiệu tổng thể & Đáp ứng phức theo sóng mang con\\\hline
+Khả năng biểu diễn & Biến thiên mức tín hiệu thu & Biến thiên biên độ và pha theo thời gian, tần số\\\hline
+Chi phí xử lý & Dung lượng nhỏ, ít phép tính & Cần giải mã, chọn hệ số và xử lý chuỗi dữ liệu\\\hline
+Vai trò trong đề tài & Thông tin bổ trợ & Nguồn thông tin chính\\\hline
 \end{tabularx}
 \end{table}
 
@@ -76,18 +77,28 @@ Phương pháp dựa trên ngưỡng có chi phí tính toán thấp, thích h�
 \centering\small
 \caption{Tổng hợp các hướng nghiên cứu liên quan đến bài toán}
 \label{tab:related-work}
-\begin{tabularx}{\linewidth}{p{3.3cm}YY}\toprule
-Hướng nghiên cứu & Nội dung chính & Liên hệ với đề tài\\\midrule
-Mô hình hóa chuyển động CARM~\cite{carm} & Liên hệ biến thiên CSI với đặc điểm chuyển động & Khai thác đặc trưng biến thiên theo thời gian\\
-Đa dạng không gian~\cite{spatial} & Khai thác nhiều hướng quan sát vô tuyến & Đối chiếu từng bộ thu và kết hợp hai bộ thu\\
-Nhận diện bằng học sâu~\cite{zhuravchak2022har} & Khảo sát cấu hình Wi-Fi, tiền xử lý và mô hình chuỗi & Xem xét giới hạn pha và quy trình đánh giá\\
-Nhận diện tại vị trí mới~\cite{abuhoureyah2023csi} & Khảo sát khả năng thích nghi với môi trường & Phân tích sai số theo vị trí và giới hạn tổng quát hóa\\\bottomrule
+\begin{tabularx}{\linewidth}{|p{3.3cm}|Y|Y|}
+\hline
+\textbf{Hướng nghiên cứu} & \textbf{Nội dung chính} & \textbf{Liên hệ với đề tài}\\\hline
+Mô hình hóa chuyển động CARM~\cite{carm} & Liên hệ biến thiên CSI với đặc điểm chuyển động & Khai thác đặc trưng biến thiên theo thời gian\\\hline
+Đa dạng không gian~\cite{spatial} & Khai thác nhiều hướng quan sát vô tuyến & Đối chiếu từng bộ thu và kết hợp hai bộ thu\\\hline
+Nhận diện bằng học sâu~\cite{zhuravchak2022har} & Khảo sát cấu hình Wi-Fi, tiền xử lý và mô hình chuỗi & Xem xét giới hạn pha và quy trình đánh giá\\\hline
+Nhận diện tại vị trí mới~\cite{abuhoureyah2023csi} & Khảo sát khả năng thích nghi với môi trường & Phân tích sai số theo vị trí và giới hạn tổng quát hóa\\\hline
 \end{tabularx}
 \end{table}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\linewidth,height=0.22\textheight,keepaspectratio]{Images/HAR_Workflow.png}
+\caption{Quy trình nhận diện hoạt động từ CSI bằng mạng nơ-ron.}
+\label{fig:har-prior}
+\end{figure}
+
+Hình~\ref{fig:har-prior} cho thấy một ví dụ quy trình từ thu nhận CSI, tiền xử lý đến huấn luyện và nhận diện bằng mạng nơ-ron~\cite[Hình 4]{zhuravchak2022har}. Quy trình này được dùng để khảo sát sáu hoạt động và có xử lý thông tin pha~\cite{zhuravchak2022har}. Đồ án lựa chọn bốn nhãn và khai thác đặc trưng biên độ trên hai liên kết, phù hợp phạm vi dữ liệu và phần cứng của nhóm. Các kết quả của nghiên cứu trên chỉ được dùng làm căn cứ khảo sát phương pháp.
+
 \subsection{Biện luận lựa chọn giải pháp}
 
-Giải pháp được lựa chọn sử dụng CSI làm nguồn thông tin chính, kết hợp RSSI, nguồn phát chủ động và hai bộ thu ở các vị trí khác nhau. Cấu hình này cho phép kiểm soát điều kiện phát, khai thác thông tin không gian và so sánh từng liên kết trên cùng phiên thu. Thiết bị nhúng đảm nhiệm thu phát và chuyển bản ghi; máy tính lưu trữ, xử lý tín hiệu, huấn luyện và nhận diện. Mô hình học máy dựa trên đặc trưng thống kê được sử dụng để khảo sát khả năng nhận diện trên phiên độc lập, đóng góp của từng bộ thu và ảnh hưởng của vị trí đến việc phân biệt tư thế ngồi, đứng. Hiệu quả của phương án được kiểm chứng ở chương thực nghiệm.
+Giải pháp được lựa chọn sử dụng CSI làm nguồn thông tin chính, kết hợp RSSI, nguồn phát chủ động và hai bộ thu ở các vị trí khác nhau. Cấu hình này cho phép kiểm soát điều kiện phát, khai thác thông tin không gian và so sánh từng liên kết trên cùng phiên thu. Thiết bị nhúng đảm nhiệm thu phát và chuyển bản ghi; máy tính lưu trữ, xử lý tín hiệu, huấn luyện và nhận diện. Mô hình học máy dựa trên đặc trưng thống kê được sử dụng để khảo sát khả năng nhận diện trên phiên độc lập, đóng góp của từng bộ thu và ảnh hưởng của vị trí đến việc phân biệt tư thế ngồi, đứng. Chương thực nghiệm trình bày kết quả hiện có trên các phiên giữ lại. Để định lượng riêng lợi ích của hai bộ thu, cần dùng cùng danh sách phiên và cửa sổ hợp lệ cho ba cấu hình RX1, RX2 và cả hai. Phương án hai bộ thu làm tăng thông tin quan sát nhưng cũng tăng phần cứng, dữ liệu và yêu cầu căn chỉnh theo thời gian.
 
 \subsection{Lựa chọn nền tảng và môi trường thực thi}
 \label{sec:csi-platforms}
@@ -99,12 +110,13 @@ Việc thu CSI yêu cầu phần cứng và trình điều khiển hỗ trợ tr
 \centering\small
 \caption{So sánh các nền tảng thu thập CSI}
 \label{tab:csi-platforms}
-\begin{tabularx}{\linewidth}{p{2.5cm}YYY}\toprule
-Nền tảng & Phần cứng & Truy cập CSI & Đặc điểm triển khai\\\midrule
-Intel 5300 & Card mạng Intel 5300 & Firmware và driver Linux tương thích & Hỗ trợ nhiều ăng-ten; cần máy tính phù hợp\\
-Nexmon & Thiết bị dùng chipset hỗ trợ & Firmware sửa đổi & Linh hoạt theo thiết bị; phụ thuộc phiên bản\\
-Atheros & Router hoặc card mạng tương thích & Firmware và driver tùy biến & Hỗ trợ khảo sát kênh nhiều ăng-ten\\
-ESP32 & Bo mạch vi điều khiển ESP32 & API ESP-IDF & Lập trình nhúng trực tiếp; thuận tiện bố trí nhiều nút\\\bottomrule
+\begin{tabularx}{\linewidth}{|p{2.5cm}|Y|Y|Y|}
+\hline
+\textbf{Nền tảng} & \textbf{Phần cứng} & \textbf{Truy cập CSI} & \textbf{Đặc điểm triển khai}\\\hline
+Intel 5300 & Card mạng Intel 5300 & Firmware và driver Linux tương thích & Hỗ trợ nhiều ăng-ten; cần máy tính phù hợp\\\hline
+Nexmon & Thiết bị dùng chipset hỗ trợ & Firmware sửa đổi & Linh hoạt theo thiết bị; phụ thuộc phiên bản\\\hline
+Atheros & Router hoặc card mạng tương thích & Firmware và driver tùy biến & Hỗ trợ khảo sát kênh nhiều ăng-ten\\\hline
+ESP32 & Bo mạch vi điều khiển ESP32 & API ESP-IDF & Lập trình nhúng trực tiếp; thuận tiện bố trí nhiều nút\\\hline
 \end{tabularx}
 \end{table}
 
@@ -114,18 +126,21 @@ ESP32 được lựa chọn do phù hợp với phần cứng hiện có, cho ph
 
 Dòng ESP32 được sử dụng làm đích biên dịch trong đồ án tích hợp bộ xử lý Xtensa LX6, SRAM, khối Wi-Fi 2,4 GHz và các giao tiếp ngoại vi. Tùy biến thể, bộ xử lý có một hoặc hai lõi, tần số tối đa 240 MHz; SRAM tích hợp là 520 KB~\cite{esp32spec}. Đây là thông số của dòng chip, không xác định cấu hình Flash, PSRAM hay số lõi của từng bo mạch cụ thể.
 
+Ở tần số mang $f=2{,}4$ GHz, bước sóng trong không khí xấp xỉ $\lambda=c/f=12{,}5$ cm. Độ chênh chiều dài hai đường truyền bằng nửa bước sóng (khoảng $6{,}25$ cm) tương ứng với độ chênh pha $\pi$ rad. Điều này giải thích vì sao thay đổi hình học truyền sóng trong phòng có thể ảnh hưởng đáng kể đến CSI. Khoảng cách đó là độ chênh đường truyền, không thể dùng trực tiếp để suy ra độ dịch chuyển của người. Tần số mang 2,4 GHz cũng khác tần số 25 Hz của lưới lấy mẫu CSI dùng trong phần hiện thực.
+
 \begin{table}[H]
 \centering
-\caption{Các đặc điểm của ESP32 liên quan đến hệ thống CSI~\cite{esp32spec,esp}}
+\caption{Các đặc điểm của ESP32 liên quan đến hệ thống CSI}
 \label{tab:esp32-spec}
-\begin{tabularx}{\linewidth}{p{3.7cm}YY}\toprule
-Thành phần & Đặc điểm & Vai trò trong hệ thống\\\midrule
-Bộ xử lý & Xtensa LX6, 32 bit & Thực thi chương trình thu phát và quản lý bản ghi\\
-SRAM & 520 KB tích hợp trên chip & Lưu dữ liệu tạm thời, hàng đợi và trạng thái tác vụ\\
-Wi-Fi & IEEE 802.11 b/g/n, 2,4 GHz & Tạo mạng, phát gói thăm dò và ước lượng kênh\\
-Chế độ mạng & Station, SoftAP & Tổ chức bộ phát và các bộ thu trong mạng riêng\\
-Giao tiếp ngoại vi & UART & Chuyển bản ghi CSI về máy tính qua cổng nối tiếp\\
-Giao diện CSI & API trong ESP-IDF & Truy cập dữ liệu kênh từ khung Wi-Fi nhận được\\\bottomrule
+\begin{tabularx}{\linewidth}{|p{3.7cm}|Y|Y|}
+\hline
+\textbf{Thành phần} & \textbf{Đặc điểm} & \textbf{Vai trò trong hệ thống}\\\hline
+Bộ xử lý & Xtensa LX6, 32 bit & Thực thi chương trình thu phát và quản lý bản ghi\\\hline
+SRAM & 520 KB tích hợp trên chip & Lưu dữ liệu tạm thời, hàng đợi và trạng thái tác vụ\\\hline
+Wi-Fi & IEEE 802.11 b/g/n, 2,4 GHz & Tạo mạng, phát gói thăm dò và ước lượng kênh\\\hline
+Chế độ mạng & Station, SoftAP & Tổ chức bộ phát và các bộ thu trong mạng riêng\\\hline
+Giao tiếp ngoại vi & UART & Chuyển bản ghi CSI về máy tính qua cổng nối tiếp\\\hline
+Giao diện CSI & API trong ESP-IDF & Truy cập dữ liệu kênh từ khung Wi-Fi nhận được\\\hline
 \end{tabularx}
 \end{table}
 
@@ -157,12 +172,13 @@ Trung bình và độ lệch chuẩn biên độ theo từng sóng mang mô tả
 \centering\small
 \caption{Đối chiếu các phương án phân loại hoạt động}
 \label{tab:model-choice}
-\begin{tabularx}{\linewidth}{p{2.3cm}YYY}\toprule
-Phương án & Ưu điểm & Hạn chế & Vai trò\\\midrule
-Ngưỡng & Đơn giản, ít tính toán & Khó phân biệt các tư thế ít chuyển động & Phương án tham khảo\\
-SVM & Khai thác đặc trưng dạng bảng và ranh giới phi tuyến & Cần lựa chọn kernel, thang đo và tham số & Hướng đối chứng\\
-Random Forest & Khai thác quan hệ phi tuyến giữa các đặc trưng & Không học trực tiếp toàn bộ thứ tự chuỗi & Mô hình hiện thực\\
-CNN/LSTM & Có khả năng học biểu diễn từ chuỗi hoặc ma trận & Cần khảo sát kiến trúc, dữ liệu và nguy cơ quá khớp & Hướng phát triển\\\bottomrule
+\begin{tabularx}{\linewidth}{|p{2.3cm}|Y|Y|Y|}
+\hline
+\textbf{Phương án} & \textbf{Ưu điểm} & \textbf{Hạn chế} & \textbf{Vai trò}\\\hline
+Ngưỡng & Đơn giản, ít tính toán & Khó phân biệt các tư thế ít chuyển động & Phương án tham khảo\\\hline
+SVM & Khai thác đặc trưng dạng bảng và ranh giới phi tuyến & Cần lựa chọn kernel, thang đo và tham số & Hướng đối chứng\\\hline
+Random Forest & Khai thác quan hệ phi tuyến giữa các đặc trưng & Không học trực tiếp toàn bộ thứ tự chuỗi & Mô hình hiện thực\\\hline
+CNN/LSTM & Có khả năng học biểu diễn từ chuỗi hoặc ma trận & Cần khảo sát kiến trúc, dữ liệu và nguy cơ quá khớp & Hướng phát triển\\\hline
 \end{tabularx}
 \end{table}
 
@@ -180,17 +196,18 @@ Bảng~\ref{tab:fr} liên kết các yêu cầu với thao tác kiểm tra và m
 \centering\small
 \caption{Ma trận truy vết yêu cầu và minh chứng}
 \label{tab:fr}
-\begin{tabularx}{\linewidth}{lYY}\toprule
-Mã & Thao tác kiểm tra & Minh chứng cần đối chiếu\\\midrule
-FR01 & Ghi một phiên và mở lại sau khi dừng. & Nhãn, định danh bộ thu, dấu thời gian và mốc đóng phiên.\\
-FR02 & Đổi bộ thu trên giao diện và đọc lại dữ liệu. & Biên độ và bộ đếm khung của thiết bị được chọn.\\
-FR03 & Tách các phiên và huấn luyện. & Danh sách tệp, mô hình và ma trận nhầm lẫn.\\
-FR04 & Sử dụng mô hình đã lưu với dữ liệu trực tiếp; kiểm tra thêm bằng phát lại. & Nhãn và thời điểm cửa sổ được dự đoán.\\
-NFR01 & Đối chiếu tệp trong mỗi lần chia. & Không có phiên chung giữa tập học và tập kiểm tra.\\
-NFR02 & Tạo lại đặc trưng từ cùng bản ghi. & Cùng vị trí cửa sổ, thứ tự và giá trị đặc trưng.\\
-NFR03 & Kiểm tra phạm vi và nội dung thu. & Sự đồng thuận của người tham gia và các trường được lưu.\\
-NFR04 & Ngắt một luồng trong khi quan sát. & Bộ đếm của luồng còn lại và các cửa sổ bị loại.\\
-NFR05 & Ghi mốc nhận, xử lý và hiển thị. & Độ trễ từng công đoạn và tình trạng tồn đọng khi chạy liên tục.\\\bottomrule
+\begin{tabularx}{\linewidth}{|c|Y|Y|}
+\hline
+\textbf{Mã} & \textbf{Thao tác kiểm tra} & \textbf{Minh chứng cần đối chiếu}\\\hline
+FR01 & Ghi một phiên và mở lại sau khi dừng. & Nhãn, định danh bộ thu, dấu thời gian và mốc đóng phiên.\\\hline
+FR02 & Đổi bộ thu trên giao diện và đọc lại dữ liệu. & Biên độ và bộ đếm khung của thiết bị được chọn.\\\hline
+FR03 & Tách các phiên và huấn luyện. & Danh sách tệp, mô hình và ma trận nhầm lẫn.\\\hline
+FR04 & Sử dụng mô hình đã lưu với dữ liệu trực tiếp; kiểm tra thêm bằng phát lại. & Nhãn và thời điểm cửa sổ được dự đoán.\\\hline
+NFR01 & Đối chiếu tệp trong mỗi lần chia. & Không có phiên chung giữa tập học và tập kiểm tra.\\\hline
+NFR02 & Tạo lại đặc trưng từ cùng bản ghi. & Cùng vị trí cửa sổ, thứ tự và giá trị đặc trưng.\\\hline
+NFR03 & Kiểm tra phạm vi và nội dung thu. & Sự đồng thuận của người tham gia và các trường được lưu.\\\hline
+NFR04 & Ngắt một luồng trong khi quan sát. & Bộ đếm của luồng còn lại và các cửa sổ bị loại.\\\hline
+NFR05 & Ghi mốc nhận, xử lý và hiển thị. & Độ trễ từng công đoạn và tình trạng tồn đọng khi chạy liên tục.\\\hline
 \end{tabularx}
 \end{table}
 

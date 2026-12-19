@@ -9,14 +9,15 @@ Trong 78 phiên thu, nhóm loại 8 phiên nhảy vì hoạt động này nằm 
 
 \begin{table}[H]\centering\small
 \caption{Phân chia dữ liệu của CSI-Activity-4 theo phiên và cửa sổ}\label{tab:quymo}
-\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
-& \multicolumn{2}{c}{Huấn luyện} & \multicolumn{2}{c}{Đánh giá} & Tổng\\
-Hoạt động & Phiên & Cửa sổ & Phiên & Cửa sổ & Cửa sổ\\\midrule
-Phòng trống & 8 & 306 & 1 & 58 & 364\\
-Ngồi & 5 & 136 & 1 & 27 & 163\\
-Đứng yên & 6 & 137 & 1 & 28 & 165\\
-Đi bộ & 12 & 310 & 3 & 78 & 388\\\midrule
-Tổng cộng & 31 & 889 & 6 & 191 & 1.080\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|}
+\hline
+& \multicolumn{2}{|c|}{\textbf{Huấn luyện}} & \multicolumn{2}{|c|}{\textbf{Đánh giá}} & \textbf{Tổng}\\\hline
+\textbf{Hoạt động} & \textbf{Phiên} & \textbf{Cửa sổ} & \textbf{Phiên} & \textbf{Cửa sổ} & \textbf{Cửa sổ}\\\hline
+Phòng trống & 8 & 306 & 1 & 58 & 364\\\hline
+Ngồi & 5 & 136 & 1 & 27 & 163\\\hline
+Đứng yên & 6 & 137 & 1 & 28 & 165\\\hline
+Đi bộ & 12 & 310 & 3 & 78 & 388\\\hline
+Tổng cộng & 31 & 889 & 6 & 191 & 1.080\\\hline
 \end{tabularx}
 \end{table}
 
@@ -70,12 +71,13 @@ Khi chạy lại với 37 phiên trong Bảng~\ref{tab:quymo}, nhóm thu đượ
 \subsubsection{Ma trận nhầm lẫn và các chỉ số theo lớp}
 \begin{table}[H]\centering\small
 \caption{Ma trận nhầm lẫn trên 191 cửa sổ đánh giá, mỗi cột ứng với một nhãn dự đoán}\label{tab:matran}
-\begin{tabularx}{\linewidth}{Yrrrr}\toprule
-Nhãn thực & Phòng trống & Ngồi & Đứng yên & Đi bộ\\\midrule
-Phòng trống & 58 & 0 & 0 & 0\\
-Ngồi & 0 & 27 & 0 & 0\\
-Đứng yên & 0 & 0 & 27 & 1\\
-Đi bộ & 0 & 0 & 0 & 78\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|}
+\hline
+\textbf{Nhãn thực} & \textbf{Phòng trống} & \textbf{Ngồi} & \textbf{Đứng yên} & \textbf{Đi bộ}\\\hline
+Phòng trống & 58 & 0 & 0 & 0\\\hline
+Ngồi & 0 & 27 & 0 & 0\\\hline
+Đứng yên & 0 & 0 & 27 & 1\\\hline
+Đi bộ & 0 & 0 & 0 & 78\\\hline
 \end{tabularx}
 \end{table}
 
@@ -87,12 +89,13 @@ Khi làm tròn đến một chữ số thập phân, kết quả là 99,1\%, tr�
 
 \begin{table}[H]\centering\small
 \caption{Kết quả phân loại theo hoạt động trên sáu phiên đánh giá}\label{tab:class4}
-\begin{tabularx}{\linewidth}{Yrrrr}\toprule
-Hoạt động & Precision & Recall & F1 & Cửa sổ\\\midrule
-Phòng trống & 100,00\% & 100,00\% & 100,00\% & 58\\
-Ngồi & 100,00\% & 100,00\% & 100,00\% & 27\\
-Đứng yên & 100,00\% & 96,43\% & 98,18\% & 28\\
-Đi bộ & 98,73\% & 100,00\% & 99,36\% & 78\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|}
+\hline
+\textbf{Hoạt động} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Cửa sổ}\\\hline
+Phòng trống & 100,00\% & 100,00\% & 100,00\% & 58\\\hline
+Ngồi & 100,00\% & 100,00\% & 100,00\% & 27\\\hline
+Đứng yên & 100,00\% & 96,43\% & 98,18\% & 28\\\hline
+Đi bộ & 98,73\% & 100,00\% & 99,36\% & 78\\\hline
 \end{tabularx}
 \end{table}
 
@@ -117,10 +120,11 @@ Nhóm phát lại chín phiên trống, giữ nguyên thời gian chuẩn bị v
 
 \begin{table}[H]\centering\small
 \caption{Kết quả phát lại dữ liệu phòng trống}\label{tab:ref-check}
-\begin{tabularx}{\linewidth}{Yrrr}\toprule
-Phương án & Cửa sổ đúng & Cửa sổ sai & Tỷ lệ đúng\\\midrule
-Có phép bù & 49 & 246 & 16,61\%\\
-Không bù & 295 & 0 & 100,00\%\\\bottomrule
+\begin{tabularx}{\linewidth}{|Y|c|c|c|}
+\hline
+\textbf{Phương án} & \textbf{Cửa sổ đúng} & \textbf{Cửa sổ sai} & \textbf{Tỷ lệ đúng}\\\hline
+Có phép bù & 49 & 246 & 16,61\%\\\hline
+Không bù & 295 & 0 & 100,00\%\\\hline
 \end{tabularx}
 \end{table}
 
