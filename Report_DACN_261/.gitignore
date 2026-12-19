@@ -4,4 +4,4 @@
 *.lot
 *.out
 *.toc
-*.pdf
+# *.pdf
