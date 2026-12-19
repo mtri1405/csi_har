@@ -228,13 +228,21 @@ Với cách lựa chọn này, các sóng mang con tại băng gốc có tần s
 Chẳng hạn, nếu $T_u=1$~ms thì $\Delta f=1\,000$~Hz. Trong cùng một mili giây, hai thành phần ở $1$ và $2$~kHz hoàn thành lần lượt một và hai chu kỳ. Đây là ví dụ minh họa cho điều kiện trực giao ở băng gốc.
 
 \begin{figure}[!htbp]
-\centering
-\begin{subfigure}[b]{0.70\linewidth}\centering\includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio]{Images/MW_OFDM_Time.png}\caption{Các thành phần trong miền thời gian.}\end{subfigure}\\[2mm]
-\begin{subfigure}[b]{0.70\linewidth}\centering\includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio]{Images/MW_OFDM_Spectrum.png}\caption{Phổ biên độ của các thành phần.}\end{subfigure}
-\caption{Minh họa các sóng mang con cách đều trong miền thời gian và miền tần số.}
-\label{fig:tructgiao}
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,keepaspectratio]{Images/MW_OFDM_Time.png}
+        \caption{Các thành phần trong miền thời gian.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,keepaspectratio]{Images/MW_OFDM_Spectrum.png}
+        \caption{Phổ biên độ của các thành phần.}
+    \end{subfigure}
+    \caption{Minh họa các sóng mang con cách đều trong miền thời gian và miền tần số.}
+    \label{fig:tructgiao}
 \end{figure}
-
 Hình~\ref{fig:tructgiao}(a) biểu diễn các thành phần được giới hạn trong cùng khoảng thời gian quan sát. Hình (b) là phổ biên độ của các thành phần đó~\cite{mw_intro}. Tại đỉnh phổ của mỗi thành phần, các phổ còn lại đi qua điểm không. Hình cung cấp hai góc nhìn của cùng nguyên lý trực giao. Để chứng minh, xét hai thành phần thực một và hai chu kỳ trong ví dụ trên. Dù tích của hai dao động có thể khác không tại từng thời điểm, tích phân của tích đó trên toàn bộ khoảng hữu ích bằng không. Tổng quát hơn, sóng mang con thứ $k$ tại băng gốc được viết dưới dạng hàm mũ phức
 
 \[
