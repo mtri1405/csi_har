@@ -213,11 +213,7 @@ Tệp phiên sử dụng định dạng JSON Lines, trong đó mỗi dòng là m
 
 Hai bộ thu tạo hai liên kết SISO độc lập. Mỗi bộ có chuỗi biên độ riêng theo sóng mang và thời gian. Trước khi tính tương quan, chương trình căn dữ liệu lên lưới thời gian máy tính để các chỉ số mẫu tương ứng cùng khoảng quan sát. Đây là căn chỉnh theo khoảng thời gian nhận dữ liệu; không yêu cầu hai bộ thu ghi nhận cùng một khung vô tuyến hay duy trì đồng bộ pha.
 
-Gọi $m_r[n]$ là trung bình trị tuyệt đối của sai phân biên độ giữa hai lần đo liên tiếp trên các sóng mang của bộ thu $r$. Ngoài đặc trưng được tính riêng ở mỗi bộ thu, nhóm xét hệ số tương quan giữa hai chuỗi $m_1$ và $m_2$
-\begin{equation}
-\rho=\frac{\sum_n(m_1[n]-\overline m_1)(m_2[n]-\overline m_2)}
-{\sqrt{\sum_n(m_1[n]-\overline m_1)^2}\sqrt{\sum_n(m_2[n]-\overline m_2)^2}}.
-\end{equation}
+Gọi $m_r[n]$ là trung bình trị tuyệt đối của sai phân biên độ giữa hai lần đo liên tiếp trên các sóng mang của bộ thu $r$. Ngoài đặc trưng được tính riêng ở mỗi bộ thu, nhóm sử dụng hệ số tương quan Pearson giữa hai chuỗi $m_1$ và $m_2$ theo biểu thức~\eqref{eq:pearson-csi}.
 
 Khi người tham gia bắt đầu di chuyển, mức biến thiên trên các đường có thể tăng ở cùng một khoảng thời gian mặc dù biên độ từng sóng mang thay đổi theo các chiều khác nhau. Hệ số trên giúp mô tả sự thay đổi đồng thời này. Trường hợp một chuỗi gần như không đổi, mẫu số tiến về không. Chương trình quy ước gán hệ số bằng không trong trường hợp đó và vẫn giữ độ lệch chuẩn của từng chuỗi trong bộ đặc trưng.
 

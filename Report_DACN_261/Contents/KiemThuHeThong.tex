@@ -5,7 +5,7 @@
 Nhóm kiểm tra khả năng phân biệt phòng trống, ngồi, đứng yên và đi bộ trên các phiên thu được tách riêng trước khi huấn luyện. Với hai tư thế tĩnh, nhóm giới hạn vị trí ở giữa phòng để so sánh ngồi và đứng yên trong cùng một vùng.
 
 \subsubsection{Lựa chọn và phân chia dữ liệu}
-Trong 78 phiên thu, nhóm loại 8 phiên nhảy vì hoạt động này nằm ngoài bốn nhãn cần nhận diện. Nhóm giữ toàn bộ phiên phòng trống và đi bộ, đồng thời chọn 6 phiên ngồi và 7 phiên đứng yên ở giữa phòng. Như vậy, 33 phiên tư thế tĩnh gần TX, RX1 hoặc RX2 không tham gia thí nghiệm. Sau khi xử lý theo Mục~\ref{sec:hienthuc}, 37 phiên cung cấp 1.080 cửa sổ hợp lệ ở cả hai bộ thu.
+Trong 78 phiên thu, nhóm loại 8 phiên nhảy vì hoạt động này nằm ngoài bốn nhãn cần nhận diện. Nhóm giữ toàn bộ phiên phòng trống và đi bộ, đồng thời chọn 6 phiên ngồi và 7 phiên đứng yên ở giữa phòng. Như vậy, 33 phiên tư thế tĩnh gần TX, RX1 hoặc RX2 không tham gia phép đánh giá này. Số phiên được sử dụng là $78-8-33=37$, gồm 9 phiên phòng trống, 6 phiên ngồi, 7 phiên đứng yên và 15 phiên đi bộ. Sau khi xử lý theo Mục~\ref{sec:hienthuc}, tập con này cung cấp 1.080 cửa sổ hợp lệ ở cả hai bộ thu. Kết quả chỉ phản ánh phạm vi tập dữ liệu được lựa chọn, không đại diện cho toàn bộ 78 phiên thu.
 
 \begin{table}[H]\centering\small
 \caption{Phân chia dữ liệu của CSI-Activity-4 theo phiên và cửa sổ}\label{tab:quymo}
@@ -66,7 +66,7 @@ Vì không có bản ghi độc lập về từng cử động nhỏ của ngư�
 \subsubsection{Huấn luyện và kiểm chứng mô hình}
 Mỗi cửa sổ được biểu diễn bằng 315 đặc trưng từ hai bộ thu. Nhóm huấn luyện Random Forest gồm 200 cây trên 889 cửa sổ, sử dụng trọng số cân bằng theo lớp và hạt giống ngẫu nhiên 42. Chương trình dự đoán trực tiếp trên 191 cửa sổ giữ lại trước khi huấn luyện lại trên toàn bộ 1.080 cửa sổ để lưu tệp \texttt{CSI-Activity-4.joblib}.
 
-Khi chạy lại với 37 phiên trong Bảng~\ref{tab:quymo}, nhóm thu được cùng ma trận nhầm lẫn và mã băm SHA-256 của mô hình tạo lại trùng với tệp gốc. Danh sách phiên của từng tập và kết quả đánh giá được lưu tại \path{report/evidence/activity4-1080.json}.
+Kết quả đánh giá trên 37 phiên trong Bảng~\ref{tab:quymo} được trình bày ở mục tiếp theo. Tệp minh chứng được báo cáo cho phép chia này là \path{report/evidence/activity4-1080.json}. Cần phân biệt khả năng tạo lại kết quả phân loại với khả năng tạo ra tệp mô hình giống hệt từng byte. Do luồng huấn luyện thử nghiệm và tệp dùng khi triển khai có khác biệt về trường tham chiếu Empty, báo cáo chưa xác nhận hai tệp có cùng mã băm SHA-256. Để kiểm tra điều này, cần đối chiếu chính xác phiên bản mã, tham số, dữ liệu, môi trường chạy và nội dung tệp đã lưu.
 
 \subsubsection{Ma trận nhầm lẫn và các chỉ số theo lớp}
 \begin{table}[H]\centering\small
@@ -130,7 +130,7 @@ Không bù & 295 & 0 & 100,00\%\\\hline
 
 
 
-Các phiên phòng trống đã tham gia huấn luyện mô hình ban đầu nên kết quả chỉ cho thấy tác động của phép bù trên các phiên này. Tệp \texttt{CSI-Activity-4.joblib} hiện tại vẫn chứa trường \texttt{empty\_reference}. Cần thu riêng đoạn phòng trống trước mỗi hoạt động để đánh giá tác động của hiệu chỉnh trên cả bốn lớp với tệp hiện tại.
+Phép phát lại sử dụng 295 cửa sổ có thời điểm tương ứng, khác với 364 cửa sổ phòng trống của Bảng~\ref{tab:quymo}; hai tập cửa sổ không được xem là cùng một tập đánh giá. Quy trình phát lại có giai đoạn chuẩn bị tám giây, nhưng số cửa sổ bị loại vì từng nguyên nhân chưa được thống kê. Chín phiên phòng trống thuộc tập dữ liệu dùng để huấn luyện lại mô hình triển khai trên toàn bộ 37 phiên. Vì vậy, kết quả chỉ phản ánh tác động của phép bù trên dữ liệu đã sử dụng, không phải độ chính xác trên tập kiểm thử độc lập. Tệp \texttt{CSI-Activity-4.joblib} hiện tại vẫn chứa trường \texttt{empty\_reference}. Cần thu riêng đoạn phòng trống trước mỗi hoạt động để đánh giá tác động của hiệu chỉnh trên cả bốn lớp với tệp hiện tại.
 
 \subsubsection{Phương pháp kiểm tra thời gian đáp ứng}
 Khi người đang đi bộ dừng lại bên bàn, kết quả trên giao diện có thể còn là đi bộ. Để tìm hiểu nguyên nhân, nhóm cần xác định cửa sổ mà máy tính vừa xử lý có còn chứa đoạn đi bộ hay không. Nếu đã thu đủ một cửa sổ đứng yên, cần kiểm tra thêm thời gian xử lý cửa sổ và thời điểm trình duyệt nhận được kết quả.
@@ -154,3 +154,11 @@ Nếu trình duyệt chạy trên một máy khác, dấu thời gian do trình 
 
 \subsection{Thảo luận và giới hạn thực nghiệm}
 Trong 55 cửa sổ của hai tư thế tĩnh, không có trường hợp nhầm trực tiếp giữa ngồi và đứng yên. Tuy nhiên, mỗi tư thế chỉ có một phiên đánh giá ở giữa phòng. Các cửa sổ trong cùng phiên chồng lấn theo thời gian nên 55 cửa sổ này chỉ đại diện cho hai lần thu. Để kiểm tra ảnh hưởng của vị trí, cần giữ nguyên mô hình và đánh giá riêng các phiên gần TX, RX1 và RX2.
+
+Kết quả hiện tại trả lời câu hỏi thứ nhất trong giới hạn phép chia 31 phiên huấn luyện và 6 phiên đánh giá. Độ chính xác cao trên tập con này chưa xác nhận khả năng tổng quát hóa trên toàn bộ dữ liệu: 33 phiên tư thế tĩnh ở các vị trí khác không tham gia phép đánh giá. Báo cáo cũng chưa xác lập tập kiểm thử mới, độc lập với quá trình lựa chọn phạm vi dữ liệu. Vì vậy, không dùng kết quả 99,48\% để kết luận rằng mô hình nhận diện chính xác tại mọi vị trí.
+
+Vì các đặc trưng gồm cả biên độ trung bình tuyệt đối và mức biến thiên theo thời gian, mô hình có thể khai thác mức nền riêng của môi trường hoặc buổi thu, thay vì chỉ học đặc điểm của hoạt động. Các phiên minh họa ở Phụ lục được thu tại những thời điểm khác nhau trong ngày; điều này không chứng minh rằng mô hình đã học thuộc nền, nhưng là yếu tố cần kiểm soát khi đánh giá. Một phép chia với hạt giống 42 và số phiên đánh giá ít chưa đủ để loại trừ nguy cơ này.
+
+Hai câu hỏi về lợi ích của kết hợp RX1--RX2 và ảnh hưởng của vị trí chưa có kết luận định lượng trong báo cáo. Việc đối chứng cần dùng cùng danh sách phiên và cửa sổ hợp lệ cho RX1, RX2 và Both; có thể bổ sung đánh giá chéo theo phiên. Ngoài ra, so sánh đặc trưng RSSI, biên độ trung bình và sai phân, đối chứng SVM, thử lọc nhiễu và độ dài cửa sổ sẽ giúp xác định đóng góp của từng thành phần. Đây là các phép thử cần thực hiện, không phải kết quả đã đạt được.
+
+Về vận hành, báo cáo chưa có thống kê đầy đủ tỷ lệ mất mẫu, số cửa sổ bị loại, bộ đếm bỏ mẫu và độ trễ đầu cuối. Các phép thử phần mềm và kết quả phân loại là minh chứng bước đầu; chưa đủ để kết luận mọi yêu cầu phi chức năng đã đạt. Cần bổ sung cấu hình bo mạch, phiên bản phần mềm, kích thước và bố trí phòng, nhật ký từng ca kiểm thử và ảnh triển khai thực tế để tăng khả năng tái lập.

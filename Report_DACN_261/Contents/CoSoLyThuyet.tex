@@ -29,9 +29,9 @@ Hình~\ref{fig:carrier} biểu diễn hai dao động có cùng biên độ và 
 
 \subsection{Biểu diễn tín hiệu trong miền thời gian và miền tần số}
 
-Miền thời gian mô tả sự thay đổi của tín hiệu theo thời gian, trong khi miền tần số mô tả tín hiệu thông qua các thành phần dao động cấu thành. Đối với tín hiệu tuần hoàn, chuỗi Fourier biểu diễn tín hiệu bằng những thành phần có tần số là bội nguyên của tần số cơ bản~\cite{osgood2007fourier}. Khi nhiều dao động cùng đến một ăng-ten, tại mỗi thời điểm máy thu quan sát giá trị tổng của chúng. Chẳng hạn, xét bốn thành phần hình sin có tần số lần lượt là $1$, $3$, $5$ và $7$~Hz, cùng pha ban đầu bằng không và biên độ giảm dần theo quy luật $\frac{4}{k\pi}$ ($k = 1, 3, 5, 7$), tức là xấp xỉ $1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$. Tín hiệu tổng hợp có dạng
+Miền thời gian mô tả sự thay đổi của tín hiệu theo thời gian, trong khi miền tần số mô tả tín hiệu thông qua các thành phần dao động cấu thành. Đối với tín hiệu tuần hoàn, chuỗi Fourier biểu diễn tín hiệu bằng những thành phần có tần số là bội nguyên của tần số cơ bản~\cite{osgood2007fourier}. Khi nhiều dao động cùng đến một ăng-ten, tại mỗi thời điểm máy thu quan sát giá trị tổng của chúng. Chẳng hạn, xét bốn thành phần hình sin có tần số lần lượt là $f_0$, $3f_0$, $5f_0$ và $7f_0$, trong đó $f_0$ là tần số cơ bản. Các thành phần có cùng pha ban đầu bằng không và biên độ giảm dần theo quy luật $\frac{4}{k\pi}$ ($k = 1, 3, 5, 7$), tức là xấp xỉ $1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$. Tín hiệu tổng hợp có dạng
 \[
-x(t) = \frac{4}{\pi}\sin(2\pi t) + \frac{4}{3\pi}\sin(6\pi t) + \frac{4}{5\pi}\sin(10\pi t) + \frac{4}{7\pi}\sin(14\pi t).
+x(t) = \frac{4}{\pi}\sin(2\pi f_0t) + \frac{4}{3\pi}\sin(6\pi f_0t) + \frac{4}{5\pi}\sin(10\pi f_0t) + \frac{4}{7\pi}\sin(14\pi f_0t).
 \]
 Tại một thời điểm bất kỳ (chẳng hạn tại $t=0$ có $x(0)=0$), người quan sát chỉ thu được một giá trị tức thời nên chưa thể biết có bao nhiêu tần số đã tạo nên tín hiệu. Để tách được các thành phần này, cần xem xét quá trình biến đổi của tín hiệu trong cả một khoảng thời gian.
 
@@ -42,7 +42,7 @@ Tại một thời điểm bất kỳ (chẳng hạn tại $t=0$ có $x(0)=0$), 
 \label{fig:time-frequency-domain}
 \end{figure}
 
-Mỗi hàng của Hình~\ref{fig:time-frequency-domain} cho thấy ảnh hưởng của việc cộng thêm từng thành phần hình sin nêu trên~\cite{timefrequency}. Cột thứ nhất và thứ hai lần lượt vẽ riêng thành phần vừa được bổ sung và tất cả các thành phần hiện có trên cùng hệ trục thời gian. Cột thứ ba biểu diễn tín hiệu tổng trong \textit{miền thời gian}; khi cộng thêm các hài bậc cao, dạng sóng dần tiến gần về dạng sóng vuông và khó nhận ra từng thành phần bằng mắt. Cột cuối biểu diễn cùng tín hiệu trong \textit{miền tần số}. Ở hàng cuối cùng, phổ biên độ một phía gồm bốn vạch tại $1$, $3$, $5$ và $7$~Hz với chiều cao trên trục $U$ phản ánh đúng biên độ tương ứng ($1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$).
+Mỗi hàng của Hình~\ref{fig:time-frequency-domain} cho thấy ảnh hưởng của việc cộng thêm từng thành phần hình sin nêu trên~\cite{timefrequency}. Cột thứ nhất và thứ hai lần lượt vẽ riêng thành phần vừa được bổ sung và tất cả các thành phần hiện có trên cùng hệ trục thời gian. Cột thứ ba biểu diễn tín hiệu tổng trong \textit{miền thời gian}; khi cộng thêm các hài bậc cao, dạng sóng dần tiến gần về dạng sóng vuông và khó nhận ra từng thành phần bằng mắt. Cột cuối biểu diễn cùng tín hiệu trong \textit{miền tần số}. Ở hàng cuối cùng, phổ biên độ một phía gồm bốn vạch tương ứng với các hài bậc $1$, $3$, $5$ và $7$ của tần số cơ bản $f_0$. Chiều cao các vạch trên trục $U$ phản ánh biên độ tương ứng ($1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$). Do hình minh họa không ghi đơn vị tần số, các vị trí vạch được xét theo tỷ lệ so với tần số cơ bản, không gán trực tiếp đơn vị Hz.
 
 Tổng quát hơn, $K$ thành phần dao động có thể được biểu diễn bởi
 \[
@@ -230,7 +230,7 @@ Hai tín hiệu được gọi là trực giao trên một khoảng thời gian 
 \[
     \Delta f=\frac{1}{T_u}.
 \]
-Tại băng gốc, các tần số của sóng mang con được bố trí theo các bội số nguyên của $1/T_u$. Nhờ vậy, các thành phần dao động có số chu kỳ nguyên trong cùng khoảng thời gian hữu ích.
+Khi biểu diễn tín hiệu tại băng gốc, tức xét tần số tương đối so với tần số sóng mang trung tâm, các sóng mang con được bố trí tại các bội số nguyên của $1/T_u$. Nhờ vậy, các thành phần dao động có số chu kỳ nguyên trong cùng khoảng thời gian hữu ích.
 
 \begin{figure}[H]
     \centering
@@ -683,7 +683,9 @@ Pha đo được còn chịu ảnh hưởng của sai lệch tần số sóng ma
     \label{fig:csi-phase-sanitization}
 \end{figure}
 
-Hình~\ref{fig:csi-phase-sanitization} minh họa sự cải thiện khả năng quan sát biến thiên pha liên quan đến hoạt động đi bộ sau hiệu chỉnh~\cite{zhuravchak2022har}. Trong phạm vi đề tài, hai bộ thu hoạt động độc lập và nhóm chưa triển khai hiệu chỉnh pha tương ứng. Vì vậy, mô hình hiện tại sử dụng biên độ CSI và RSSI, thay vì khai thác trực tiếp pha thô. Lựa chọn này giảm yêu cầu tiền xử lý nhưng cũng làm mất thông tin pha; biên độ vẫn có thể chịu tác động của nhiễu và thay đổi khuếch đại. Giá trị tính từ cặp số nguyên $I_k,Q_k$ do trình điều khiển cung cấp được dùng theo thang đo dữ liệu CSI của thiết bị, không mặc nhiên là một hệ số biên độ tuyệt đối đã được hiệu chuẩn.
+Hình~\ref{fig:csi-phase-sanitization} minh họa sự cải thiện khả năng quan sát biến thiên pha liên quan đến hoạt động đi bộ sau hiệu chỉnh~\cite{zhuravchak2022har}. Trong phạm vi đề tài, hai bộ thu hoạt động độc lập và nhóm chưa triển khai hiệu chỉnh pha tương ứng. Vì vậy, mô hình hiện tại sử dụng biên độ CSI và RSSI, thay vì khai thác trực tiếp pha thô. Lựa chọn này giảm yêu cầu tiền xử lý nhưng cũng làm mất thông tin pha; biên độ vẫn có thể chịu tác động của nhiễu và sự điều chỉnh hệ số khuếch đại tại bộ thu. Giá trị tính từ cặp số nguyên $I_k,Q_k$ do trình điều khiển cung cấp được dùng theo thang đo dữ liệu CSI của thiết bị, không mặc nhiên là một hệ số biên độ tuyệt đối đã được hiệu chuẩn.
+
+Bộ điều khiển độ lợi tự động (\textit{Automatic Gain Control} -- AGC) điều chỉnh mức khuếch đại tín hiệu ở phía thu. Do đó, biên độ CSI đo được có thể thay đổi theo hệ số khuếch đại, ngay cả khi thay đổi của kênh truyền vật lý không đáng kể~\cite{wifi_sanitization}. Điều này có thể gây ra sai lệch giữa các phiên hoặc tạo ra biến thiên không xuất phát từ hoạt động của con người. Trong quy trình hiện tại, nhóm chưa đánh giá riêng ảnh hưởng của AGC; không thể quy mọi đỉnh biến thiên biên độ cho chuyển động. Các phương án hiệu chỉnh hoặc chuẩn hóa cần được đánh giá trên dữ liệu độc lập trước khi áp dụng, vì sự thay đổi mức biên độ cũng có thể chứa thông tin phân biệt các tư thế tĩnh.
 
 
 \subsubsection{Biểu diễn dữ liệu CSI theo thời gian và tần số}
@@ -818,6 +820,7 @@ Khi một hoạt động ảnh hưởng đến nhiều đường truyền, mức
 \rho_{12}=\frac{\displaystyle\sum_{n=1}^{L-1}(m_1[n]-\overline m_1)(m_2[n]-\overline m_2)}
 {\displaystyle\sqrt{\sum_{n=1}^{L-1}(m_1[n]-\overline m_1)^2
 \sum_{n=1}^{L-1}(m_2[n]-\overline m_2)^2}}.
+\label{eq:pearson-csi}
 \end{equation}
 Giá trị $\rho_{12}$ nằm trong khoảng từ $-1$ đến $1$ khi hai chuỗi có độ lệch chuẩn khác không. Giá trị dương lớn biểu thị xu hướng biến thiên cùng chiều, giá trị âm lớn về độ tuyệt đối biểu thị xu hướng ngược chiều, còn giá trị gần không cho thấy mối liên hệ tuyến tính yếu. Với một chuỗi có độ lệch chuẩn quá nhỏ, hệ thống quy ước đặc trưng tương quan bằng không để tránh phép chia không xác định. Hệ số này được tính trên hai chuỗi mức biến thiên đã căn chỉnh theo lưới thời gian, không phải tương quan pha của hai tín hiệu thu. Các đặc trưng này, cùng các thống kê theo từng sóng mang và RSSI, tạo cơ sở cho việc xây dựng véc-tơ đặc trưng ở Chương~6.
 

@@ -84,6 +84,8 @@ Mô hình hóa chuyển động CARM~\cite{carm} & Liên hệ biến thiên CSI 
 Đa dạng không gian~\cite{spatial} & Khai thác nhiều hướng quan sát vô tuyến & Đối chiếu từng bộ thu và kết hợp hai bộ thu\\\hline
 Nhận diện bằng học sâu~\cite{zhuravchak2022har} & Khảo sát cấu hình Wi-Fi, tiền xử lý và mô hình chuỗi & Xem xét giới hạn pha và quy trình đánh giá\\\hline
 Nhận diện tại vị trí mới~\cite{abuhoureyah2023csi} & Khảo sát khả năng thích nghi với môi trường & Phân tích sai số theo vị trí và giới hạn tổng quát hóa\\\hline
+Bộ dữ liệu ESP32 (2024)~\cite{lim2024esp32} & Router D-Link AX3000 phát, ESP32 thu; 10 hoạt động, 8 người, 3 bố trí trong nhà có LOS/NLOS; 52 sóng mang CSI. & Tham khảo cách thiết kế bộ dữ liệu đa điều kiện và đánh giá theo vị trí.\\\hline
+ESP-Fi HAR (2026)~\cite{wen2026espfi} & ESP32-C3; 7 hoạt động, 8 người, 4 môi trường trong nhà; cung cấp mô hình đối chứng học sâu. & Tham khảo giao thức đánh giá đa môi trường và mở rộng hoạt động, trong đó có ngã.\\\hline
 \end{tabularx}
 \end{table}
 
@@ -176,13 +178,13 @@ Trung bình và độ lệch chuẩn biên độ theo từng sóng mang mô tả
 \hline
 \textbf{Phương án} & \textbf{Ưu điểm} & \textbf{Hạn chế} & \textbf{Vai trò}\\\hline
 Ngưỡng & Đơn giản, ít tính toán & Khó phân biệt các tư thế ít chuyển động & Phương án tham khảo\\\hline
-SVM & Khai thác đặc trưng dạng bảng và ranh giới phi tuyến & Cần lựa chọn kernel, thang đo và tham số & Hướng đối chứng\\\hline
+SVM & Khai thác đặc trưng dạng bảng và ranh giới phi tuyến & Cần lựa chọn kernel, thang đo và tham số & Đối chứng dự kiến, chưa thực nghiệm\\\hline
 Random Forest & Khai thác quan hệ phi tuyến giữa các đặc trưng & Không học trực tiếp toàn bộ thứ tự chuỗi & Mô hình hiện thực\\\hline
 CNN/LSTM & Có khả năng học biểu diễn từ chuỗi hoặc ma trận & Cần khảo sát kiến trúc, dữ liệu và nguy cơ quá khớp & Hướng phát triển\\\hline
 \end{tabularx}
 \end{table}
 
-Random Forest được chọn vì có khả năng mô hình hóa quan hệ phi tuyến trên véc-tơ đặc trưng thống kê mà không cần thiết kế mạng sâu riêng~\cite{rf}. Giữ nguyên thuật toán và quy trình chia phiên giữa các cấu hình RX1, RX2 và RX1 kết hợp RX2 giúp tập trung đánh giá đóng góp của đầu vào. Các phương án khác trong Bảng~\ref{tab:model-choice} là lựa chọn tham khảo, không phải kết quả đối chứng thực nghiệm.
+Random Forest được chọn vì có khả năng mô hình hóa quan hệ phi tuyến trên véc-tơ đặc trưng thống kê mà không cần thiết kế mạng sâu riêng~\cite{rf}. Khi thực hiện đối chứng giữa RX1, RX2 và cấu hình kết hợp, cần giữ nguyên thuật toán, quy trình chia phiên và các cửa sổ đánh giá để tập trung xác định đóng góp của đầu vào. Các phương án khác trong Bảng~\ref{tab:model-choice} là lựa chọn tham khảo, không phải kết quả đối chứng thực nghiệm.
 
 Bộ phân loại trực tiếp bốn trạng thái được lựa chọn thay cho kiến trúc phân loại nối tiếp, trong đó lỗi phát hiện hiện diện ở tầng đầu có thể ảnh hưởng đến quyết định tư thế ở tầng sau. Cách phân loại trực tiếp cho phép xem xét đồng thời dấu hiệu hiện diện và chuyển động. Chưa có đối chứng đầy đủ trên cùng tập dữ liệu để khẳng định kiến trúc này có độ chính xác cao hơn.
 
