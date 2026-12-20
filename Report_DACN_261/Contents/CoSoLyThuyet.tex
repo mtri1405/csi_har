@@ -362,6 +362,12 @@ Nếu tạm bỏ qua nhiễu, $|H_k|$ là tỷ số giữa biên độ thu và b
 
 Kênh truyền vô tuyến mô tả quá trình lan truyền của tín hiệu từ thiết bị phát đến thiết bị thu dưới tác động của môi trường. Trong phạm vi đề tài, liên kết giữa thiết bị phát và từng thiết bị thu ESP32 được mô hình hóa dưới dạng hệ thống một đầu vào, một đầu ra (\textit{Single Input Single Output} -- SISO). Mặc dù mỗi liên kết chỉ sử dụng một ăng-ten phát và một ăng-ten thu, tín hiệu vẫn có thể lan truyền qua nhiều đường khác nhau trước khi đến thiết bị thu~\cite{tse}. Đặc tính của các đường truyền phụ thuộc vào vị trí thiết bị, cấu trúc không gian và sự phân bố của các vật thể trong môi trường. Khi con người xuất hiện hoặc thực hiện các hoạt động trong vùng khảo sát, những đặc tính này có thể thay đổi, dẫn đến sự biến đổi của đáp ứng kênh vô tuyến.
 
+Gọi $x(t)$ là tín hiệu phát, $h(t,\tau)$ là đáp ứng xung của kênh tại thời điểm $t$ đối với độ trễ $\tau$ và $n(t)$ là nhiễu tại bộ thu. Tín hiệu thu trên một liên kết SISO được mô tả bởi
+\begin{equation}
+y(t)=\int_{-\infty}^{+\infty}h(t,\tau)x(t-\tau)\,d\tau+n(t).
+\end{equation}
+Mỗi đường lan truyền đóng góp một thành phần của tín hiệu thu. Khi thay đổi vị trí thiết bị thu, đặc điểm của các đường này có thể thay đổi dù nội dung tín hiệu phát giữ nguyên. Với nhiều thiết bị thu độc lập, mỗi cặp phát--thu vẫn được mô hình hóa riêng và có đáp ứng kênh tương ứng; dữ liệu của các liên kết chỉ được kết hợp sau quá trình thu.
+
 \subsubsection{Hiện tượng truyền sóng đa đường}
 
 Trong điều kiện không gian tự do và không có vật cản, tín hiệu vô tuyến lan truyền trực tiếp từ ăng-ten phát đến ăng-ten thu. Tuy nhiên, trong môi trường trong nhà, tín hiệu còn tương tác với các bề mặt và vật thể như tường, trần nhà, sàn nhà, bàn ghế và cơ thể con người. Tùy thuộc vào đặc tính vật liệu, hình dạng và kích thước của vật thể so với bước sóng, quá trình lan truyền có thể xuất hiện các hiện tượng sau:
@@ -545,7 +551,7 @@ Với kỹ thuật OFDM đã trình bày ở mục trước, đáp ứng kênh t
 Tập hợp các hệ số đáp ứng kênh trên những sóng mang con được khảo sát cung cấp thông tin về đặc tính của môi trường truyền sóng tại thời điểm thu nhận tín hiệu. Việc theo dõi sự thay đổi của các hệ số này qua nhiều gói tin liên tiếp là cơ sở để khai thác thông tin liên quan đến sự hiện diện, tư thế và chuyển động của con người. Đặc điểm, cấu trúc và phương pháp biểu diễn dữ liệu này được trình bày chi tiết trong mục thông tin trạng thái kênh truyền (CSI).
 \subsection{Thông tin trạng thái kênh truyền (CSI)}
 
-Một giá trị RSSI (\textit{Received Signal Strength Indicator}) mô tả mức tín hiệu thu tổng thể của một khung. Thông tin trạng thái kênh truyền (\textit{Channel State Information}, CSI) cho biết ảnh hưởng của kênh tại từng sóng mang con qua một dãy hệ số phức. Khi một nhóm tần số tăng biên độ còn nhóm khác giảm, mức công suất tổng có thể ít thay đổi dù phân bố biên độ đã khác đáng kể.
+Một giá trị RSSI (\textit{Received Signal Strength Indicator}) mô tả mức tín hiệu thu tổng thể của một khung. RSSI trên ESP32 được biểu diễn theo dBm và phản ánh mức công suất tín hiệu thu, không phải độ lớn của riêng một hệ số CSI~\cite{esp}. Đơn vị dBm được xác định theo $P_{\mathrm{dBm}}=10\log_{10}(P/1\,\mathrm{mW})$. Thông tin trạng thái kênh truyền (\textit{Channel State Information}, CSI) cho biết ảnh hưởng của kênh tại từng sóng mang con qua một dãy hệ số phức. Khi một nhóm tần số tăng biên độ còn nhóm khác giảm, mức công suất tổng có thể ít thay đổi dù phân bố biên độ đã khác đáng kể.
 
 \begin{figure}[!htbp]
 \centering
@@ -604,7 +610,7 @@ Trong Hình~\ref{fig:estimate}, hai đầu vào của khối ước lượng là
 
 Hình~\ref{fig:mw-iq} là ví dụ mô phỏng một kênh SISO được giả thiết có hệ số $-0{,}1+0{,}5j$ và nhiễu trắng cộng ở tỷ số tín hiệu trên nhiễu 30 dB~\cite{mw_estimate}. Trục ngang là thành phần thực, trục dọc là thành phần ảo. Các điểm ước lượng trên những sóng mang được sử dụng tập trung quanh hệ số giả thiết; độ phân tán nhỏ thể hiện ảnh hưởng của nhiễu lên kết quả ước lượng. Ví dụ này minh họa phương pháp ước lượng, không phải dữ liệu đo của hệ thống ESP32 trong đồ án.
 
-Cấu trúc dữ liệu CSI phụ thuộc vào trường huấn luyện, băng thông và chế độ truyền của khung Wi-Fi~\cite{esp}. Để bảo đảm tính nhất quán giữa các lần thu, các hệ số đáp ứng kênh cần được xác định trên cùng tập sóng mang con và cùng loại trường huấn luyện.
+Cấu trúc dữ liệu CSI phụ thuộc vào trường huấn luyện, băng thông và chế độ truyền của khung Wi-Fi~\cite{esp}. Để bảo đảm tính nhất quán giữa các lần thu, các hệ số đáp ứng kênh cần được xác định trên cùng tập sóng mang con và cùng loại trường huấn luyện. Trong đồ án, kết quả CSI đã được khối Wi-Fi và trình điều khiển cung cấp cho chương trình; firmware không tự thực hiện lại phép FFT hoặc phép ước lượng kênh. Việc lựa chọn dữ liệu L-LTF và các vị trí hệ số hợp lệ được trình bày ở phần hiện thực hệ thống.
 
 \subsubsection{Biên độ, pha và giới hạn của dữ liệu CSI}
 Gọi $I_k$ và $Q_k$ lần lượt là thành phần đồng pha và vuông pha. Đáp ứng kênh có thể biểu diễn dưới dạng tọa độ Descartes hoặc tọa độ cực
@@ -637,33 +643,45 @@ Pha đo được còn chịu ảnh hưởng của sai lệch tần số sóng ma
     \label{fig:csi-phase-sanitization}
 \end{figure}
 
-Hình~\ref{fig:csi-phase-sanitization} minh họa sự cải thiện khả năng quan sát biến thiên pha liên quan đến hoạt động đi bộ sau hiệu chỉnh~\cite[Hình 5, tr.~64]{zhuravchak2022har}. Trong phạm vi đề tài, hai bộ thu hoạt động độc lập và nhóm chưa triển khai hiệu chỉnh pha tương ứng. Vì vậy, mô hình hiện tại sử dụng biên độ CSI và RSSI, thay vì khai thác trực tiếp pha thô. Lựa chọn này giảm yêu cầu tiền xử lý nhưng cũng làm mất thông tin pha; biên độ vẫn có thể chịu tác động của nhiễu và thay đổi khuếch đại.
+Hình~\ref{fig:csi-phase-sanitization} minh họa sự cải thiện khả năng quan sát biến thiên pha liên quan đến hoạt động đi bộ sau hiệu chỉnh~\cite[Hình 5, tr.~64]{zhuravchak2022har}. Trong phạm vi đề tài, hai bộ thu hoạt động độc lập và nhóm chưa triển khai hiệu chỉnh pha tương ứng. Vì vậy, mô hình hiện tại sử dụng biên độ CSI và RSSI, thay vì khai thác trực tiếp pha thô. Lựa chọn này giảm yêu cầu tiền xử lý nhưng cũng làm mất thông tin pha; biên độ vẫn có thể chịu tác động của nhiễu và thay đổi khuếch đại. Giá trị tính từ cặp số nguyên $I_k,Q_k$ do trình điều khiển cung cấp được dùng theo thang đo dữ liệu CSI của thiết bị, không mặc nhiên là một hệ số biên độ tuyệt đối đã được hiệu chuẩn.
 
-\subsubsection{Biểu diễn CSI theo thời gian, tần số và không gian}
 
-Trong hệ thống MIMO-OFDM, đáp ứng kênh thu liên tiếp có thể được tổ chức dưới dạng tensor $\mathcal{H}\in\mathbb{C}^{N\times M\times K\times T}$, với $N$ và $M$ lần lượt là số ăng-ten thu và phát, $K$ là số sóng mang con và $T$ là số lần thu. Mỗi phần tử $H_{i,j,k,t}$ mô tả đáp ứng phức của một cặp ăng-ten tại một sóng mang con và một lần thu~\cite{zhuravchak2022har}.
-
-\begin{figure}[H]
-    \centering
-    \IfFileExists{Images/csi_tensor.png}{\includegraphics[width=.88\linewidth,height=.23\textheight,keepaspectratio]{Images/csi_tensor.png}}{\fbox{Hình tensor CSI chưa được bổ sung}}
-    \caption{Cấu trúc tensor CSI trong hệ thống MIMO-OFDM.}
-    \label{fig:csi-tensor}
-\end{figure}
-
-Hình~\ref{fig:csi-tensor} thể hiện ba miền thông tin: thời gian (các lần thu), tần số (các sóng mang con) và không gian (các cặp ăng-ten)~\cite[Hình 1, tr.~61]{zhuravchak2022har}. Đề tài không hiện thực thu MIMO đồng pha mà sử dụng hai liên kết SISO với hai ESP32 thu phân tán. Nhóm kế thừa cách tổ chức dữ liệu đa chiều để biểu diễn biên độ của từng liên kết.
-Tại một thời điểm thu, các giá trị $A_k$ biểu diễn phân bố biên độ theo tần số. Với $M$ lần thu liên tiếp của một liên kết, dữ liệu được tổ chức thành ma trận:
+\subsubsection{Biểu diễn dữ liệu CSI theo thời gian và tần số}
+Tại một lần thu, mỗi liên kết phát--thu cung cấp một dãy hệ số CSI tương ứng với các vị trí sóng mang con. Khi chỉ xét biên độ, dãy $A_k(t)$ thể hiện sự phân bố biên độ theo tần số. Nếu theo dõi một sóng mang con cố định qua nhiều lần thu, ta thu được chuỗi biên độ theo thời gian. Với $M$ lần thu và $K$ sóng mang con được chọn, dữ liệu của một liên kết được biểu diễn bằng ma trận:
 \begin{equation}
-\mathbf A=
+\mathbf A^{(r)}=
 \begin{bmatrix}
- A_1(t_1)&A_2(t_1)&\cdots&A_K(t_1)\\
- A_1(t_2)&A_2(t_2)&\cdots&A_K(t_2)\\
+ A^{(r)}_1(t_1)&A^{(r)}_2(t_1)&\cdots&A^{(r)}_K(t_1)\\
+ A^{(r)}_1(t_2)&A^{(r)}_2(t_2)&\cdots&A^{(r)}_K(t_2)\\
  \vdots&\vdots&\ddots&\vdots\\
- A_1(t_M)&A_2(t_M)&\cdots&A_K(t_M)
+ A^{(r)}_1(t_M)&A^{(r)}_2(t_M)&\cdots&A^{(r)}_K(t_M)
 \end{bmatrix}.
 \end{equation}
-Mỗi hàng của ma trận biểu diễn phân bố biên độ tại một lần thu, trong khi mỗi cột biểu diễn diễn biến của một sóng mang con theo thời gian. Bản đồ nhiệt cho phép quan sát đồng thời hai chiều thông tin này. Khi biên độ của các sóng mang biến đổi theo chiều ngược nhau, giá trị trung bình trên toàn bộ sóng mang có thể ít thay đổi. Do đó, việc giữ riêng thông tin từng sóng mang giúp hạn chế mất mát đặc trưng theo tần số.
+Chỉ số $r$ xác định thiết bị thu. Mỗi hàng biểu diễn phân bố biên độ tại một lần thu, còn mỗi cột thể hiện biến thiên của một sóng mang con. Bản đồ nhiệt thể hiện đồng thời hai chiều thông tin này. Nếu hai sóng mang có biên độ biến đổi ngược chiều, giá trị trung bình trên toàn bộ sóng mang có thể ít thay đổi. Vì vậy cần duy trì thông tin theo từng sóng mang trong quá trình phân tích.
 
-Với nhiều bộ thu độc lập, mỗi liên kết có một ma trận riêng. Để so sánh hai hàng giữa các ma trận, trước hết phải xác định chúng đại diện cho cùng khoảng thời gian nào. Máy tính có thể thực hiện việc này dựa trên thời điểm tiếp nhận bản ghi mà không cần cộng các hệ số phức giữa hai bộ thu.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.48cm,y=.40cm,font=\small]
+\foreach \off/\name in {0/{$\mathbf A^{(1)}$ (RX1)},12/{$\mathbf A^{(2)}$ (RX2)}}{
+  \begin{scope}[shift={(\off,0)}]
+    \foreach \i in {0,...,6}{\foreach \j in {0,...,4}{
+      \pgfmathtruncatemacro\shadeval{12+mod(19*\i+23*\j+\off*7,50)}
+      \filldraw[fill=blue!\shadeval,draw=white,line width=.5pt] (\i,-\j) rectangle ++(1,-1);
+    }}
+    \draw[gray!80] (0,0) rectangle (7,-5);
+    \node[above] at (3.5,.12) {\name};
+    \draw[->] (0,-5.35)--(7,-5.35);
+    \node[below] at (3.5,-5.35) {Sóng mang con ($K$)};
+    \draw[->] (-.48,0)--(-.48,-5);
+    \node[rotate=90] at (-1,-2.5) {Thời gian ($M$)};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Minh họa cách tổ chức ma trận biên độ CSI của hai liên kết thu độc lập.}
+\label{fig:csi-tensor}
+\end{figure}
+
+Hình~\ref{fig:csi-tensor} biểu diễn mỗi liên kết bằng một ma trận riêng; màu chỉ minh họa cấu trúc dữ liệu, không phải biên độ đo thực tế. Khi có hai bộ thu độc lập, máy tính cần căn chỉnh dữ liệu theo cùng khoảng thời gian quan sát để có thể đối chiếu các đặc trưng. Quá trình này không yêu cầu đồng bộ pha vô tuyến, thu cùng một khung hoặc cộng trực tiếp các hệ số phức của hai bộ thu.
 
 \subsection{Xử lý tín hiệu}
 \subsubsection{Lấy mẫu và nội suy tín hiệu}
@@ -688,17 +706,19 @@ Giả sử hai mẫu liên tiếp có giá trị $A_k(t_i)$ và $A_k(t_{i+1})$. 
 \tensodo{Mẫu thực đo (chấm đặc) và mẫu nội suy (chấm tròn rỗng) trên từng đoạn tín hiệu liên tục.}{noisuy}
 \end{figure}
 
-Nội suy tuyến tính giả thiết biên độ thay đổi đều giữa hai lần đo. Nếu người tham gia bước qua đường truyền rồi trở về vị trí cũ trong lúc mất dữ liệu, hai đầu khoảng gián đoạn có thể gần bằng nhau. Nối hai đầu bằng một đoạn thẳng sẽ làm cho khoảng thiếu mẫu có biểu hiện giống với một khoảng không có chuyển động. Do vậy nhóm xét độ dài đoạn gián đoạn trước khi tiến hành nội suy.
+Nội suy tuyến tính giả thiết biên độ thay đổi đều giữa hai lần đo. Nếu người tham gia bước qua đường truyền rồi trở về vị trí cũ trong lúc mất dữ liệu, hai đầu khoảng gián đoạn có thể gần bằng nhau. Nối hai đầu bằng một đoạn thẳng sẽ làm cho khoảng thiếu mẫu có biểu hiện giống với một khoảng không có chuyển động. Do vậy nhóm xét độ dài đoạn gián đoạn trước khi tiến hành nội suy. Trong quy trình hiện tại, bản ghi hợp lệ được ghép với vị trí gần nhất trên lưới thời gian theo giới hạn sai lệch cho phép. Phép nội suy được thực hiện theo từng cột của ma trận đã ghép lưới. Với vị trí thiếu ở đầu hoặc cuối cửa sổ, chương trình dùng giá trị đã biết gần nhất; các cửa sổ có quá ít mẫu hoặc khoảng gián đoạn vượt giới hạn bị loại trước bước này.
 
-\subsubsection{Chuẩn hóa biên độ và lọc nhiễu}
-Chuẩn hóa biên độ có thể hạn chế ảnh hưởng của sự thay đổi hệ số khuếch đại chung, đồng thời duy trì thông tin tương đối giữa các sóng mang con. Giả sử các biên độ trong một nhóm sóng mang $G$ cùng được nhân với một hệ số khuếch đại dương $g$. Nếu trung vị của nhóm khác không, ta có
+
+\subsubsection{Kiểm tra chất lượng dữ liệu}
+Việc xử lý CSI cần phân biệt sự thay đổi của kênh truyền với sai lệch do dữ liệu không hợp lệ hoặc mất mẫu. Chẳng hạn, một khung thiếu dữ liệu không thể được xem là một lần đo có biên độ bằng không, vì phép thay thế như vậy có thể tạo ra sai phân lớn khi tín hiệu thực tế không thay đổi. Các điều kiện kiểm tra dữ liệu cần được áp dụng nhất quán giữa quá trình huấn luyện và nhận diện.
+
+Ở mức khung tin, chương trình chỉ tiếp nhận những khung phù hợp về định dạng và nguồn thu; các vị trí hệ số không sử dụng hoặc có khả năng không hợp lệ không được dùng để tính biên độ. Ở mức cửa sổ, số vị trí có mẫu tại từng bộ thu được đối chiếu với tổng số vị trí thời gian. Gọi $L$ là số vị trí trong một cửa sổ và $L_r$ là số vị trí có dữ liệu ghép được tại bộ thu $r$, tỷ lệ hiện diện mẫu là
 \begin{equation}
-\frac{gA_k}{\operatorname{median}_{j\in G}(gA_j)}
-=\frac{A_k}{\operatorname{median}_{j\in G}A_j}.
+q_r=\frac{L_r}{L}.
 \end{equation}
-Chuẩn hóa theo trung vị giữ lại hình dạng tương đối của phổ khi hệ số khuếch đại chung thay đổi. Tuy nhiên, nếu sự xuất hiện của một người chủ yếu làm giảm mức tín hiệu ở hầu hết các sóng mang thì phép chia cũng làm giảm dấu hiệu có ích này. Vì vậy, nhóm sử dụng đại lượng chuẩn hóa để quan sát trong giai đoạn khảo sát và đánh giá riêng việc sử dụng biên độ thực đo cho bộ phân loại.
+Một tỷ lệ đủ lớn chưa bảo đảm các mẫu phân bố đều: nhiều vị trí thiếu liên tiếp vẫn có thể làm mất thông tin chuyển động. Do đó, hệ thống còn giới hạn khoảng thiếu liên tiếp và kiểm tra các mẫu có cùng lần khởi động của bộ thu, cùng kênh Wi-Fi trong cửa sổ. Nếu điều kiện không thỏa mãn, cửa sổ bị loại thay vì cưỡng bức tạo đặc trưng. Việc nội suy chỉ được thực hiện sau khi quá trình ghép lưới thu được đủ dữ liệu phù hợp; các giá trị ngưỡng cụ thể được trình bày tại phần hiện thực hệ thống.
 
-Các bộ lọc làm trơn như Savitzky--Golay có thể hạn chế nhiễu biến thiên nhanh, nhưng cũng có khả năng làm suy giảm các biến động ngắn liên quan đến hoạt động. Với bộ lọc đối xứng, việc sử dụng mẫu ở phía sau thời điểm đang xét còn làm tăng thời gian chờ trong xử lý trực tiếp. Đây là phương pháp tham khảo khi khảo sát tín hiệu, không phải một bước bắt buộc trong quy trình trích xuất đặc trưng của mô hình hiện tại.
+Quy trình phân loại chính sử dụng biên độ CSI được tính từ dữ liệu thu và nội suy, không thực hiện bước chia biên độ theo trung vị hoặc lọc làm trơn trước khi tính đặc trưng. Cách xử lý này giữ lại sự khác biệt về mức biên độ giữa các lần đo, song không loại bỏ hoàn toàn ảnh hưởng của nhiễu và thay đổi môi trường. Các phương pháp lọc Hampel và biến đổi wavelet rời rạc có mã khảo sát riêng, không thuộc pipeline của mô hình bốn lớp đang sử dụng.
 
 \subsubsection{Phân đoạn tín hiệu bằng cửa sổ trượt}
 Giả sử có $M$ mẫu cách đều, mỗi lần tính đặc trưng sử dụng $L$ mẫu liên tiếp và điểm bắt đầu của hai lần tính cách nhau $S$ mẫu. Nếu $M\geq L$ và các mẫu đều hợp lệ thì số cửa sổ hoàn chỉnh là
@@ -737,6 +757,29 @@ d_k=\frac{1}{L-1}\sum_{n=1}^{L-1}|A_k[n]-A_k[n-1]|.
 Đại lượng $d_k$ của chuỗi xen kẽ sẽ lớn hơn do biên độ thay đổi nhiều lần. Việc lấy trị tuyệt đối trước khi tính trung bình tránh trường hợp sai phân dương và âm bù trừ nhau khi người tham gia đi qua rồi trở lại vị trí ban đầu.
 
 Ví dụ, hai chuỗi $(2,2,6,6)$ và $(2,6,2,6)$ cùng có $\mu=4$ và $\sigma=2$. Chuỗi thứ nhất chỉ có một lần thay đổi nên $d=(0+4+0)/3=4/3$. Chuỗi thứ hai thay đổi ở cả ba bước nên $d=(4+4+4)/3=4$. Việc giữ đồng thời ba đại lượng giúp bộ phân loại phân biệt mức tín hiệu, độ phân tán và mức biến đổi giữa các lần đo.
+
+Ngoài ba đại lượng theo từng sóng mang con, mô hình còn sử dụng thông tin RSSI và mức biến thiên biên độ tổng hợp của từng liên kết. Gọi $R_r[i]$ là giá trị RSSI của bản ghi thực thứ $i$ đã được ghép vào cửa sổ tại bộ thu $r$, với $L_r$ bản ghi hợp lệ. Trung bình và độ lệch chuẩn RSSI lần lượt là
+\begin{equation}
+\mu_{R,r}=\frac{1}{L_r}\sum_{i=1}^{L_r}R_r[i],\qquad
+\sigma_{R,r}=\sqrt{\frac{1}{L_r}\sum_{i=1}^{L_r}(R_r[i]-\mu_{R,r})^2}.
+\end{equation}
+Hai đại lượng trên mô tả mức tín hiệu thu chung và mức dao động của RSSI trên các bản ghi thực, không tính thêm RSSI từ các vị trí được nội suy biên độ.
+
+Để tổng hợp mức thay đổi của các sóng mang tại hai thời điểm liên tiếp, đặt
+\begin{equation}
+m_r[n]=\frac{1}{K}\sum_{k=1}^{K}\left|A^{(r)}_k[n]-A^{(r)}_k[n-1]\right|,
+\quad n=1,\ldots,L-1.
+\end{equation}
+Trung bình và độ lệch chuẩn của chuỗi $m_r[n]$ mô tả mức biến thiên tổng hợp của liên kết và sự thay đổi của mức biến thiên trong cửa sổ. Khác với phép lấy trung bình trực tiếp trên các biên độ, việc lấy trị tuyệt đối của sai phân trước khi tổng hợp giúp tránh triệt tiêu các thay đổi trái dấu.
+
+\subsubsection{Hệ số tương quan giữa các chuỗi biến thiên}
+Khi một hoạt động ảnh hưởng đến nhiều đường truyền, mức biến thiên tại các bộ thu có thể tăng hoặc giảm cùng thời điểm. Để mô tả mối liên hệ tuyến tính giữa hai chuỗi biến thiên $m_1[n]$ và $m_2[n]$, hệ số tương quan Pearson được xác định bởi
+\begin{equation}
+\rho_{12}=\frac{\displaystyle\sum_{n=1}^{L-1}(m_1[n]-\overline m_1)(m_2[n]-\overline m_2)}
+{\displaystyle\sqrt{\sum_{n=1}^{L-1}(m_1[n]-\overline m_1)^2
+\sum_{n=1}^{L-1}(m_2[n]-\overline m_2)^2}}.
+\end{equation}
+Giá trị $\rho_{12}$ nằm trong khoảng từ $-1$ đến $1$ khi hai chuỗi có độ lệch chuẩn khác không. Giá trị dương lớn biểu thị xu hướng biến thiên cùng chiều, giá trị âm lớn về độ tuyệt đối biểu thị xu hướng ngược chiều, còn giá trị gần không cho thấy mối liên hệ tuyến tính yếu. Với một chuỗi có độ lệch chuẩn quá nhỏ, hệ thống quy ước đặc trưng tương quan bằng không để tránh phép chia không xác định. Hệ số này được tính trên hai chuỗi mức biến thiên đã căn chỉnh theo lưới thời gian, không phải tương quan pha của hai tín hiệu thu. Các đặc trưng này, cùng các thống kê theo từng sóng mang và RSSI, tạo cơ sở cho việc xây dựng véc-tơ đặc trưng ở Chương~6.
 
 \subsection{Thuật toán Random Forest}
 \subsubsection{Cây quyết định}
@@ -829,11 +872,16 @@ Nhãn không đồng nhất & Giới hạn độ tin cậy của chỉ số phâ
 
 Cách phân chia dữ liệu cần phù hợp với câu hỏi thực nghiệm. Khi muốn biết mô hình có nhận diện được một lần đứng khác trong cùng căn phòng, nhóm có thể giữ lại cả phiên đứng đó để kiểm tra. Nếu muốn biết mô hình có áp dụng được cho một căn phòng khác hay không, toàn bộ phiên thuộc phòng cần khảo sát phải được tách khỏi quá trình huấn luyện và lựa chọn cấu hình.
 
-\subsubsection{Đánh giá chéo theo phiên thu}
+\subsubsection{Phân chia và đánh giá theo phiên thu}
 Giả sử có hai bản ghi cùng được thực hiện khi người tham gia ngồi ở bàn học. Trong bản ghi đầu, người tham gia ngồi quay mặt về phía bộ thu. Ở bản ghi sau, người đó ngồi quay lưng về phía bộ thu. Nếu cả hai bản ghi đều được chia thành nhiều cửa sổ rồi mới chọn ngẫu nhiên một phần để kiểm tra thì ở tập học đã có tín hiệu của cả hai cách ngồi. Trong khi đó, nếu giữ lại toàn bộ bản ghi sau, nhóm có thể xét trường hợp hướng ngồi trong phiên kiểm tra khác với hướng ngồi ở phiên đã học.
 
-Gọi $\mathcal{S}_i$ là tập các phiên dành cho lượt kiểm tra thứ $i$. Các tập này không giao nhau và hợp của chúng là toàn bộ các phiên khảo sát. Ở lượt thứ $i$, mô hình được xây dựng từ những phiên nằm ngoài $\mathcal{S}_i$. Khi tổng hợp dự đoán ngoài tập học của tất cả các lượt, ta cộng các ma trận nhầm lẫn
+Với phương pháp giữ lại một tập kiểm thử (\textit{holdout}), mỗi phiên chỉ được đưa vào một trong hai tập huấn luyện và kiểm thử. Việc giữ nguyên toàn bộ các cửa sổ của một phiên trong một tập giúp tránh chia các cửa sổ chồng lấn vào cả hai tập. Khi số phiên giữa các lớp khác nhau, có thể phân chia theo từng lớp để mỗi lớp có phiên đại diện ở tập kiểm thử.
+
+Trong phép đánh giá chéo $k$ lượt theo phiên, mỗi phiên được dùng làm dữ liệu kiểm thử đúng một lượt và dùng để huấn luyện ở các lượt còn lại. Gọi $\mathcal{S}_i$ là tập các phiên dành cho lượt kiểm tra thứ $i$. Các tập này không giao nhau và hợp của chúng là toàn bộ các phiên khảo sát. Ở lượt thứ $i$, mô hình được xây dựng từ những phiên nằm ngoài $\mathcal{S}_i$. Khi tổng hợp dự đoán ngoài tập học của tất cả các lượt, ta cộng các ma trận nhầm lẫn
 \begin{equation}
 C=\sum_i C^{(i)}.
 \end{equation}
 Trong cách tính này, mỗi cửa sổ chỉ góp vào một phần tử của ma trận tổng. Nếu số cửa sổ của một lớp ở các lượt khác nhau, độ bao phủ tính từ ma trận tổng có thể khác trung bình cộng các độ bao phủ của lớp đó qua từng lượt.
+
+Quy trình đánh giá mô hình triển khai trong đồ án sử dụng phép chia holdout theo phiên; các mã khảo sát đối chứng bộ thu còn hỗ trợ đánh giá chéo năm lượt theo phiên. Đây là hai giao thức đánh giá riêng. Các chỉ số tính từ ma trận của chúng không được xem là cùng một kết quả nếu tập phiên hoặc cách chia khác nhau.
+
