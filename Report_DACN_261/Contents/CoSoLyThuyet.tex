@@ -4,11 +4,11 @@ Khi một người đi ngang qua phòng, nội dung gói Wi-Fi có thể giữ n
 
 \subsection{Khái niệm về sóng mang và điều chế tín hiệu}
 
-Sóng mang là dao động được dùng để truyền thông tin. Trong mô hình đơn giản, một sóng mang hình sin có biên độ $A$, tần số $f$ và pha ban đầu $\phi$ được biểu diễn theo thời gian $t$ bằng
+Sóng mang là tín hiệu được sử dụng để mang thông tin từ thiết bị phát đến thiết bị thu. Để mô tả nguyên lý điều chế, xét trước hết một dao động hình sin, dạng tín hiệu tuần hoàn cơ bản trong phân tích Fourier~\cite{osgood2007fourier}. Một sóng mang hình sin có biên độ $A$, tần số $f$ và pha ban đầu $\phi$ được biểu diễn theo thời gian $t$ bằng
 \[
  s(t)=A\cos(2\pi ft+\phi),\qquad T=\frac{1}{f}\quad(f>0).
 \]
-Biên độ $A$ cho biết độ lớn cực đại của dao động so với mức cân bằng. Chu kỳ $T$ là thời gian để sóng thực hiện một dao động toàn phần, tính bằng giây. Tần số $f$ cho biết số chu kỳ dao động trong một giây, tính bằng hertz (Hz). Pha ban đầu $\phi$ xác định vị trí của dao động trong chu kỳ tại $t=0$ và được đo bằng radian~\cite{co2035wave}.
+Biên độ $A$ cho biết độ lớn cực đại của dao động so với mức cân bằng. Chu kỳ $T$ là thời gian để sóng thực hiện một dao động toàn phần, tính bằng giây. Tần số $f$ cho biết số chu kỳ dao động trong một giây, tính bằng hertz (Hz). Pha ban đầu $\phi$ xác định vị trí của dao động trong chu kỳ tại $t=0$ và được đo bằng radian~\cite{co2035wave}. Trong truyền sóng, cần phân biệt tính tuần hoàn theo thời gian (tần số) với tính tuần hoàn theo không gian (bước sóng). Hai khái niệm này tạo cơ sở để phân tích ảnh hưởng của vị trí và quãng đường truyền trong các mục sau.
 
 \begin{figure}[H]
 \centering
@@ -16,7 +16,7 @@ Biên độ $A$ cho biết độ lớn cực đại của dao động so với m
 \caption{Hai dao động hình sin cùng tần số với độ lệch pha $\pi/2$.}
 \label{fig:carrier}
 \end{figure}
-Hình~\ref{fig:carrier} biểu diễn hai dao động có cùng biên độ và tần số nhưng lệch pha $\pi/2$ rad~\cite{mw_sine}. Trục ngang là chỉ số mẫu trong ví dụ mô phỏng, trục dọc là giá trị tín hiệu. Hai đường đạt đỉnh tại những vị trí khác nhau dù có cùng chu kỳ. Trên trục thời gian, độ lớn khoảng dịch tương ứng với độ lệch pha $\phi$ là $|\Delta t|=|\phi|/(2\pi f)$. Chẳng hạn, hai dao động $5$ Hz cách pha $\pi/2$ có chu kỳ $0{,}2$ s và độ dịch $0{,}05$ s. Nếu tần số tăng gấp đôi thì chu kỳ giảm còn $0{,}1$ s, trong khi biên độ có thể giữ nguyên như Hình~\ref{fig:frequency-ex}~\cite[tr.~16]{co2035wave}.
+Hình~\ref{fig:carrier} biểu diễn hai dao động có cùng biên độ và tần số nhưng lệch pha $\pi/2$ rad~\cite{mw_sine}. Trục ngang là chỉ số mẫu trong ví dụ mô phỏng, trục dọc là giá trị tín hiệu. Hai đường đạt đỉnh tại những vị trí khác nhau dù có cùng chu kỳ. Trên trục thời gian, độ lớn khoảng dịch tương ứng với độ lệch pha $\phi$ là $|\Delta t|=|\phi|/(2\pi f)$. Với độ lệch pha $\pi/2$, khoảng dịch tương ứng bằng một phần tư chu kỳ. Khi tần số tăng, chu kỳ giảm, trong khi biên độ có thể giữ nguyên như Hình~\ref{fig:frequency-ex}~\cite{co2035wave}.
 
 \begin{figure}[H]
 \centering
@@ -29,7 +29,7 @@ Hình~\ref{fig:carrier} biểu diễn hai dao động có cùng biên độ và 
 
 \subsection{Biểu diễn tín hiệu trong miền thời gian và miền tần số}
 
-Khi nhiều dao động cùng đến một ăng-ten, tại mỗi thời điểm máy thu quan sát giá trị tổng của chúng. Chẳng hạn, xét bốn thành phần hình sin có tần số lần lượt là $1$, $3$, $5$ và $7$~Hz, cùng pha ban đầu bằng không và biên độ giảm dần theo quy luật $\frac{4}{k\pi}$ ($k = 1, 3, 5, 7$), tức là xấp xỉ $1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$. Tín hiệu tổng hợp có dạng
+Miền thời gian mô tả sự thay đổi của tín hiệu theo thời gian, trong khi miền tần số mô tả tín hiệu thông qua các thành phần dao động cấu thành. Đối với tín hiệu tuần hoàn, chuỗi Fourier biểu diễn tín hiệu bằng những thành phần có tần số là bội nguyên của tần số cơ bản~\cite{osgood2007fourier}. Khi nhiều dao động cùng đến một ăng-ten, tại mỗi thời điểm máy thu quan sát giá trị tổng của chúng. Chẳng hạn, xét bốn thành phần hình sin có tần số lần lượt là $1$, $3$, $5$ và $7$~Hz, cùng pha ban đầu bằng không và biên độ giảm dần theo quy luật $\frac{4}{k\pi}$ ($k = 1, 3, 5, 7$), tức là xấp xỉ $1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$. Tín hiệu tổng hợp có dạng
 \[
 x(t) = \frac{4}{\pi}\sin(2\pi t) + \frac{4}{3\pi}\sin(6\pi t) + \frac{4}{5\pi}\sin(10\pi t) + \frac{4}{7\pi}\sin(14\pi t).
 \]
@@ -42,23 +42,27 @@ Tại một thời điểm bất kỳ (chẳng hạn tại $t=0$ có $x(0)=0$), 
 \label{fig:time-frequency-domain}
 \end{figure}
 
-Mỗi hàng của Hình~\ref{fig:time-frequency-domain} cho thấy ảnh hưởng của việc cộng thêm từng thành phần hình sin nêu trên~\cite[tr.~3]{timefrequency}. Cột thứ nhất và thứ hai lần lượt vẽ riêng thành phần vừa được bổ sung và tất cả các thành phần hiện có trên cùng hệ trục thời gian. Cột thứ ba biểu diễn tín hiệu tổng trong \textit{miền thời gian}; khi cộng thêm các hài bậc cao, dạng sóng dần tiến gần về dạng sóng vuông và khó nhận ra từng thành phần bằng mắt. Cột cuối biểu diễn cùng tín hiệu trong \textit{miền tần số}. Ở hàng cuối cùng, phổ biên độ một phía gồm bốn vạch tại $1$, $3$, $5$ và $7$~Hz với chiều cao trên trục $U$ phản ánh đúng biên độ tương ứng ($1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$).
+Mỗi hàng của Hình~\ref{fig:time-frequency-domain} cho thấy ảnh hưởng của việc cộng thêm từng thành phần hình sin nêu trên~\cite{timefrequency}. Cột thứ nhất và thứ hai lần lượt vẽ riêng thành phần vừa được bổ sung và tất cả các thành phần hiện có trên cùng hệ trục thời gian. Cột thứ ba biểu diễn tín hiệu tổng trong \textit{miền thời gian}; khi cộng thêm các hài bậc cao, dạng sóng dần tiến gần về dạng sóng vuông và khó nhận ra từng thành phần bằng mắt. Cột cuối biểu diễn cùng tín hiệu trong \textit{miền tần số}. Ở hàng cuối cùng, phổ biên độ một phía gồm bốn vạch tại $1$, $3$, $5$ và $7$~Hz với chiều cao trên trục $U$ phản ánh đúng biên độ tương ứng ($1{,}27$; $0{,}42$; $0{,}25$ và $0{,}18$).
 
 Tổng quát hơn, $K$ thành phần dao động có thể được biểu diễn bởi
 \[
 x(t) = \sum_{k=1}^{K} A_k \cos(2\pi f_k t + \phi_k).
 \]
 
-Phân tích Fourier cho biết các thành phần tần số, biên độ và pha. Để tái tạo đúng dạng sóng ban đầu, cần giữ cả thông tin pha vì hai sóng có cùng biên độ và tần số vẫn có thể đạt đỉnh ở các thời điểm khác nhau. Trong OFDM, thiết bị phát tổng hợp tín hiệu từ các hệ số phức trên từng tần số, còn thiết bị thu phân tích các mẫu thu được để tìm lại các hệ số tương ứng.
+Phân tích Fourier cho biết các thành phần tần số, biên độ và pha. Để tái tạo đúng dạng sóng ban đầu, cần giữ cả thông tin pha vì hai sóng có cùng biên độ và tần số vẫn có thể đạt đỉnh ở các thời điểm khác nhau. Khi biểu diễn các thành phần bằng hàm mũ phức, một hệ số phức có thể mã hóa đồng thời biên độ và pha nhờ công thức Euler:
+\[
+ e^{j\theta}=\cos\theta+j\sin\theta,\qquad j^2=-1.
+\]
+Chẳng hạn, phần thực của $Ae^{j(2\pi ft+\phi)}$ chính là dao động $A\cos(2\pi ft+\phi)$. Đây là cách biểu diễn toán học thuận tiện cho cả tổng hợp tín hiệu và tính toán ảnh hưởng của kênh truyền~\cite{osgood2007fourier}. Trong OFDM, thiết bị phát tổng hợp tín hiệu từ các hệ số phức trên từng tần số, còn thiết bị thu phân tích các mẫu thu được để tìm lại các hệ số tương ứng.
 \subsection{Kỹ thuật ghép kênh phân chia theo tần số trực giao (OFDM)}
 
 \subsubsection{Nguyên lý truyền dẫn đa sóng mang}
 
-Kỹ thuật ghép kênh phân chia theo tần số trực giao (\textit{Orthogonal Frequency Division Multiplexing} -- OFDM) là một kỹ thuật truyền dẫn đa sóng mang được sử dụng trong nhiều chuẩn truyền thông không dây, trong đó có Wi-Fi. Để hiểu nguyên lý của OFDM, trước tiên cần xem xét sự khác biệt giữa phương pháp truyền đơn sóng mang và truyền đa sóng mang.
+Kỹ thuật ghép kênh phân chia theo tần số trực giao (\textit{Orthogonal Frequency Division Multiplexing} -- OFDM) là một phương pháp truyền dẫn đa sóng mang được sử dụng trong nhiều chuẩn truyền thông không dây, trong đó có Wi-Fi.
 
 Giả sử thiết bị phát cần truyền bốn ký hiệu dữ liệu $D_1$, $D_2$, $D_3$ và $D_4$ đến thiết bị thu. Với phương pháp truyền đơn sóng mang, các ký hiệu này được điều chế và truyền lần lượt theo thời gian trên cùng một sóng mang. Khi cần truyền dữ liệu với tốc độ cao, thời gian dành cho mỗi ký hiệu phải giảm xuống, khiến tín hiệu dễ chịu ảnh hưởng của hiện tượng truyền sóng đa đường~\cite{mw_intro}.
 
-Thay vì sử dụng một sóng mang duy nhất, phương pháp truyền đa sóng mang phân chia dữ liệu thành nhiều luồng nhỏ có tốc độ thấp hơn. Mỗi luồng được điều chế trên một sóng mang có tần số riêng và được truyền đồng thời với các luồng còn lại.
+Trong phương pháp truyền đa sóng mang, mỗi luồng dữ liệu có tốc độ thấp hơn tốc độ tổng và được điều chế trên một sóng mang con riêng. Các sóng mang con được phát đồng thời.
 
 \begin{figure}[H]
     \centering
@@ -187,7 +191,7 @@ Thay vì sử dụng một sóng mang duy nhất, phương pháp truyền đa s�
 \end{figure}
 Hình~\ref{fig:single-multi-carrier}(a) biểu diễn bốn ký hiệu nối tiếp theo thời gian. Ở phần (b), bốn nhánh thể hiện bốn thành phần tần số của cùng một tín hiệu phát. Nếu bỏ qua thời gian bảo vệ và giữ nguyên tổng tốc độ truyền, mỗi nhánh chỉ phải mang một ký hiệu trong thời gian trước đây dành cho cả bốn. Một bản sao đến trễ vì phản xạ khi đó chiếm tỷ lệ nhỏ hơn trong thời gian của một ký hiệu.
 
-Trong một liên kết dùng một ăng-ten phát, tại mỗi thời điểm các thành phần cùng đóng góp vào tín hiệu đưa tới ăng-ten. Ngay cả khi tạo từng sóng bằng các bộ dao động riêng, chúng vẫn chồng lên nhau tại ăng-ten thu. Vì vậy, bộ thu cần một cách tách dữ liệu dựa trên tần số và khoảng thời gian quan sát.
+Khi sử dụng một ăng-ten phát, các thành phần trên những sóng mang con được tổng hợp thành một tín hiệu để truyền đi. Việc phân chia dữ liệu theo tần số không đồng nghĩa với việc sử dụng một ăng-ten riêng cho mỗi sóng mang con.
 
 Trong kỹ thuật ghép kênh phân chia theo tần số thông thường (\textit{Frequency Division Multiplexing} -- FDM), các dải tần được bố trí cách nhau một khoảng bảo vệ (\textit{Guard Band}) nhằm hạn chế sự ảnh hưởng giữa các tín hiệu lân cận. Tuy nhiên, những khoảng bảo vệ này không trực tiếp mang dữ liệu, làm giảm hiệu quả sử dụng phổ tần.
 
@@ -202,7 +206,7 @@ Hình~\ref{fig:fdm-ofdm-comparison} minh họa sự khác biệt về cách bố
 
 Ở phần dưới của hình, các sóng mang con trong OFDM được bố trí gần nhau hơn và cho phép phổ chồng lấn. Với cùng số lượng sóng mang, cách bố trí này giúp giảm lượng phổ tần cần sử dụng. Phần được biểu thị bằng mũi tên \textit{Savings of bandwidth} minh họa lượng băng thông có thể tiết kiệm được.
 
-Tuy nhiên, khi phổ của các sóng mang chồng lấn, vấn đề đặt ra là làm thế nào để thiết bị thu khôi phục dữ liệu của từng sóng mang mà không bị ảnh hưởng bởi các sóng mang còn lại. Để giải quyết vấn đề này, OFDM lựa chọn khoảng cách tần số giữa các sóng mang con sao cho chúng thỏa mãn điều kiện trực giao.
+Tuy nhiên, khi phổ của các sóng mang con chồng lấn, vấn đề đặt ra là làm thế nào để thiết bị thu khôi phục thông tin trên từng sóng mang mà không chịu ảnh hưởng từ các sóng mang còn lại trong điều kiện lý tưởng.
 
 \begin{figure}[H]
     \centering
@@ -211,23 +215,24 @@ Tuy nhiên, khi phổ của các sóng mang chồng lấn, vấn đề đặt ra
     \label{fig:ofdm-subcarriers}
 \end{figure}
 
-Trục ngang trong Hình~\ref{fig:ofdm-subcarriers} là tần số. Xét đường thẳng đứng đi qua đỉnh thứ hai từ trái sang. Tại đây, đường cong thứ hai đạt cực đại, còn ba đường kia cắt trục ngang. Dịch sang đỉnh kế tiếp, vai trò này chuyển sang đường cong thứ ba. Phổ chồng lấn giữa các đỉnh, nhưng trong điều kiện lý tưởng, tại tần số trung tâm của mỗi sóng mang con, đóng góp của các sóng mang con khác bằng không~\cite{openlearn_ofdm}.
+Hình~\ref{fig:ofdm-subcarriers} minh họa phổ tần số của các sóng mang con trong OFDM~\cite{openlearn_ofdm}. Trục ngang biểu diễn tần số, còn mỗi đường cong tương ứng với phổ của một sóng mang con. Tại tần số trung tâm của một sóng mang, phổ của sóng mang đó đạt cực đại, trong khi phổ của các sóng mang con khác có giá trị bằng không.
 
-Các đường cong biểu diễn phổ của từng thành phần khi quan sát trong khoảng hữu ích của một ký hiệu. Máy thu phải xử lý các mẫu trong cả khoảng này để xác định giá trị tại mỗi tần số. Việc chọn một thời điểm mà một sóng đạt đỉnh trong miền thời gian không thể thực hiện phép tách đó.
+Đặc điểm này đạt được nhờ việc lựa chọn khoảng cách tần số giữa các sóng mang con sao cho chúng thỏa mãn điều kiện trực giao. Cơ sở toán học của tính trực giao được trình bày trong mục tiếp theo.
 
 \subsubsection{Tính trực giao của các sóng mang con}
 
-Khi nhiều sóng mang con được truyền đồng thời, tín hiệu tại thiết bị thu là sự chồng chập của các thành phần tín hiệu khác nhau. Để khôi phục thông tin trên từng sóng mang mà không chịu ảnh hưởng từ các sóng mang còn lại, OFDM sử dụng tính trực giao giữa các thành phần tín hiệu. Gọi $T_u$ là khoảng thời gian hữu ích của một ký hiệu OFDM, khoảng cách tần số giữa hai sóng mang con liên tiếp được xác định theo biểu thức:
+Hai tín hiệu được gọi là trực giao trên một khoảng thời gian nếu tích vô hướng của chúng trên khoảng thời gian đó bằng không. Gọi $T_u$ là thời gian hữu ích của một ký hiệu OFDM, không bao gồm tiền tố tuần hoàn. Đối với hai tín hiệu thực $s_1(t)$ và $s_2(t)$, điều kiện trực giao trên khoảng từ $0$ đến $T_u$ được biểu diễn bởi~\cite{osgood2007fourier}:
+\[
+    \int_0^{T_u}s_1(t)s_2(t)\,dt=0.
+\]
 
+Để bảo đảm tính trực giao, khoảng cách tần số giữa hai sóng mang con liên tiếp được lựa chọn theo biểu thức:
 \[
     \Delta f=\frac{1}{T_u}.
 \]
+Tại băng gốc, các tần số của sóng mang con được bố trí theo các bội số nguyên của $1/T_u$. Nhờ vậy, các thành phần dao động có số chu kỳ nguyên trong cùng khoảng thời gian hữu ích.
 
-Với cách lựa chọn này, các sóng mang con tại băng gốc có tần số là bội số nguyên của $1/T_u$, tương ứng với số nguyên chu kỳ dao động trong khoảng thời gian hữu ích $T_u$.
-
-Chẳng hạn, nếu $T_u=1$~ms thì $\Delta f=1\,000$~Hz. Trong cùng một mili giây, hai thành phần ở $1$ và $2$~kHz hoàn thành lần lượt một và hai chu kỳ. Đây là ví dụ minh họa cho điều kiện trực giao ở băng gốc.
-
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.48\linewidth}
         \centering
@@ -240,16 +245,38 @@ Chẳng hạn, nếu $T_u=1$~ms thì $\Delta f=1\,000$~Hz. Trong cùng một mil
         \includegraphics[width=\linewidth,keepaspectratio]{Images/MW_OFDM_Spectrum.png}
         \caption{Phổ biên độ của các thành phần.}
     \end{subfigure}
-    \caption{Minh họa các sóng mang con cách đều trong miền thời gian và miền tần số.}
+    \caption{Biểu diễn các sóng mang con trong miền thời gian và miền tần số.}
     \label{fig:tructgiao}
 \end{figure}
-Hình~\ref{fig:tructgiao}(a) biểu diễn các thành phần được giới hạn trong cùng khoảng thời gian quan sát. Hình (b) là phổ biên độ của các thành phần đó~\cite{mw_intro}. Tại đỉnh phổ của mỗi thành phần, các phổ còn lại đi qua điểm không. Hình cung cấp hai góc nhìn của cùng nguyên lý trực giao. Để chứng minh, xét hai thành phần thực một và hai chu kỳ trong ví dụ trên. Dù tích của hai dao động có thể khác không tại từng thời điểm, tích phân của tích đó trên toàn bộ khoảng hữu ích bằng không. Tổng quát hơn, sóng mang con thứ $k$ tại băng gốc được viết dưới dạng hàm mũ phức
 
+Hình~\ref{fig:tructgiao}(a) biểu diễn các thành phần dao động ở những tần số khác nhau trong cùng một khoảng thời gian. Hình~\ref{fig:tructgiao}(b) biểu diễn phổ biên độ tương ứng của chúng~\cite{mw_intro}. Hai hình cho thấy sự liên hệ giữa khoảng thời gian quan sát và cách bố trí các sóng mang con trong miền tần số.
+
+Để hiểu bản chất của tính trực giao, xét phép nhân hai dao động hình sin. Tích phân trên khoảng hữu ích biểu thị tổng diện tích có dấu của tín hiệu sau phép nhân.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=.20\textheight,keepaspectratio,trim=0bp 0bp 9bp 17bp,clip]{Images/RS_Orthogonal_Different.png}
+        \caption{Hai dao động trực giao.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=.20\textheight,keepaspectratio,trim=0bp 17bp 0bp 4bp,clip]{Images/RS_Orthogonal_Same.png}
+        \caption{Một dao động nhân với chính nó.}
+    \end{subfigure}
+    \caption{Minh họa tích vô hướng của hai dao động hình sin.}
+    \label{fig:orth-integral}
+\end{figure}
+
+Trong Hình~\ref{fig:orth-integral}, hai đồ thị phía trên của mỗi phần biểu diễn các dao động ban đầu, còn đồ thị phía dưới biểu diễn tích của chúng~\cite{rs_cofdm}. Ở phần (a), xét đến đường nét đứt, diện tích dương và diện tích âm có cùng độ lớn và triệt tiêu lẫn nhau, nên tích phân bằng không. Ở phần (b), khi nhân một dao động khác không với chính nó, tích luôn không âm và tích phân có giá trị dương. Điều này cho thấy phép lấy tích vô hướng có thể phân biệt thành phần đang xét với các thành phần trực giao với nó.
+
+Để tổng quát hóa nguyên lý trên cho tín hiệu có thông tin biên độ và pha, sóng mang con thứ $k$ tại băng gốc được biểu diễn dưới dạng hàm mũ phức:
 \[
     u_k(t)=e^{j2\pi kt/T_u}.
 \]
-
-Trong đó, $j$ là đơn vị ảo và $k$ là chỉ số nguyên của sóng mang con. Để xác định thành phần tín hiệu ứng với sóng mang con thứ $l$, về mặt toán học, tín hiệu tổng hợp được nhân với liên hợp phức của $u_l(t)$, sau đó lấy tích phân trong khoảng thời gian hữu ích. Mức độ đóng góp của sóng mang thứ $k$ vào kết quả được xác định bởi:
+Trong đó, $j$ là đơn vị ảo và $k$ là chỉ số nguyên của sóng mang con. Để xác định mức đóng góp của sóng mang thứ $k$ vào kết quả phân tách của sóng mang thứ $l$, ta nhân $u_k(t)$ với liên hợp phức của $u_l(t)$, sau đó lấy tích phân và chia cho thời gian hữu ích~\cite{osgood2007fourier}:
 
 \begin{equation}
     \frac{1}{T_u}\int_0^{T_u}u_k(t)u_l^*(t)\,dt
@@ -263,11 +290,23 @@ Trong đó, $j$ là đơn vị ảo và $k$ là chỉ số nguyên của sóng m
     \label{eq:orth}
 \end{equation}
 
-Biểu thức~\eqref{eq:orth} cho thấy khi $k=l$, tích phân chuẩn hóa có giá trị bằng một, tương ứng với việc giữ lại thành phần tín hiệu trên sóng mang đang xét. Khi $k\ne l$, tín hiệu sau phép nhân thực hiện một số nguyên chu kỳ trong khoảng lấy tích phân, làm cho các phần dương và âm của thành phần thực cũng như thành phần ảo triệt tiêu nhau. Do đó, trong điều kiện lý tưởng, các sóng mang con khác không đóng góp vào kết quả phân tách của sóng mang đang xét. Tính chất này là cơ sở để thực hiện quá trình ghép và tách các sóng mang con bằng các phép biến đổi Fourier.
+Khi $k=l$, hiệu $k-l$ bằng không nên hàm mũ phức trong tích phân có giá trị bằng một. Khi $k\ne l$, kết quả sau phép nhân là một dao động phức có số chu kỳ nguyên khác không trong khoảng $T_u$. Vì vậy, các phần dương và âm của thành phần thực cũng như thành phần ảo triệt tiêu khi tích phân. Biểu thức~\eqref{eq:orth} cho thấy sóng mang đang xét được giữ lại, còn các sóng mang khác không đóng góp vào kết quả của phép tính.
+
+Gọi $X[k]$ là hệ số phức biểu diễn dữ liệu trên sóng mang thứ $k$. Tín hiệu tổng hợp tại băng gốc có dạng:
+\[
+    x(t)=\sum_k X[k]u_k(t).
+\]
+Trong điều kiện lý tưởng, phép chiếu tín hiệu tổng hợp lên sóng mang thứ $l$ cho:
+\[
+    \frac{1}{T_u}\int_0^{T_u}x(t)u_l^*(t)\,dt
+    =\sum_k X[k]\frac{1}{T_u}\int_0^{T_u}u_k(t)u_l^*(t)\,dt
+    =X[l].
+\]
+Nhờ tính trực giao, các hệ số ứng với $k\ne l$ được nhân với không, trong khi hệ số ứng với $k=l$ được nhân với một. Như vậy, mặc dù các sóng mang con vẫn tồn tại đồng thời trong tín hiệu tổng hợp, phép chiếu chỉ lấy ra hệ số của sóng mang cần xét. Trong hệ thống số, nguyên lý này là cơ sở để thiết bị thu thực hiện biến đổi Fourier rời rạc (DFT) và thiết bị phát thực hiện biến đổi Fourier rời rạc ngược (IDFT), được trình bày ở mục tiếp theo.
 
 \subsubsection{Thực hiện ghép và tách các sóng mang con}
 
-Trong các hệ thống truyền thông số, quá trình tổng hợp và phân tách các sóng mang con OFDM được thực hiện thông qua các phép biến đổi Fourier rời rạc. Tại thiết bị phát, dữ liệu được ánh xạ thành các ký hiệu phức tương ứng với từng sóng mang con. Gọi $X[k]$ là ký hiệu trên sóng mang con thứ $k$ và $N$ là số điểm biến đổi, các mẫu tín hiệu phát trong miền thời gian được xác định thông qua biến đổi Fourier rời rạc ngược (\textit{Inverse Discrete Fourier Transform} -- IDFT):
+Trong các hệ thống truyền thông số, tín hiệu được biểu diễn bằng một dãy hữu hạn các mẫu. DFT ánh xạ $N$ mẫu thành $N$ hệ số phức trong miền tần số; IDFT thực hiện chiều biến đổi ngược~\cite{osgood2007fourier}. Trong OFDM, hai phép biến đổi này được sử dụng để phân tách và tổng hợp các sóng mang con. Tại thiết bị phát, dữ liệu được ánh xạ thành các ký hiệu phức tương ứng với từng sóng mang con. Gọi $X[k]$ là ký hiệu trên sóng mang con thứ $k$ và $N$ là số điểm biến đổi, các mẫu tín hiệu phát trong miền thời gian được xác định thông qua biến đổi Fourier rời rạc ngược (\textit{Inverse Discrete Fourier Transform} -- IDFT):
 
 \begin{equation}
     x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N},
@@ -329,7 +368,7 @@ Trong môi trường trong nhà, tín hiệu Wi-Fi không chỉ truyền trực 
     \tensodo{Chèn tiền tố tuần hoàn bằng cách sao chép đoạn cuối của ký hiệu.}{cp}
 \end{figure}
 
-Như minh họa trong Hình~\ref{fig:cp}, việc chèn tiền tố tuần hoàn không làm thay đổi nội dung của phần ký hiệu hữu ích. Khi khoảng trải trễ của kênh không vượt quá thời gian bảo vệ, quá trình đồng bộ được thực hiện phù hợp và kênh truyền ít thay đổi trong một ký hiệu, ảnh hưởng của ký hiệu trước có thể được giới hạn trong phần tiền tố. Khi đó, phép chập tuyến tính giữa tín hiệu phát và đáp ứng xung của kênh có thể được biểu diễn dưới dạng phép chập vòng trên phần ký hiệu hữu ích. Theo tính chất của biến đổi Fourier rời rạc, phép chập vòng trong miền thời gian tương ứng với phép nhân trong miền tần số. Nhờ đó, ảnh hưởng của kênh truyền có thể được mô tả thông qua một hệ số đáp ứng kênh riêng tại từng sóng mang con.
+Như minh họa trong Hình~\ref{fig:cp}, việc chèn tiền tố tuần hoàn không làm thay đổi nội dung của phần ký hiệu hữu ích. Khi khoảng trải trễ của kênh không vượt quá thời gian bảo vệ, quá trình đồng bộ được thực hiện phù hợp và kênh truyền ít thay đổi trong một ký hiệu, ảnh hưởng của ký hiệu trước có thể được giới hạn trong phần tiền tố. Khi đó, phép chập tuyến tính giữa tín hiệu phát và đáp ứng xung của kênh có thể được biểu diễn dưới dạng phép chập vòng trên phần ký hiệu hữu ích. Theo tính chất của biến đổi Fourier rời rạc, phép chập vòng trong miền thời gian tương ứng với phép nhân trong miền tần số. Nhờ đó, ảnh hưởng của kênh truyền có thể được mô tả thông qua một hệ số đáp ứng kênh riêng tại từng sóng mang con~\cite{mw_cp}.
 
 \begin{figure}[!htbp]
 \centering
@@ -362,11 +401,7 @@ Nếu tạm bỏ qua nhiễu, $|H_k|$ là tỷ số giữa biên độ thu và b
 
 Kênh truyền vô tuyến mô tả quá trình lan truyền của tín hiệu từ thiết bị phát đến thiết bị thu dưới tác động của môi trường. Trong phạm vi đề tài, liên kết giữa thiết bị phát và từng thiết bị thu ESP32 được mô hình hóa dưới dạng hệ thống một đầu vào, một đầu ra (\textit{Single Input Single Output} -- SISO). Mặc dù mỗi liên kết chỉ sử dụng một ăng-ten phát và một ăng-ten thu, tín hiệu vẫn có thể lan truyền qua nhiều đường khác nhau trước khi đến thiết bị thu~\cite{tse}. Đặc tính của các đường truyền phụ thuộc vào vị trí thiết bị, cấu trúc không gian và sự phân bố của các vật thể trong môi trường. Khi con người xuất hiện hoặc thực hiện các hoạt động trong vùng khảo sát, những đặc tính này có thể thay đổi, dẫn đến sự biến đổi của đáp ứng kênh vô tuyến.
 
-Gọi $x(t)$ là tín hiệu phát, $h(t,\tau)$ là đáp ứng xung của kênh tại thời điểm $t$ đối với độ trễ $\tau$ và $n(t)$ là nhiễu tại bộ thu. Tín hiệu thu trên một liên kết SISO được mô tả bởi
-\begin{equation}
-y(t)=\int_{-\infty}^{+\infty}h(t,\tau)x(t-\tau)\,d\tau+n(t).
-\end{equation}
-Mỗi đường lan truyền đóng góp một thành phần của tín hiệu thu. Khi thay đổi vị trí thiết bị thu, đặc điểm của các đường này có thể thay đổi dù nội dung tín hiệu phát giữ nguyên. Với nhiều thiết bị thu độc lập, mỗi cặp phát--thu vẫn được mô hình hóa riêng và có đáp ứng kênh tương ứng; dữ liệu của các liên kết chỉ được kết hợp sau quá trình thu.
+Mỗi đường lan truyền đóng góp một thành phần của tín hiệu thu. Khi thay đổi vị trí thiết bị thu, đặc điểm của các đường này có thể thay đổi dù nội dung tín hiệu phát giữ nguyên. Với nhiều thiết bị thu độc lập, mỗi cặp phát--thu có đáp ứng kênh tương ứng; dữ liệu của các liên kết chỉ được kết hợp sau quá trình thu. Để làm rõ nguyên nhân dẫn đến sự biến đổi của đáp ứng kênh, trước hết cần xét hiện tượng truyền sóng đa đường.
 
 \subsubsection{Hiện tượng truyền sóng đa đường}
 
@@ -415,7 +450,7 @@ Ngoài sự thay đổi pha do tương tác với bề mặt phản xạ, chênh
     \label{eq:multipath-phase}
 \end{equation}
 
-Trong đó $f$ là tần số của tín hiệu vô tuyến và $\lambda=c/f$ là bước sóng tương ứng. Do độ lệch pha phụ thuộc vào tần số, các thành phần tín hiệu có thể tăng cường lẫn nhau tại một số tần số nhưng lại triệt tiêu một phần tại những tần số khác. Hiện tượng này làm cho mức suy hao của kênh truyền không đồng nhất trên toàn bộ băng thông và là nguyên nhân hình thành sự khác biệt về đáp ứng kênh giữa các sóng mang con trong hệ thống OFDM.
+Trong đó $f$ là tần số của tín hiệu vô tuyến và $\lambda=c/f$ là bước sóng tương ứng. Biểu thức trên làm rõ mối liên hệ giữa chiều dài đường truyền và độ lệch pha: hai thành phần của cùng một tín hiệu có thể đến thiết bị thu với pha khác nhau do quãng đường truyền khác nhau. Để xác định sự chênh lệch pha này ảnh hưởng như thế nào đến biên độ tín hiệu tổng hợp, cần xét mô hình toán học của kênh truyền đa đường.
 
 \subsubsection{Mô hình toán học của kênh truyền đa đường}
 
@@ -465,14 +500,6 @@ Trong mô hình tương đương băng gốc, $f$ biểu thị độ lệch tầ
     H=a+be^{j\Delta\phi}.
 \end{equation}
 
-Bình phương độ lớn của đáp ứng kênh được xác định như sau:
-
-\begin{equation}
-    |H|^2=|a+be^{j\Delta\phi}|^2
-    =a^2+b^2+2ab\cos(\Delta\phi).
-    \label{eq:multipath-amplitude}
-\end{equation}
-
 \begin{figure}[H]\centering\singlespacing
     \begin{tikzpicture}[scale=.94]
         \foreach \x/\a/\s in {0/40/a,6.8/142/b}{
@@ -490,9 +517,22 @@ Bình phương độ lớn của đáp ứng kênh được xác định như sa
     \tensodo{Cộng hai thành phần tín hiệu khi độ lệch pha nhỏ (a) và khi độ lệch pha lớn (b).}{vecto}
 \end{figure}
 
-Hình~\ref{fig:vecto} minh họa quá trình tổng hợp hai thành phần tín hiệu trong mặt phẳng phức. Khi độ lệch pha gần bằng không, hai thành phần có xu hướng tăng cường lẫn nhau, làm tăng độ lớn của đáp ứng tổng hợp. Ngược lại, khi độ lệch pha tiến gần $\pi$, hai thành phần có xu hướng triệt tiêu lẫn nhau, làm giảm độ lớn của đáp ứng. Trong hai trường hợp giới hạn, khi $\Delta\phi=0$ thì $|H|=a+b$, còn khi $\Delta\phi=\pi$ thì $|H|=|a-b|$.
+Hình~\ref{fig:vecto} minh họa phép cộng hai thành phần trong mặt phẳng phức. Hai véc-tơ có độ dài tương ứng với biên độ $a$ và $b$; góc giữa hướng của chúng là độ lệch pha $\Delta\phi$. Véc-tơ $H$ biểu diễn đáp ứng tổng hợp. Với cùng biên độ $a$ và $b$, hai thành phần có hướng gần nhau trong hình (a) tạo ra đáp ứng tổng hợp lớn hơn so với trường hợp hai thành phần có hướng gần đối nhau trong hình (b).
 
-Kết quả trên cho thấy biên độ đáp ứng kênh có thể thay đổi đáng kể ngay cả khi biên độ của từng thành phần truyền sóng gần như không đổi. Chỉ riêng sự thay đổi về chiều dài đường truyền, dẫn đến sự thay đổi độ lệch pha giữa các thành phần, cũng có thể làm biến đổi tín hiệu thu. Đây là một trong những cơ chế quan trọng giải thích khả năng cảm nhận chuyển động thông qua tín hiệu Wi-Fi.
+Để định lượng ảnh hưởng của độ lệch pha, bình phương độ lớn của đáp ứng kênh được xác định bởi:
+\begin{equation}
+    |H|^2=|a+be^{j\Delta\phi}|^2
+    =a^2+b^2+2ab\cos(\Delta\phi).
+    \label{eq:multipath-amplitude}
+\end{equation}
+
+Từ biểu thức~\eqref{eq:multipath-amplitude}, có thể xét hai trường hợp:
+\begin{itemize}
+    \item[--] \textbf{Hai thành phần cùng pha:} Khi $\Delta\phi=0$, $|H|=a+b$. Hai thành phần tăng cường lẫn nhau.
+    \item[--] \textbf{Hai thành phần ngược pha:} Khi $\Delta\phi=\pi$, $|H|=|a-b|$. Hai thành phần triệt tiêu một phần; nếu $a=b$, đáp ứng tổng hợp bằng không.
+\end{itemize}
+
+Như vậy, dù biên độ của từng thành phần gần như không đổi, sự thay đổi về độ lệch pha do chiều dài đường truyền vẫn có thể làm thay đổi biên độ đáp ứng tổng hợp. Vì độ lệch pha còn phụ thuộc vào tần số, các sóng mang con trong OFDM có thể có mức đáp ứng khác nhau ngay trong cùng một môi trường. Đây là cơ sở để khai thác sự phân bố và biến thiên biên độ CSI phục vụ nhận diện hoạt động con người, kể cả khi mô hình nhận diện không sử dụng pha CSI trực tiếp.
 
 \subsubsection{Ảnh hưởng của hoạt động con người đến kênh truyền}
 
@@ -505,13 +545,13 @@ Trong môi trường trong nhà, cơ thể con người là một vật thể c�
     \label{fig:multipath-human}
 \end{figure}
 
-Trong mô hình trên, bên cạnh đường truyền trực tiếp (\textit{Line of Sight} -- LOS) và các đường phản xạ từ những bề mặt cố định như tường, trần và sàn nhà, sự hiện diện của con người tạo ra những thay đổi trong cấu trúc các đường truyền. Khi người tham gia thay đổi vị trí hoặc tư thế, chiều dài, độ trễ và hệ số suy hao của những đường truyền chịu ảnh hưởng cũng có thể thay đổi. Các biến đổi này được phản ánh thông qua các tham số $\alpha_p(t)$ và $\tau_p(t)$ trong mô hình đáp ứng kênh đa đường~\cite{hao2021wicas}.
+Trong mô hình trên, bên cạnh đường truyền trực tiếp (\textit{Line of Sight} -- LOS) và các đường phản xạ từ những bề mặt cố định như tường, trần và sàn nhà, sự hiện diện của con người tạo ra những thay đổi trong cấu trúc các đường truyền. Khi người tham gia thay đổi vị trí hoặc tư thế, chiều dài, độ trễ và hệ số suy hao của những đường truyền chịu ảnh hưởng cũng có thể thay đổi. Các biến đổi này được phản ánh thông qua các tham số $\alpha_p(t)$ và $\tau_p(t)$ trong mô hình đáp ứng kênh đa đường.
 
-Hình~\ref{fig:fresnel-ma} cho thấy các vùng Fresnel quanh liên kết giữa hai điểm $A$ và $B$~\cite[Hình 6]{ma2019wifi}. Điểm $P$ nằm trên trục nối hai đầu liên kết và xác định vị trí tiết diện cần xét. Gọi $d_1=AP$, $d_2=PB$ và $F_n$ là bán kính gần đúng của vùng Fresnel thứ $n$ tại tiết diện qua $P$. Khi $d_1,d_2$ lớn so với bước sóng, bán kính được tính theo
+Hình~\ref{fig:fresnel-ma} cho thấy các vùng Fresnel quanh liên kết giữa hai điểm $A$ và $B$~\cite{ma2019wifi}. Điểm $P$ nằm trên trục nối hai đầu liên kết và xác định vị trí tiết diện cần xét. Gọi $d_1=AP$, $d_2=PB$ và $F_n$ là bán kính gần đúng của vùng Fresnel thứ $n$ tại tiết diện qua $P$. Khi $d_1,d_2$ lớn so với bước sóng, bán kính được tính theo
 \[
 F_n\approx\sqrt{\frac{n\lambda d_1d_2}{d_1+d_2}}.
 \]
-Nếu một tia đi qua điểm $Q$ ở trên biên của vùng thứ $n$, chênh lệch chiều dài $AQ+QB-AB$ bằng $n\lambda/2$. Khi vị trí của vật phản xạ thay đổi, chiều dài đường đi và pha của thành phần phản xạ cũng thay đổi~\cite{ma2019wifi}.
+Nếu một tia đi qua điểm $Q$ ở trên biên của vùng thứ $n$, chênh lệch chiều dài $AQ+QB-AB$ bằng $n\lambda/2$. Khi vị trí của vật phản xạ thay đổi, chiều dài đường đi và pha của thành phần phản xạ cũng thay đổi.
 
 \begin{figure}[H]
 \centering
@@ -560,10 +600,10 @@ Một giá trị RSSI (\textit{Received Signal Strength Indicator}) mô tả m�
 \label{fig:rss-csi-ma}
 \end{figure}
 
-Hai phần của Hình~\ref{fig:rss-csi-ma} đều có trục ngang là thời gian. Ở phần (a), mỗi đường cho biết cường độ tín hiệu thu từ một nguồn phát. Ở phần (b), mỗi hàng ứng với một sóng mang con, màu sắc biểu diễn biên độ CSI. Đọc theo một cột cho thấy các sóng mang phản ứng khác nhau tại cùng thời điểm. Đọc theo một hàng cho thấy diễn biến của riêng một sóng mang qua nhiều gói. Các số liệu trong hình được lấy từ thí nghiệm tham khảo~\cite[Hình 5]{ma2019wifi}, không phải dữ liệu thực nghiệm của nhóm.
+Hai phần của Hình~\ref{fig:rss-csi-ma} đều có trục ngang là thời gian. Ở phần (a), mỗi đường cho biết cường độ tín hiệu thu từ một nguồn phát. Ở phần (b), mỗi hàng ứng với một sóng mang con, màu sắc biểu diễn biên độ CSI. Đọc theo một cột cho thấy các sóng mang phản ứng khác nhau tại cùng thời điểm. Đọc theo một hàng cho thấy diễn biến của riêng một sóng mang qua nhiều gói. Các số liệu trong hình được lấy từ thí nghiệm tham khảo~\cite{ma2019wifi}, không phải dữ liệu thực nghiệm của nhóm.
 
 \subsubsection{Ước lượng kênh từ trường huấn luyện}
-Để đo ảnh hưởng của kênh truyền, thiết bị thu cần biết trước một phần tín hiệu do thiết bị phát gửi đi. Trong Wi-Fi, trường huấn luyện dài kế thừa (\textit{Legacy Long Training Field} -- L-LTF, cũng được viết là LLTF) chứa những ký hiệu tham chiếu được chuẩn quy định. Bộ thu có thể đối chiếu các ký hiệu thu được với chuỗi tham chiếu đã biết, mặc dù dữ liệu người dùng ở phần sau của khung vẫn chưa được giải điều chế~\cite{mw_lltf}.
+Để đo ảnh hưởng của kênh truyền, thiết bị thu cần biết trước một phần tín hiệu do thiết bị phát gửi đi. Trong Wi-Fi, trường huấn luyện dài kế thừa (\textit{Legacy Long Training Field} -- L-LTF, cũng được viết là LLTF) chứa những ký hiệu tham chiếu được chuẩn quy định. Bộ thu có thể đối chiếu các ký hiệu thu được với chuỗi tham chiếu đã biết, mặc dù dữ liệu người dùng ở phần sau của khung vẫn chưa được giải điều chế.
 
 \begin{figure}[H]
 \centering
@@ -643,7 +683,7 @@ Pha đo được còn chịu ảnh hưởng của sai lệch tần số sóng ma
     \label{fig:csi-phase-sanitization}
 \end{figure}
 
-Hình~\ref{fig:csi-phase-sanitization} minh họa sự cải thiện khả năng quan sát biến thiên pha liên quan đến hoạt động đi bộ sau hiệu chỉnh~\cite[Hình 5, tr.~64]{zhuravchak2022har}. Trong phạm vi đề tài, hai bộ thu hoạt động độc lập và nhóm chưa triển khai hiệu chỉnh pha tương ứng. Vì vậy, mô hình hiện tại sử dụng biên độ CSI và RSSI, thay vì khai thác trực tiếp pha thô. Lựa chọn này giảm yêu cầu tiền xử lý nhưng cũng làm mất thông tin pha; biên độ vẫn có thể chịu tác động của nhiễu và thay đổi khuếch đại. Giá trị tính từ cặp số nguyên $I_k,Q_k$ do trình điều khiển cung cấp được dùng theo thang đo dữ liệu CSI của thiết bị, không mặc nhiên là một hệ số biên độ tuyệt đối đã được hiệu chuẩn.
+Hình~\ref{fig:csi-phase-sanitization} minh họa sự cải thiện khả năng quan sát biến thiên pha liên quan đến hoạt động đi bộ sau hiệu chỉnh~\cite{zhuravchak2022har}. Trong phạm vi đề tài, hai bộ thu hoạt động độc lập và nhóm chưa triển khai hiệu chỉnh pha tương ứng. Vì vậy, mô hình hiện tại sử dụng biên độ CSI và RSSI, thay vì khai thác trực tiếp pha thô. Lựa chọn này giảm yêu cầu tiền xử lý nhưng cũng làm mất thông tin pha; biên độ vẫn có thể chịu tác động của nhiễu và thay đổi khuếch đại. Giá trị tính từ cặp số nguyên $I_k,Q_k$ do trình điều khiển cung cấp được dùng theo thang đo dữ liệu CSI của thiết bị, không mặc nhiên là một hệ số biên độ tuyệt đối đã được hiệu chuẩn.
 
 
 \subsubsection{Biểu diễn dữ liệu CSI theo thời gian và tần số}
@@ -687,7 +727,7 @@ Hình~\ref{fig:csi-tensor} biểu diễn mỗi liên kết bằng một ma trậ
 \subsubsection{Lấy mẫu và nội suy tín hiệu}
 Dữ liệu CSI được tạo khi bộ thu tiếp nhận một khung Wi-Fi phù hợp, thay vì tại các thời điểm cố định do bộ định thời lấy mẫu quyết định. Cơ chế truy cập môi trường truyền, sự biến thiên thời gian tiếp nhận khung và quá trình kiểm tra tính hợp lệ của dữ liệu làm cho khoảng cách giữa các mẫu CSI không hoàn toàn đồng đều. Do đó, cần căn chỉnh chuỗi mẫu trên một lưới thời gian chung trước khi phân tích sự biến thiên của tín hiệu.
 
-Giả sử hai mẫu liên tiếp có giá trị $A_k(t_i)$ và $A_k(t_{i+1})$. Nếu chỉ lấy hiệu giữa hai giá trị này, cùng một mức biến thiên có thể được ghi nhận trong một khoảng ngắn ở lần thu này nhưng trong một khoảng dài hơn ở lần thu khác. Để việc so sánh có cùng ý nghĩa về thời gian, nhóm đưa chuỗi mẫu về các thời điểm cách đều. Giá trị nội suy tại $t_i\leq t\leq t_{i+1}$ được tính theo
+Giả sử hai mẫu liên tiếp có giá trị $A_k(t_i)$ và $A_k(t_{i+1})$. Nếu chỉ lấy hiệu giữa hai giá trị này, cùng một mức biến thiên có thể được ghi nhận trong một khoảng ngắn ở lần thu này nhưng trong một khoảng dài hơn ở lần thu khác. Để việc so sánh có cùng ý nghĩa về thời gian, nhóm đưa chuỗi mẫu về các thời điểm cách đều. Giá trị nội suy tại $t_i\leq t\leq t_{i+1}$ được tính theo~\cite{numpy_interp}
 \begin{equation}
 \widehat A_k(t)=A_k(t_i)+\frac{t-t_i}{t_{i+1}-t_i}
 \left[A_k(t_{i+1})-A_k(t_i)\right].
@@ -773,7 +813,7 @@ m_r[n]=\frac{1}{K}\sum_{k=1}^{K}\left|A^{(r)}_k[n]-A^{(r)}_k[n-1]\right|,
 Trung bình và độ lệch chuẩn của chuỗi $m_r[n]$ mô tả mức biến thiên tổng hợp của liên kết và sự thay đổi của mức biến thiên trong cửa sổ. Khác với phép lấy trung bình trực tiếp trên các biên độ, việc lấy trị tuyệt đối của sai phân trước khi tổng hợp giúp tránh triệt tiêu các thay đổi trái dấu.
 
 \subsubsection{Hệ số tương quan giữa các chuỗi biến thiên}
-Khi một hoạt động ảnh hưởng đến nhiều đường truyền, mức biến thiên tại các bộ thu có thể tăng hoặc giảm cùng thời điểm. Để mô tả mối liên hệ tuyến tính giữa hai chuỗi biến thiên $m_1[n]$ và $m_2[n]$, hệ số tương quan Pearson được xác định bởi
+Khi một hoạt động ảnh hưởng đến nhiều đường truyền, mức biến thiên tại các bộ thu có thể tăng hoặc giảm cùng thời điểm. Để mô tả mối liên hệ tuyến tính giữa hai chuỗi biến thiên $m_1[n]$ và $m_2[n]$, hệ số tương quan Pearson được xác định bởi~\cite{scipy_pearson}
 \begin{equation}
 \rho_{12}=\frac{\displaystyle\sum_{n=1}^{L-1}(m_1[n]-\overline m_1)(m_2[n]-\overline m_2)}
 {\displaystyle\sqrt{\sum_{n=1}^{L-1}(m_1[n]-\overline m_1)^2
@@ -800,7 +840,7 @@ Giá trị $\rho_{12}$ nằm trong khoảng từ $-1$ đến $1$ khi hai chuỗi
 \tensodo{Minh họa việc phân chia tập mẫu theo các ngưỡng đặc trưng tại nút của cây quyết định.}{decision}
 \end{figure}
 
-Gọi $p_c$ là tỷ lệ theo trọng số của lớp $c$ tại một nút. Độ hỗn tạp Gini của nút được xác định bởi
+Gọi $p_c$ là tỷ lệ theo trọng số của lớp $c$ tại một nút. Độ hỗn tạp Gini của nút được xác định bởi~\cite{sklearn_tree}
 \begin{equation}
 G=1-\sum_c p_c^2.
 \end{equation}
@@ -826,7 +866,7 @@ Một cây quyết định riêng lẻ có thể quá khớp với các đặc �
 \tensodo{Quá trình xác định nhãn từ kết quả của các cây trong Random Forest.}{rf}
 \end{figure}
 
-Trong thư viện sử dụng ở đồ án, mỗi cây trả về phân bố lớp tại nút lá mà mẫu đi đến. Gọi $p_b(c\mid\mathbf x)$ là xác suất của lớp $c$ theo cây $b$. Nhãn trả về là
+Trong thư viện sử dụng ở đồ án, mỗi cây trả về phân bố lớp tại nút lá mà mẫu đi đến. Gọi $p_b(c\mid\mathbf x)$ là xác suất của lớp $c$ theo cây $b$. Nhãn trả về là~\cite{sklearn_rf}
 \begin{equation}
 \widehat c=\arg\max_c\frac{1}{B}\sum_{b=1}^{B}p_b(c\mid\mathbf x).
 \end{equation}
@@ -838,7 +878,7 @@ Với ma trận nhầm lẫn $C$ có hàng là nhãn thật và cột là nhãn 
 \mathrm{Accuracy}=\frac{\sum_i C_{ii}}{\sum_i\sum_j C_{ij}}.
 \end{equation}
 
-Chẳng hạn, khi xét lớp phòng trống, một cửa sổ có người đứng nhưng được gán nhãn phòng trống sẽ làm giảm độ chuẩn xác của dự đoán phòng trống. Ngược lại, khi phòng trống mà hệ thống báo có người, độ bao phủ của lớp phòng trống giảm. Gọi $TP$, $FP$ và $FN$ lần lượt là số trường hợp nhận đúng lớp đang xét, nhận nhầm lớp khác thành lớp đó và bỏ sót lớp đó. Độ chuẩn xác, độ bao phủ và điểm $F_1$ được tính theo
+Chẳng hạn, khi xét lớp phòng trống, một cửa sổ có người đứng nhưng được gán nhãn phòng trống sẽ làm giảm độ chuẩn xác của dự đoán phòng trống. Ngược lại, khi phòng trống mà hệ thống báo có người, độ bao phủ của lớp phòng trống giảm. Gọi $TP$, $FP$ và $FN$ lần lượt là số trường hợp nhận đúng lớp đang xét, nhận nhầm lớp khác thành lớp đó và bỏ sót lớp đó. Độ chuẩn xác, độ bao phủ và điểm $F_1$ được tính theo~\cite{sklearn_metrics}
 \begin{equation}
 P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN},\qquad F_1=\frac{2PR}{P+R}.
 \end{equation}
@@ -877,7 +917,7 @@ Giả sử có hai bản ghi cùng được thực hiện khi người tham gia 
 
 Với phương pháp giữ lại một tập kiểm thử (\textit{holdout}), mỗi phiên chỉ được đưa vào một trong hai tập huấn luyện và kiểm thử. Việc giữ nguyên toàn bộ các cửa sổ của một phiên trong một tập giúp tránh chia các cửa sổ chồng lấn vào cả hai tập. Khi số phiên giữa các lớp khác nhau, có thể phân chia theo từng lớp để mỗi lớp có phiên đại diện ở tập kiểm thử.
 
-Trong phép đánh giá chéo $k$ lượt theo phiên, mỗi phiên được dùng làm dữ liệu kiểm thử đúng một lượt và dùng để huấn luyện ở các lượt còn lại. Gọi $\mathcal{S}_i$ là tập các phiên dành cho lượt kiểm tra thứ $i$. Các tập này không giao nhau và hợp của chúng là toàn bộ các phiên khảo sát. Ở lượt thứ $i$, mô hình được xây dựng từ những phiên nằm ngoài $\mathcal{S}_i$. Khi tổng hợp dự đoán ngoài tập học của tất cả các lượt, ta cộng các ma trận nhầm lẫn
+Trong phép đánh giá chéo $k$ lượt theo phiên, mỗi phiên được dùng làm dữ liệu kiểm thử đúng một lượt và dùng để huấn luyện ở các lượt còn lại. Gọi $\mathcal{S}_i$ là tập các phiên dành cho lượt kiểm tra thứ $i$. Các tập này không giao nhau và hợp của chúng là toàn bộ các phiên khảo sát~\cite{sklearn_groupcv}. Ở lượt thứ $i$, mô hình được xây dựng từ những phiên nằm ngoài $\mathcal{S}_i$. Khi tổng hợp dự đoán ngoài tập học của tất cả các lượt, ta cộng các ma trận nhầm lẫn
 \begin{equation}
 C=\sum_i C^{(i)}.
 \end{equation}
